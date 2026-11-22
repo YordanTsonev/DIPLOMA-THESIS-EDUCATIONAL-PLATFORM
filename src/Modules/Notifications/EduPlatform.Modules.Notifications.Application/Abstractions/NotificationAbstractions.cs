@@ -18,6 +18,19 @@ public interface INotificationRepository
     Task SaveChangesAsync(CancellationToken cancellationToken = default);
 }
 
+public interface INotificationRealtime
+{
+    Task PushAsync(Guid recipientUserId, NotificationDto notification, CancellationToken cancellationToken = default);
+}
+
+public sealed class NoNotificationRealtime : INotificationRealtime
+{
+    public Task PushAsync(
+        Guid recipientUserId,
+        NotificationDto notification,
+        CancellationToken cancellationToken = default) => Task.CompletedTask;
+}
+
 public interface INotificationReadStore
 {
     Task<NotificationFeedDto> ListForUserAsync(

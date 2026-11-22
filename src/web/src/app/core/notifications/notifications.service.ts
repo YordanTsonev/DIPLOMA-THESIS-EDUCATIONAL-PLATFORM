@@ -1,6 +1,8 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
+import { HubConnection, HubConnectionBuilder, LogLevel } from '@microsoft/signalr';
 import { firstValueFrom } from 'rxjs';
+import { AuthService } from '../auth/auth.service';
 
 export interface Notification {
   readonly id: string;
@@ -20,6 +22,9 @@ export interface NotificationFeed {
 @Injectable({ providedIn: 'root' })
 export class NotificationsService {
   private readonly http = inject(HttpClient);
+  private readonly auth = inject(AuthService);
+
+  private connection: HubConnection | null = null;
 
   readonly items = signal<readonly Notification[]>([]);
   readonly unreadCount = signal(0);
@@ -44,8 +49,47 @@ export class NotificationsService {
     this.unreadCount.set(0);
   }
 
-  clear(): void {
+  async connect(): Promise<void> {
+    if (this.connection) {
+      return;
+    }
+
+    const connection = new HubConnectionBuilder()
+      .withUrl('/hubs/notifications', { accessTokenFactory: () => this.auth.token() ?? '' })
+      .withAutomaticReconnect()
+      .configureLogging(LogLevel.Warning)
+      .build();
+
+    connection.on('notification', (incoming: Notification) => {
+      this.items.set([incoming, ...this.items().filter((item) => item.id !== incoming.id)]);
+
+      if (!incoming.isRead) {
+        this.unreadCount.set(this.unreadCount() + 1);
+      }
+    });
+
+    this.connection = connection;
+
+    try {
+      await connection.start();
+    } catch {
+      this.connection = null;
+    }
+  }
+
+  async clear(): Promise<void> {
     this.items.set([]);
     this.unreadCount.set(0);
+
+    const connection = this.connection;
+    this.connection = null;
+
+    if (connection) {
+      try {
+        await connection.stop();
+      } catch {
+        return;
+      }
+    }
   }
 }

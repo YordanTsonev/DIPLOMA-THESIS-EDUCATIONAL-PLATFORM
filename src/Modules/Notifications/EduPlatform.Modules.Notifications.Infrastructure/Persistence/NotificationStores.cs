@@ -61,7 +61,9 @@ internal sealed class NotificationReadStore(NotificationsDbContext dbContext) : 
             cancellationToken);
 }
 
-internal sealed class NotificationWriter(NotificationsDbContext dbContext) : INotificationWriter
+internal sealed class NotificationWriter(
+    NotificationsDbContext dbContext,
+    INotificationRealtime realtime) : INotificationWriter
 {
     public async Task SendAsync(
         Guid recipientUserId,
@@ -71,8 +73,12 @@ internal sealed class NotificationWriter(NotificationsDbContext dbContext) : INo
         string? link = null,
         CancellationToken cancellationToken = default)
     {
-        dbContext.Notifications.Add(Notification.Create(recipientUserId, Parse(kind), title, body, link));
+        var notification = Notification.Create(recipientUserId, Parse(kind), title, body, link);
+
+        dbContext.Notifications.Add(notification);
         await dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+
+        await realtime.PushAsync(recipientUserId, Describe(notification), cancellationToken).ConfigureAwait(false);
     }
 
     public async Task SendManyAsync(
@@ -91,14 +97,33 @@ internal sealed class NotificationWriter(NotificationsDbContext dbContext) : INo
         }
 
         var parsed = Parse(kind);
+        var created = new List<Notification>();
 
         foreach (var recipientUserId in recipientUserIds.Distinct())
         {
-            dbContext.Notifications.Add(Notification.Create(recipientUserId, parsed, title, body, link));
+            var notification = Notification.Create(recipientUserId, parsed, title, body, link);
+            created.Add(notification);
+            dbContext.Notifications.Add(notification);
         }
 
         await dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+
+        foreach (var notification in created)
+        {
+            await realtime
+                .PushAsync(notification.RecipientUserId, Describe(notification), cancellationToken)
+                .ConfigureAwait(false);
+        }
     }
+
+    private static NotificationDto Describe(Notification notification) => new(
+        notification.Id,
+        notification.Kind.ToString(),
+        notification.Title,
+        notification.Body,
+        notification.Link,
+        notification.CreatedAt,
+        notification.IsRead);
 
     private static NotificationKind Parse(string kind) =>
         Enum.TryParse<NotificationKind>(kind, out var parsed) ? parsed : NotificationKind.Announcement;

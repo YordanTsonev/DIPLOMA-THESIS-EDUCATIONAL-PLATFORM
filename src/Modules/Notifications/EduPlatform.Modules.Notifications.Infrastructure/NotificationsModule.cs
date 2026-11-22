@@ -7,6 +7,7 @@ using EduPlatform.Modules.Notifications.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace EduPlatform.Modules.Notifications.Infrastructure;
 
@@ -31,6 +32,7 @@ public static class NotificationsModule
         services.AddScoped<INotificationRepository, NotificationRepository>();
         services.AddScoped<INotificationReadStore, NotificationReadStore>();
         services.AddScoped<INotificationWriter, NotificationWriter>();
+        services.TryAddScoped<INotificationRealtime, NoNotificationRealtime>();
 
         return services;
     }

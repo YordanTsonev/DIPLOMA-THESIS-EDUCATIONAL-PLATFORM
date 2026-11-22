@@ -44,13 +44,14 @@ export class ShellComponent implements OnInit {
 
   async ngOnInit(): Promise<void> {
     await this.reload();
+    await this.notifications.connect();
   }
 
   private async reload(): Promise<void> {
     try {
       await this.notifications.refresh();
     } catch {
-      this.notifications.clear();
+      await this.notifications.clear();
     }
   }
 
@@ -88,7 +89,7 @@ export class ShellComponent implements OnInit {
   }
 
   protected async signOut(): Promise<void> {
-    this.notifications.clear();
+    await this.notifications.clear();
     await this.auth.logout();
   }
 }
