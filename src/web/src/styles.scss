@@ -1,29 +1,101 @@
-/* You can add global styles to this file, and also import other style files */
-
-/* ---- Shared form and layout primitives -------------------------------------
-   Kept global rather than duplicated per component: every authentication screen
-   and the admin table share them, and they are the visual vocabulary the later
-   phases will extend. */
-
 :root {
+  --ep-ink: #243a5e;
+  --ep-ink-deep: #1b2e4c;
+  --ep-ink-soft: #c8cfdc;
+  --ep-ink-muted: #9daac0;
+
+  --ep-brass: #c8873b;
+  --ep-brass-text: #8a5418;
+  --ep-brass-wash: #f6ebdc;
+  --ep-brass-strong: #fdf6ec;
+
+  --ep-paper: #fbf9f4;
   --ep-surface: #ffffff;
-  --ep-ink: #1a1a1a;
-  --ep-muted: #5f6b7a;
-  --ep-line: #d8dee6;
-  --ep-accent: #1f4e79;
+  --ep-surface-alt: #fdfcf9;
+  --ep-head: #f6f3ec;
+
+  --ep-line: #e6e1d7;
+  --ep-line-soft: #f1eee7;
+  --ep-line-input: #e0dbd0;
+
+  --ep-pass: #2e7d5b;
+  --ep-pass-wash: #e8f2ec;
+  --ep-fail: #b3443a;
+  --ep-fail-wash: #f7e6e4;
+
+  --ep-text: #1c1f26;
+  --ep-muted: #6e6a62;
+
+  --ep-accent: var(--ep-ink);
   --ep-accent-ink: #ffffff;
-  --ep-danger: #b3261e;
-  --ep-danger-surface: #fdecea;
-  --ep-success: #1b5e20;
-  --ep-success-surface: #e8f5e9;
+  --ep-danger: var(--ep-fail);
+  --ep-danger-surface: var(--ep-fail-wash);
+  --ep-success: var(--ep-pass);
+  --ep-success-surface: var(--ep-pass-wash);
+
+  --ep-serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+  --ep-sans: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
   --ep-radius: 12px;
+  --ep-radius-control: 9px;
+
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--ep-paper);
+  color: var(--ep-text);
+  font-family: var(--ep-sans);
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--ep-serif);
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: 1.75rem;
+}
+
+h2 {
+  font-size: 1.3rem;
+}
+
+h3 {
+  font-size: 1.125rem;
+}
+
+a {
+  color: var(--ep-ink);
+  text-underline-offset: 2px;
+}
+
+a:hover {
+  color: var(--ep-ink-deep);
 }
 
 .ep-card {
   background: var(--ep-surface);
   border: 1px solid var(--ep-line);
   border-radius: var(--ep-radius);
-  padding: 32px;
+  padding: 28px;
 }
 
 .ep-field {
@@ -31,78 +103,108 @@
   flex-direction: column;
   gap: 6px;
   margin-bottom: 16px;
+  min-width: 0;
 
   label {
-    font-size: 0.875rem;
+    font-size: 0.75rem;
     font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--ep-muted);
   }
 
   input,
-  select {
+  select,
+  textarea {
     font: inherit;
-    padding: 10px 12px;
-    border: 1px solid var(--ep-line);
-    border-radius: 8px;
-    background: var(--ep-surface);
-    color: var(--ep-ink);
+    width: 100%;
+    padding: 11px 13px;
+    border: 1px solid var(--ep-line-input);
+    border-radius: var(--ep-radius-control);
+    background: var(--ep-surface-alt);
+    color: var(--ep-text);
 
     &:focus-visible {
-      outline: 2px solid var(--ep-accent);
+      outline: 2px solid var(--ep-brass);
       outline-offset: 1px;
+      border-color: var(--ep-brass);
     }
 
     &[aria-invalid='true'] {
-      border-color: var(--ep-danger);
+      border-color: var(--ep-fail);
     }
+  }
+
+  textarea {
+    resize: vertical;
+    line-height: 1.6;
   }
 }
 
 .ep-field-error {
   font-size: 0.8125rem;
-  color: var(--ep-danger);
+  color: var(--ep-fail);
 }
 
 .ep-button {
   font: inherit;
+  font-size: 0.9375rem;
   font-weight: 600;
-  padding: 11px 20px;
+  padding: 12px 20px;
   border: 1px solid transparent;
-  border-radius: 8px;
-  background: var(--ep-accent);
+  border-radius: var(--ep-radius-control);
+  background: var(--ep-ink);
   color: var(--ep-accent-ink);
   cursor: pointer;
 
+  &:hover:not(:disabled) {
+    background: var(--ep-ink-deep);
+  }
+
   &:disabled {
-    opacity: 0.6;
+    opacity: 0.55;
     cursor: not-allowed;
   }
 
   &:focus-visible {
-    outline: 2px solid var(--ep-accent);
+    outline: 2px solid var(--ep-brass);
     outline-offset: 2px;
   }
 }
 
 .ep-button-secondary {
-  background: transparent;
-  color: var(--ep-accent);
-  border-color: var(--ep-line);
+  background: var(--ep-surface);
+  color: var(--ep-ink);
+  border-color: #c9cfdb;
+
+  &:hover:not(:disabled) {
+    background: var(--ep-head);
+  }
+}
+
+.ep-button-danger {
+  background: var(--ep-fail);
+  color: #ffffff;
+
+  &:hover:not(:disabled) {
+    background: #9a3a31;
+  }
 }
 
 .ep-alert {
   padding: 12px 14px;
-  border-radius: 8px;
+  border-radius: var(--ep-radius-control);
   font-size: 0.9375rem;
   margin-bottom: 16px;
 
   &.is-error {
-    background: var(--ep-danger-surface);
-    color: var(--ep-danger);
+    background: var(--ep-fail-wash);
+    color: var(--ep-fail);
   }
 
   &.is-success {
-    background: var(--ep-success-surface);
-    color: var(--ep-success);
+    background: var(--ep-pass-wash);
+    color: var(--ep-pass);
   }
 }
 
