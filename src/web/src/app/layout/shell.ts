@@ -7,6 +7,7 @@ import { Notification, NotificationsService } from '../core/notifications/notifi
 interface NavItem {
   readonly label: string;
   readonly route: string;
+  readonly icon: string;
 }
 
 /**
@@ -41,6 +42,31 @@ export class ShellComponent implements OnInit {
     const role = this.auth.role();
     return role === null ? [] : NAVIGATION[role];
   });
+
+  protected readonly primary = computed(() => this.navigation().slice(0, TAB_COUNT));
+
+  protected readonly secondary = computed(() => this.navigation().slice(TAB_COUNT));
+
+  protected readonly moreOpen = signal(false);
+
+  protected readonly initials = computed(() => {
+    const name = this.user()?.fullName ?? '';
+
+    return name
+      .split(' ')
+      .filter((part) => part.length > 0)
+      .slice(0, 2)
+      .map((part) => part[0].toUpperCase())
+      .join('');
+  });
+
+  protected toggleMore(): void {
+    this.moreOpen.set(!this.moreOpen());
+  }
+
+  protected closeMore(): void {
+    this.moreOpen.set(false);
+  }
 
   async ngOnInit(): Promise<void> {
     await this.reload();
@@ -105,39 +131,41 @@ const ROLE_LABELS: Readonly<Record<UserRole, string>> = {
  * Menu entries per role. Most point at placeholders until the phase that builds them lands,
  * so the shape of the product is visible from the start.
  */
+const TAB_COUNT = 4;
+
 const NAVIGATION: Readonly<Record<UserRole, readonly NavItem[]>> = {
   [UserRole.Student]: [
-    { label: 'Начало', route: '/student' },
-    { label: 'Програма', route: '/student/timetable' },
-    { label: 'Календар', route: '/student/calendar' },
-    { label: 'Материали', route: '/student/materials' },
-    { label: 'Домашни', route: '/student/homework' },
-    { label: 'Тестове', route: '/student/exams' },
-    { label: 'Оценки', route: '/student/grades' },
+    { label: 'Начало', route: '/student', icon: '◆' },
+    { label: 'Програма', route: '/student/timetable', icon: '▦' },
+    { label: 'Календар', route: '/student/calendar', icon: '▤' },
+    { label: 'Материали', route: '/student/materials', icon: '▣' },
+    { label: 'Домашни', route: '/student/homework', icon: '✎' },
+    { label: 'Тестове', route: '/student/exams', icon: '◷' },
+    { label: 'Оценки', route: '/student/grades', icon: '★' },
   ],
   [UserRole.Teacher]: [
-    { label: 'Начало', route: '/teacher' },
-    { label: 'Класове', route: '/teacher/classes' },
-    { label: 'Програма', route: '/teacher/timetable' },
-    { label: 'Календар', route: '/teacher/calendar' },
-    { label: 'Материали', route: '/teacher/materials' },
-    { label: 'Домашни', route: '/teacher/homework' },
-    { label: 'Тестове', route: '/teacher/exams' },
-    { label: 'Дневник', route: '/teacher/gradebook' },
-    { label: 'Моят клас', route: '/teacher/homeroom' },
+    { label: 'Начало', route: '/teacher', icon: '◆' },
+    { label: 'Класове', route: '/teacher/classes', icon: '▦' },
+    { label: 'Програма', route: '/teacher/timetable', icon: '▦' },
+    { label: 'Календар', route: '/teacher/calendar', icon: '▤' },
+    { label: 'Материали', route: '/teacher/materials', icon: '▣' },
+    { label: 'Домашни', route: '/teacher/homework', icon: '✎' },
+    { label: 'Тестове', route: '/teacher/exams', icon: '◷' },
+    { label: 'Дневник', route: '/teacher/gradebook', icon: '★' },
+    { label: 'Моят клас', route: '/teacher/homeroom', icon: '◍' },
   ],
   [UserRole.Parent]: [
-    { label: 'Начало', route: '/parent' },
-    { label: 'Моите деца', route: '/parent/children' },
-    { label: 'Материали', route: '/parent/materials' },
-    { label: 'Календар', route: '/parent/calendar' },
+    { label: 'Начало', route: '/parent', icon: '◆' },
+    { label: 'Моите деца', route: '/parent/children', icon: '◍' },
+    { label: 'Материали', route: '/parent/materials', icon: '▣' },
+    { label: 'Календар', route: '/parent/calendar', icon: '▤' },
   ],
   [UserRole.Admin]: [
-    { label: 'Начало', route: '/admin' },
-    { label: 'Потребители', route: '/admin/users' },
-    { label: 'Класове', route: '/admin/classes' },
-    { label: 'Предмети', route: '/admin/subjects' },
-    { label: 'Календар', route: '/admin/calendar' },
-    { label: 'Състояние', route: '/admin/system' },
+    { label: 'Начало', route: '/admin', icon: '◆' },
+    { label: 'Потребители', route: '/admin/users', icon: '◍' },
+    { label: 'Класове', route: '/admin/classes', icon: '▦' },
+    { label: 'Предмети', route: '/admin/subjects', icon: '▣' },
+    { label: 'Календар', route: '/admin/calendar', icon: '▤' },
+    { label: 'Състояние', route: '/admin/system', icon: '◷' },
   ],
 };
