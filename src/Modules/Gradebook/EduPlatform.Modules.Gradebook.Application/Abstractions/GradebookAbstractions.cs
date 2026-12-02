@@ -22,6 +22,8 @@ public interface IGradebookRepository
 
     void AddAbsence(Absence absence);
 
+    void EnqueueNotification(Guid recipientUserId, string kind, string title, string? body, string? link);
+
     Task SaveChangesAsync(CancellationToken cancellationToken = default);
 }
 

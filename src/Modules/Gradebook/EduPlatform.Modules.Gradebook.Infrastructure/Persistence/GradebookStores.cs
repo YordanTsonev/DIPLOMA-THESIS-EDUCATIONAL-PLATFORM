@@ -3,6 +3,7 @@ using EduPlatform.Modules.Gradebook.Contracts;
 using EduPlatform.Modules.Gradebook.Domain;
 using EduPlatform.Modules.Identity.Contracts;
 using EduPlatform.Modules.SchoolStructure.Contracts;
+using EduPlatform.BuildingBlocks.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 
 namespace EduPlatform.Modules.Gradebook.Infrastructure.Persistence;
@@ -33,6 +34,15 @@ internal sealed class GradebookRepository(GradebookDbContext dbContext) : IGrade
     public void RemoveGrade(Grade grade) => dbContext.Grades.Remove(grade);
 
     public void AddAbsence(Absence absence) => dbContext.Absences.Add(absence);
+
+    public void EnqueueNotification(
+        Guid recipientUserId,
+        string kind,
+        string title,
+        string? body,
+        string? link) =>
+        dbContext.EnqueueNotification(
+            new NotificationOutboxPayload(recipientUserId, kind, title, body, link));
 
     public Task SaveChangesAsync(CancellationToken cancellationToken = default) =>
         dbContext.SaveChangesAsync(cancellationToken);

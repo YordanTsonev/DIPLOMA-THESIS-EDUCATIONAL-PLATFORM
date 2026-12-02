@@ -20,6 +20,8 @@ public interface IHomeworkRepository
 
     void AddSubmission(Submission submission);
 
+    void EnqueueNotification(Guid recipientUserId, string kind, string title, string? body, string? link);
+
     Task SaveChangesAsync(CancellationToken cancellationToken = default);
 }
 

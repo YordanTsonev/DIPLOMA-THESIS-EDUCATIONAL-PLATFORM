@@ -13,4 +13,6 @@ public sealed class GradebookDbContext(DbContextOptions<GradebookDbContext> opti
     public DbSet<Absence> Absences => Set<Absence>();
 
     protected override string Schema => SchemaName;
+
+    protected override bool HasOutbox => true;
 }

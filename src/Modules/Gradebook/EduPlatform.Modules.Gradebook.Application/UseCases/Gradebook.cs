@@ -3,7 +3,6 @@ using EduPlatform.BuildingBlocks.Domain;
 using EduPlatform.Modules.Gradebook.Application.Abstractions;
 using EduPlatform.Modules.Gradebook.Contracts;
 using EduPlatform.Modules.Gradebook.Domain;
-using EduPlatform.Modules.Notifications.Contracts;
 using EduPlatform.Modules.SchoolStructure.Contracts;
 using FluentValidation;
 
@@ -189,8 +188,7 @@ internal sealed class GiveGradeValidator : AbstractValidator<GiveGradeCommand>
 internal sealed class GiveGradeHandler(
     IGradebookRepository repository,
     IGradebookReadStore store,
-    ISchoolDirectory school,
-    INotificationWriter notifications) : ICommandHandler<GiveGradeCommand, GradeDto>
+    ISchoolDirectory school) : ICommandHandler<GiveGradeCommand, GradeDto>
 {
     public async Task<GradeDto> HandleAsync(GiveGradeCommand command, CancellationToken cancellationToken)
     {
@@ -212,21 +210,21 @@ internal sealed class GiveGradeHandler(
             command.Comment);
 
         repository.AddGrade(grade);
-        await repository.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
 
-        var saved = await store.FindGradeAsync(grade.Id, cancellationToken).ConfigureAwait(false)
-            ?? throw new DomainException("The grade could not be read back.");
-
-        await notifications.SendAsync(
-                saved.StudentUserId,
-                "Grade",
-                $"Нова оценка по {saved.SubjectName}",
-                $"{saved.Value:0.##} · {ReasonLabel(saved.Reason)}",
-                "/student/grades",
-                cancellationToken)
+        var lesson = await school.FindAssignmentAsync(command.TeachingAssignmentId, cancellationToken)
             .ConfigureAwait(false);
 
-        return saved;
+        repository.EnqueueNotification(
+            command.StudentUserId,
+            "Grade",
+            $"Нова оценка по {lesson?.SubjectName}",
+            $"{grade.Value:0.##} · {ReasonLabel(command.Reason.ToString())}",
+            "/student/grades");
+
+        await repository.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+
+        return await store.FindGradeAsync(grade.Id, cancellationToken).ConfigureAwait(false)
+            ?? throw new DomainException("The grade could not be read back.");
     }
 
     internal static string AbsenceLabel(string kind) => kind switch
@@ -331,8 +329,7 @@ internal sealed class RecordAbsenceValidator : AbstractValidator<RecordAbsenceCo
 internal sealed class RecordAbsenceHandler(
     IGradebookRepository repository,
     IGradebookReadStore store,
-    ISchoolDirectory school,
-    INotificationWriter notifications) : ICommandHandler<RecordAbsenceCommand, AbsenceDto>
+    ISchoolDirectory school) : ICommandHandler<RecordAbsenceCommand, AbsenceDto>
 {
     public async Task<AbsenceDto> HandleAsync(RecordAbsenceCommand command, CancellationToken cancellationToken)
     {
@@ -363,21 +360,21 @@ internal sealed class RecordAbsenceHandler(
             command.Note);
 
         repository.AddAbsence(absence);
-        await repository.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
 
-        var saved = await store.FindAbsenceAsync(absence.Id, cancellationToken).ConfigureAwait(false)
-            ?? throw new DomainException("The absence could not be read back.");
-
-        await notifications.SendAsync(
-                saved.StudentUserId,
-                "Absence",
-                $"{GiveGradeHandler.AbsenceLabel(saved.Kind)} по {saved.SubjectName}",
-                $"{saved.Date:dd.MM} · {saved.Period} час",
-                "/student/grades",
-                cancellationToken)
+        var lesson = await school.FindAssignmentAsync(command.TeachingAssignmentId, cancellationToken)
             .ConfigureAwait(false);
 
-        return saved;
+        repository.EnqueueNotification(
+            command.StudentUserId,
+            "Absence",
+            $"{GiveGradeHandler.AbsenceLabel(command.Kind.ToString())} по {lesson?.SubjectName}",
+            $"{command.Date:dd.MM} · {command.Period} час",
+            "/student/grades");
+
+        await repository.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+
+        return await store.FindAbsenceAsync(absence.Id, cancellationToken).ConfigureAwait(false)
+            ?? throw new DomainException("The absence could not be read back.");
     }
 }
 
@@ -441,8 +438,7 @@ public sealed record ExcuseAbsenceCommand(Guid AbsenceId, string? Note, Guid Use
 internal sealed class ExcuseAbsenceHandler(
     IGradebookRepository repository,
     IGradebookReadStore store,
-    ISchoolDirectory school,
-    INotificationWriter notifications) : ICommandHandler<ExcuseAbsenceCommand, AbsenceDto>
+    ISchoolDirectory school) : ICommandHandler<ExcuseAbsenceCommand, AbsenceDto>
 {
     public async Task<AbsenceDto> HandleAsync(ExcuseAbsenceCommand command, CancellationToken cancellationToken)
     {
@@ -472,25 +468,26 @@ internal sealed class ExcuseAbsenceHandler(
         var wasExcused = absence.Kind == AbsenceKind.Excused;
 
         absence.Excuse(command.Note);
-        await repository.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-
-        var saved = await store.FindAbsenceAsync(absence.Id, cancellationToken).ConfigureAwait(false)
-            ?? throw new DomainException("The absence could not be read back.");
 
         if (!wasExcused)
         {
-            await notifications.SendAsync(
-                    saved.StudentUserId,
-                    "Absence",
-                    $"Извинено отсъствие по {saved.SubjectName}",
-                    saved.Note is null
-                        ? $"{saved.Date:dd.MM} · {saved.Period} час"
-                        : $"{saved.Date:dd.MM} · {saved.Period} час · {saved.Note}",
-                    "/student/grades",
-                    cancellationToken)
+            var subject = await school
+                .FindAssignmentAsync(absence.TeachingAssignmentId, cancellationToken)
                 .ConfigureAwait(false);
+
+            var when = $"{absence.Date:dd.MM} · {absence.Period} час";
+
+            repository.EnqueueNotification(
+                absence.StudentUserId,
+                "Absence",
+                $"Извинено отсъствие по {subject?.SubjectName}",
+                absence.Note is null ? when : $"{when} · {absence.Note}",
+                "/student/grades");
         }
 
-        return saved;
+        await repository.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+
+        return await store.FindAbsenceAsync(absence.Id, cancellationToken).ConfigureAwait(false)
+            ?? throw new DomainException("The absence could not be read back.");
     }
 }
