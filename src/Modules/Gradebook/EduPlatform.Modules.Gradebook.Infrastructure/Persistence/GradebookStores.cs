@@ -64,16 +64,18 @@ internal sealed class GradebookReadStore(
             dbContext.Absences.AsNoTracking().Where(item => item.TeachingAssignmentId == teachingAssignmentId),
             cancellationToken);
 
-    public Task<IReadOnlyList<AbsenceDto>> ListAbsencesForStudentsAsync(
-        IReadOnlyCollection<Guid> studentUserIds,
+    public Task<IReadOnlyList<AbsenceDto>> ListAbsencesForAssignmentsAsync(
+        IReadOnlyCollection<Guid> teachingAssignmentIds,
         CancellationToken cancellationToken = default)
     {
-        ArgumentNullException.ThrowIfNull(studentUserIds);
+        ArgumentNullException.ThrowIfNull(teachingAssignmentIds);
 
-        return studentUserIds.Count == 0
+        return teachingAssignmentIds.Count == 0
             ? Task.FromResult<IReadOnlyList<AbsenceDto>>([])
             : MapAbsencesAsync(
-                dbContext.Absences.AsNoTracking().Where(item => studentUserIds.Contains(item.StudentUserId)),
+                dbContext.Absences
+                    .AsNoTracking()
+                    .Where(item => teachingAssignmentIds.Contains(item.TeachingAssignmentId)),
                 cancellationToken);
     }
 

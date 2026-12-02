@@ -381,7 +381,22 @@ internal sealed class RecordAbsenceHandler(
     }
 }
 
-public sealed record ListHomeroomAbsencesQuery(Guid TeacherUserId) : IQuery<IReadOnlyList<AbsenceDto>>;
+public sealed record ListHomeroomClassesQuery(Guid TeacherUserId) : IQuery<IReadOnlyList<SchoolClassDto>>;
+
+internal sealed class ListHomeroomClassesHandler(ISchoolDirectory school)
+    : IQueryHandler<ListHomeroomClassesQuery, IReadOnlyList<SchoolClassDto>>
+{
+    public Task<IReadOnlyList<SchoolClassDto>> HandleAsync(
+        ListHomeroomClassesQuery query,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(query);
+        return school.ListHomeroomClassesOfTeacherAsync(query.TeacherUserId, cancellationToken);
+    }
+}
+
+public sealed record ListHomeroomAbsencesQuery(Guid TeacherUserId, Guid? SchoolClassId)
+    : IQuery<IReadOnlyList<AbsenceDto>>;
 
 internal sealed class ListHomeroomAbsencesHandler(
     IGradebookReadStore store,
@@ -393,20 +408,30 @@ internal sealed class ListHomeroomAbsencesHandler(
     {
         ArgumentNullException.ThrowIfNull(query);
 
-        var schoolClassId = await school
-            .FindHomeroomClassOfTeacherAsync(query.TeacherUserId, cancellationToken)
+        var classes = await school
+            .ListHomeroomClassesOfTeacherAsync(query.TeacherUserId, cancellationToken)
             .ConfigureAwait(false);
 
-        if (schoolClassId is not { } id)
+        if (classes.Count == 0)
         {
             return [];
         }
 
-        var students = await school.ListClassStudentsAsync(id, cancellationToken).ConfigureAwait(false);
+        var chosen = query.SchoolClassId is { } requested
+            ? classes.SingleOrDefault(schoolClass => schoolClass.Id == requested)
+                ?? throw new ForbiddenException("You are not the homeroom teacher of this class.")
+            : classes[0];
 
-        return await store
-            .ListAbsencesForStudentsAsync([.. students.Select(student => student.StudentUserId)], cancellationToken)
+        var assignments = await school
+            .ListAssignmentsOfClassAsync(chosen.Id, cancellationToken)
             .ConfigureAwait(false);
+
+        return assignments.Count == 0
+            ? []
+            : await store
+                .ListAbsencesForAssignmentsAsync(
+                    [.. assignments.Select(assignment => assignment.Id)], cancellationToken)
+                .ConfigureAwait(false);
     }
 }
 
@@ -428,13 +453,19 @@ internal sealed class ExcuseAbsenceHandler(
 
         if (!string.Equals(command.Role, "Admin", StringComparison.Ordinal))
         {
+            var lesson = await school
+                .FindAssignmentAsync(absence.TeachingAssignmentId, cancellationToken)
+                .ConfigureAwait(false)
+                ?? throw new DomainException("Teaching assignment not found.");
+
             var homeroomTeacherId = await school
-                .FindHomeroomTeacherOfStudentAsync(absence.StudentUserId, cancellationToken)
+                .FindHomeroomTeacherOfClassAsync(lesson.SchoolClassId, cancellationToken)
                 .ConfigureAwait(false);
 
             if (homeroomTeacherId != command.UserId)
             {
-                throw new ForbiddenException("Only the homeroom teacher of this class can excuse an absence.");
+                throw new ForbiddenException(
+                    "Only the homeroom teacher of the class this absence belongs to can excuse it.");
             }
         }
 

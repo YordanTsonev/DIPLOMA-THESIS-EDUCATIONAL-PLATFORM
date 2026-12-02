@@ -82,34 +82,41 @@ internal sealed class SchoolStructureReadStore(SchoolStructureDbContext dbContex
             row.StudentCount)).ToList();
     }
 
-    public async Task<Guid?> FindHomeroomTeacherOfStudentAsync(
-        Guid studentUserId,
-        CancellationToken cancellationToken = default)
-    {
-        var schoolClassId = await FindClassOfStudentAsync(studentUserId, cancellationToken).ConfigureAwait(false);
-
-        if (schoolClassId is not { } id)
-        {
-            return null;
-        }
-
-        return await dbContext.SchoolClasses
-            .AsNoTracking()
-            .Where(schoolClass => schoolClass.Id == id)
-            .Select(schoolClass => schoolClass.HomeroomTeacherId)
-            .SingleOrDefaultAsync(cancellationToken)
-            .ConfigureAwait(false);
-    }
-
-    public async Task<Guid?> FindHomeroomClassOfTeacherAsync(
-        Guid teacherUserId,
+    public async Task<Guid?> FindHomeroomTeacherOfClassAsync(
+        Guid schoolClassId,
         CancellationToken cancellationToken = default) =>
         await dbContext.SchoolClasses
             .AsNoTracking()
-            .Where(schoolClass => schoolClass.HomeroomTeacherId == teacherUserId)
-            .Select(schoolClass => (Guid?)schoolClass.Id)
-            .FirstOrDefaultAsync(cancellationToken)
+            .Where(schoolClass => schoolClass.Id == schoolClassId)
+            .Select(schoolClass => schoolClass.HomeroomTeacherId)
+            .SingleOrDefaultAsync(cancellationToken)
             .ConfigureAwait(false);
+
+    public async Task<IReadOnlyList<SchoolClassDto>> ListHomeroomClassesOfTeacherAsync(
+        Guid teacherUserId,
+        CancellationToken cancellationToken = default)
+    {
+        var currentYearId = await dbContext.AcademicYears
+            .AsNoTracking()
+            .Where(year => year.IsCurrent)
+            .Select(year => (Guid?)year.Id)
+            .SingleOrDefaultAsync(cancellationToken)
+            .ConfigureAwait(false);
+
+        if (currentYearId is not { } yearId)
+        {
+            return [];
+        }
+
+        var classes = await ListClassesAsync(yearId, cancellationToken).ConfigureAwait(false);
+
+        return [.. classes.Where(schoolClass => schoolClass.HomeroomTeacherId == teacherUserId)];
+    }
+
+    public Task<IReadOnlyList<TeachingAssignmentDto>> ListAssignmentsOfClassAsync(
+        Guid schoolClassId,
+        CancellationToken cancellationToken = default) =>
+        ListAssignmentsAsync(schoolClassId, null, cancellationToken);
 
     public async Task<IReadOnlyList<Guid>?> ListVisibleClassIdsAsync(
         Guid userId,

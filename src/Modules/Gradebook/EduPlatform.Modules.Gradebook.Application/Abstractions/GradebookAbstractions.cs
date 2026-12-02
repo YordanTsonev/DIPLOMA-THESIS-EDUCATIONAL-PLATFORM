@@ -39,8 +39,8 @@ public interface IGradebookReadStore
         Guid teachingAssignmentId,
         CancellationToken cancellationToken = default);
 
-    Task<IReadOnlyList<AbsenceDto>> ListAbsencesForStudentsAsync(
-        IReadOnlyCollection<Guid> studentUserIds,
+    Task<IReadOnlyList<AbsenceDto>> ListAbsencesForAssignmentsAsync(
+        IReadOnlyCollection<Guid> teachingAssignmentIds,
         CancellationToken cancellationToken = default);
 
     Task<IReadOnlyList<AbsenceDto>> ListAbsencesForStudentAsync(

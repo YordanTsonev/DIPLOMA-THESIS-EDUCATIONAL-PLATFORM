@@ -89,12 +89,16 @@ public interface ISchoolDirectory
 
     Task<Guid?> FindClassOfStudentAsync(Guid studentUserId, CancellationToken cancellationToken = default);
 
-    Task<Guid?> FindHomeroomTeacherOfStudentAsync(
-        Guid studentUserId,
+    Task<Guid?> FindHomeroomTeacherOfClassAsync(
+        Guid schoolClassId,
         CancellationToken cancellationToken = default);
 
-    Task<Guid?> FindHomeroomClassOfTeacherAsync(
+    Task<IReadOnlyList<SchoolClassDto>> ListHomeroomClassesOfTeacherAsync(
         Guid teacherUserId,
+        CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<TeachingAssignmentDto>> ListAssignmentsOfClassAsync(
+        Guid schoolClassId,
         CancellationToken cancellationToken = default);
 
     Task<IReadOnlyList<ClassStudentDto>> ListClassStudentsAsync(
