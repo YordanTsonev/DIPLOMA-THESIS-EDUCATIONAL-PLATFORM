@@ -73,6 +73,7 @@ try
     builder.Services.AddAssessmentModule(configuration);
     builder.Services.AddNotificationsModule(configuration);
     builder.Services.AddHostedService<ExpiredAttemptSweeper>();
+    builder.Services.AddHostedService<OutboxDispatcher>();
 
     builder.Services.AddSignalR();
     builder.Services.AddSingleton<IUserIdProvider, SubjectUserIdProvider>();
