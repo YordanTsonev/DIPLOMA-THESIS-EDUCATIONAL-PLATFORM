@@ -210,11 +210,41 @@ internal sealed class GiveGradeHandler(
             command.Comment);
 
         repository.AddGrade(grade);
+
+        var lesson = await school.FindAssignmentAsync(command.TeachingAssignmentId, cancellationToken)
+            .ConfigureAwait(false);
+
+        repository.EnqueueNotification(
+            command.StudentUserId,
+            "Grade",
+            $"Нова оценка по {lesson?.SubjectName}",
+            $"{grade.Value:0.##} · {ReasonLabel(command.Reason.ToString())}",
+            "/student/grades");
+
         await repository.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
 
         return await store.FindGradeAsync(grade.Id, cancellationToken).ConfigureAwait(false)
             ?? throw new DomainException("The grade could not be read back.");
     }
+
+    internal static string AbsenceLabel(string kind) => kind switch
+    {
+        nameof(AbsenceKind.Unexcused) => "Неизвинено отсъствие",
+        nameof(AbsenceKind.Excused) => "Извинено отсъствие",
+        nameof(AbsenceKind.Late) => "Закъснение",
+        _ => "Отсъствие",
+    };
+
+    internal static string ReasonLabel(string reason) => reason switch
+    {
+        nameof(GradeReason.Oral) => "Устно изпитване",
+        nameof(GradeReason.Written) => "Писмена работа",
+        nameof(GradeReason.Test) => "Тест",
+        nameof(GradeReason.Homework) => "Домашна работа",
+        nameof(GradeReason.Project) => "Проект",
+        nameof(GradeReason.Activity) => "Активност",
+        _ => reason,
+    };
 
     internal static async Task EnsureTeachesAsync(
         ISchoolDirectory school,
@@ -330,6 +360,17 @@ internal sealed class RecordAbsenceHandler(
             command.Note);
 
         repository.AddAbsence(absence);
+
+        var lesson = await school.FindAssignmentAsync(command.TeachingAssignmentId, cancellationToken)
+            .ConfigureAwait(false);
+
+        repository.EnqueueNotification(
+            command.StudentUserId,
+            "Absence",
+            $"{GiveGradeHandler.AbsenceLabel(command.Kind.ToString())} по {lesson?.SubjectName}",
+            $"{command.Date:dd.MM} · {command.Period} час",
+            "/student/grades");
+
         await repository.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
 
         return await store.FindAbsenceAsync(absence.Id, cancellationToken).ConfigureAwait(false)
@@ -337,7 +378,62 @@ internal sealed class RecordAbsenceHandler(
     }
 }
 
-public sealed record ExcuseAbsenceCommand(Guid AbsenceId, string? Note, Guid TeacherUserId) : ICommand<AbsenceDto>;
+public sealed record ListHomeroomClassesQuery(Guid TeacherUserId) : IQuery<IReadOnlyList<SchoolClassDto>>;
+
+internal sealed class ListHomeroomClassesHandler(ISchoolDirectory school)
+    : IQueryHandler<ListHomeroomClassesQuery, IReadOnlyList<SchoolClassDto>>
+{
+    public Task<IReadOnlyList<SchoolClassDto>> HandleAsync(
+        ListHomeroomClassesQuery query,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(query);
+        return school.ListHomeroomClassesOfTeacherAsync(query.TeacherUserId, cancellationToken);
+    }
+}
+
+public sealed record ListHomeroomAbsencesQuery(Guid TeacherUserId, Guid? SchoolClassId)
+    : IQuery<IReadOnlyList<AbsenceDto>>;
+
+internal sealed class ListHomeroomAbsencesHandler(
+    IGradebookReadStore store,
+    ISchoolDirectory school) : IQueryHandler<ListHomeroomAbsencesQuery, IReadOnlyList<AbsenceDto>>
+{
+    public async Task<IReadOnlyList<AbsenceDto>> HandleAsync(
+        ListHomeroomAbsencesQuery query,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(query);
+
+        var classes = await school
+            .ListHomeroomClassesOfTeacherAsync(query.TeacherUserId, cancellationToken)
+            .ConfigureAwait(false);
+
+        if (classes.Count == 0)
+        {
+            return [];
+        }
+
+        var chosen = query.SchoolClassId is { } requested
+            ? classes.SingleOrDefault(schoolClass => schoolClass.Id == requested)
+                ?? throw new ForbiddenException("You are not the homeroom teacher of this class.")
+            : classes[0];
+
+        var assignments = await school
+            .ListAssignmentsOfClassAsync(chosen.Id, cancellationToken)
+            .ConfigureAwait(false);
+
+        return assignments.Count == 0
+            ? []
+            : await store
+                .ListAbsencesForAssignmentsAsync(
+                    [.. assignments.Select(assignment => assignment.Id)], cancellationToken)
+                .ConfigureAwait(false);
+    }
+}
+
+public sealed record ExcuseAbsenceCommand(Guid AbsenceId, string? Note, Guid UserId, string Role)
+    : ICommand<AbsenceDto>;
 
 internal sealed class ExcuseAbsenceHandler(
     IGradebookRepository repository,
@@ -351,11 +447,44 @@ internal sealed class ExcuseAbsenceHandler(
         var absence = await repository.FindAbsenceAsync(command.AbsenceId, cancellationToken).ConfigureAwait(false)
             ?? throw new DomainException("Absence not found.");
 
-        await GiveGradeHandler
-            .EnsureTeachesAsync(school, command.TeacherUserId, absence.TeachingAssignmentId, cancellationToken)
-            .ConfigureAwait(false);
+        if (!string.Equals(command.Role, "Admin", StringComparison.Ordinal))
+        {
+            var lesson = await school
+                .FindAssignmentAsync(absence.TeachingAssignmentId, cancellationToken)
+                .ConfigureAwait(false)
+                ?? throw new DomainException("Teaching assignment not found.");
+
+            var homeroomTeacherId = await school
+                .FindHomeroomTeacherOfClassAsync(lesson.SchoolClassId, cancellationToken)
+                .ConfigureAwait(false);
+
+            if (homeroomTeacherId != command.UserId)
+            {
+                throw new ForbiddenException(
+                    "Only the homeroom teacher of the class this absence belongs to can excuse it.");
+            }
+        }
+
+        var wasExcused = absence.Kind == AbsenceKind.Excused;
 
         absence.Excuse(command.Note);
+
+        if (!wasExcused)
+        {
+            var subject = await school
+                .FindAssignmentAsync(absence.TeachingAssignmentId, cancellationToken)
+                .ConfigureAwait(false);
+
+            var when = $"{absence.Date:dd.MM} · {absence.Period} час";
+
+            repository.EnqueueNotification(
+                absence.StudentUserId,
+                "Absence",
+                $"Извинено отсъствие по {subject?.SubjectName}",
+                absence.Note is null ? when : $"{when} · {absence.Note}",
+                "/student/grades");
+        }
+
         await repository.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
 
         return await store.FindAbsenceAsync(absence.Id, cancellationToken).ConfigureAwait(false)

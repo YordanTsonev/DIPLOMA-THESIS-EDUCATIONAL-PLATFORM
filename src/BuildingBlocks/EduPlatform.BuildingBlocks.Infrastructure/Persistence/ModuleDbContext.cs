@@ -16,12 +16,19 @@ public abstract class ModuleDbContext(DbContextOptions options) : DbContext(opti
     /// <summary>The PostgreSQL schema owned by this module, for example <c>identity</c>.</summary>
     protected abstract string Schema { get; }
 
+    protected virtual bool HasOutbox => false;
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         ArgumentNullException.ThrowIfNull(modelBuilder);
 
         modelBuilder.HasDefaultSchema(Schema);
         modelBuilder.ApplyConfigurationsFromAssembly(GetType().Assembly);
+
+        if (HasOutbox)
+        {
+            modelBuilder.ApplyConfiguration(new OutboxMessageConfiguration());
+        }
 
         // Identifiers are UUIDv7 values produced by the domain, never by the database.
         //

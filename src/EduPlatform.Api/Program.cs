@@ -3,6 +3,7 @@ using EduPlatform.Api.Authorization;
 using EduPlatform.Api.Configuration;
 using EduPlatform.Api.Endpoints;
 using EduPlatform.Api.Hosting;
+using EduPlatform.Api.Hubs;
 using EduPlatform.Api.Middleware;
 using EduPlatform.BuildingBlocks.Application;
 using EduPlatform.BuildingBlocks.Events;
@@ -14,6 +15,8 @@ using EduPlatform.Modules.Content.Infrastructure;
 using EduPlatform.Modules.Gradebook.Infrastructure;
 using EduPlatform.Modules.Assessment.Infrastructure;
 using EduPlatform.Modules.Homework.Infrastructure;
+using EduPlatform.Modules.Notifications.Application.Abstractions;
+using EduPlatform.Modules.Notifications.Infrastructure;
 using EduPlatform.Modules.SchoolStructure.Infrastructure;
 using EduPlatform.Modules.Identity.Infrastructure.Security;
 using HealthChecks.UI.Client;
@@ -22,6 +25,7 @@ using Microsoft.IdentityModel.Tokens;
 using System.Text;
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Microsoft.AspNetCore.SignalR;
 using Scalar.AspNetCore;
 using Serilog;
 
@@ -67,7 +71,13 @@ try
     builder.Services.AddGradebookModule(configuration);
     builder.Services.AddHomeworkModule(configuration);
     builder.Services.AddAssessmentModule(configuration);
+    builder.Services.AddNotificationsModule(configuration);
     builder.Services.AddHostedService<ExpiredAttemptSweeper>();
+    builder.Services.AddHostedService<OutboxDispatcher>();
+
+    builder.Services.AddSignalR();
+    builder.Services.AddSingleton<IUserIdProvider, SubjectUserIdProvider>();
+    builder.Services.AddScoped<INotificationRealtime, SignalRNotificationRealtime>();
 
     // ---- Authentication ------------------------------------------------------------
     var jwt = configuration.GetSection(JwtOptions.SectionName).Get<JwtOptions>()
@@ -219,6 +229,8 @@ try
     app.MapGradebookEndpoints();
     app.MapHomeworkEndpoints();
     app.MapAssessmentEndpoints();
+    app.MapNotificationEndpoints();
+    app.MapHub<NotificationHub>("/hubs/notifications");
 
     // The fallback authorization policy also covers requests that match no endpoint, which would
     // answer a mistyped URL with 401 instead of 404. This anonymous terminal route restores the

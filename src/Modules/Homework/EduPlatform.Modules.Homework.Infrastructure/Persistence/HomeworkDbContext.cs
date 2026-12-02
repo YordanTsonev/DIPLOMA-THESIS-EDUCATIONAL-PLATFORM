@@ -13,4 +13,6 @@ public sealed class HomeworkDbContext(DbContextOptions<HomeworkDbContext> option
     public DbSet<Submission> Submissions => Set<Submission>();
 
     protected override string Schema => SchemaName;
+
+    protected override bool HasOutbox => true;
 }

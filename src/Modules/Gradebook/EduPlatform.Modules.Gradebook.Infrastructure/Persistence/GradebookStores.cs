@@ -3,6 +3,7 @@ using EduPlatform.Modules.Gradebook.Contracts;
 using EduPlatform.Modules.Gradebook.Domain;
 using EduPlatform.Modules.Identity.Contracts;
 using EduPlatform.Modules.SchoolStructure.Contracts;
+using EduPlatform.BuildingBlocks.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 
 namespace EduPlatform.Modules.Gradebook.Infrastructure.Persistence;
@@ -34,6 +35,15 @@ internal sealed class GradebookRepository(GradebookDbContext dbContext) : IGrade
 
     public void AddAbsence(Absence absence) => dbContext.Absences.Add(absence);
 
+    public void EnqueueNotification(
+        Guid recipientUserId,
+        string kind,
+        string title,
+        string? body,
+        string? link) =>
+        dbContext.EnqueueNotification(
+            new NotificationOutboxPayload(recipientUserId, kind, title, body, link));
+
     public Task SaveChangesAsync(CancellationToken cancellationToken = default) =>
         dbContext.SaveChangesAsync(cancellationToken);
 }
@@ -63,6 +73,21 @@ internal sealed class GradebookReadStore(
         MapAbsencesAsync(
             dbContext.Absences.AsNoTracking().Where(item => item.TeachingAssignmentId == teachingAssignmentId),
             cancellationToken);
+
+    public Task<IReadOnlyList<AbsenceDto>> ListAbsencesForAssignmentsAsync(
+        IReadOnlyCollection<Guid> teachingAssignmentIds,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(teachingAssignmentIds);
+
+        return teachingAssignmentIds.Count == 0
+            ? Task.FromResult<IReadOnlyList<AbsenceDto>>([])
+            : MapAbsencesAsync(
+                dbContext.Absences
+                    .AsNoTracking()
+                    .Where(item => teachingAssignmentIds.Contains(item.TeachingAssignmentId)),
+                cancellationToken);
+    }
 
     public Task<IReadOnlyList<AbsenceDto>> ListAbsencesForStudentAsync(
         Guid studentUserId,

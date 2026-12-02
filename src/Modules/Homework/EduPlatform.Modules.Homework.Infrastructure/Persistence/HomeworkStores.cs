@@ -4,6 +4,7 @@ using EduPlatform.Modules.Homework.Contracts;
 using EduPlatform.Modules.Homework.Domain;
 using EduPlatform.Modules.Identity.Contracts;
 using EduPlatform.Modules.SchoolStructure.Contracts;
+using EduPlatform.BuildingBlocks.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 
 namespace EduPlatform.Modules.Homework.Infrastructure.Persistence;
@@ -29,6 +30,15 @@ internal sealed class HomeworkRepository(HomeworkDbContext dbContext) : IHomewor
     public void RemoveAssignment(Assignment assignment) => dbContext.Assignments.Remove(assignment);
 
     public void AddSubmission(Submission submission) => dbContext.Submissions.Add(submission);
+
+    public void EnqueueNotification(
+        Guid recipientUserId,
+        string kind,
+        string title,
+        string? body,
+        string? link) =>
+        dbContext.EnqueueNotification(
+            new NotificationOutboxPayload(recipientUserId, kind, title, body, link));
 
     public Task SaveChangesAsync(CancellationToken cancellationToken = default) =>
         dbContext.SaveChangesAsync(cancellationToken);

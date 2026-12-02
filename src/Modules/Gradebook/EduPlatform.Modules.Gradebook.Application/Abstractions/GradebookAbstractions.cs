@@ -22,6 +22,8 @@ public interface IGradebookRepository
 
     void AddAbsence(Absence absence);
 
+    void EnqueueNotification(Guid recipientUserId, string kind, string title, string? body, string? link);
+
     Task SaveChangesAsync(CancellationToken cancellationToken = default);
 }
 
@@ -37,6 +39,10 @@ public interface IGradebookReadStore
 
     Task<IReadOnlyList<AbsenceDto>> ListAbsencesAsync(
         Guid teachingAssignmentId,
+        CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<AbsenceDto>> ListAbsencesForAssignmentsAsync(
+        IReadOnlyCollection<Guid> teachingAssignmentIds,
         CancellationToken cancellationToken = default);
 
     Task<IReadOnlyList<AbsenceDto>> ListAbsencesForStudentAsync(

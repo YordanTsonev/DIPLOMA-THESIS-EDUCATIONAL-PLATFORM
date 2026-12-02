@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
+import { SchoolClass } from '../school/school.models';
 
 export interface Grade {
   readonly id: string;
@@ -30,6 +31,18 @@ export interface ClassGradebook {
   readonly subjectName: string;
   readonly schoolClassName: string;
   readonly students: readonly StudentRow[];
+}
+
+export interface Absence {
+  readonly id: string;
+  readonly studentUserId: string;
+  readonly studentName: string;
+  readonly teachingAssignmentId: string;
+  readonly subjectName: string;
+  readonly date: string;
+  readonly period: number;
+  readonly kind: string;
+  readonly note: string | null;
 }
 
 export interface SubjectPerformance {
@@ -95,6 +108,25 @@ export class GradebookService {
 
   deleteGrade(id: string): Promise<void> {
     return firstValueFrom(this.http.delete<void>(`/api/v1/gradebook/grades/${id}`));
+  }
+
+  homeroomClasses(): Promise<readonly SchoolClass[]> {
+    return firstValueFrom(
+      this.http.get<readonly SchoolClass[]>('/api/v1/gradebook/homeroom/classes'),
+    );
+  }
+
+  homeroomAbsences(schoolClassId: string | null): Promise<readonly Absence[]> {
+    const params = schoolClassId ? { params: { schoolClassId } } : {};
+    return firstValueFrom(
+      this.http.get<readonly Absence[]>('/api/v1/gradebook/homeroom/absences', params),
+    );
+  }
+
+  excuseAbsence(id: string, note: string | null): Promise<Absence> {
+    return firstValueFrom(
+      this.http.put<Absence>(`/api/v1/gradebook/absences/${id}/excuse`, { note }),
+    );
   }
 
   recordAbsence(payload: {

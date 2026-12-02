@@ -221,6 +221,26 @@ internal sealed class CreateAssignmentHandler(
 
         repository.AddAssignment(assignment);
 
+        var lesson = await school.FindAssignmentAsync(command.TeachingAssignmentId, cancellationToken)
+            .ConfigureAwait(false);
+
+        if (lesson is not null)
+        {
+            var students = await school
+                .ListClassStudentsAsync(lesson.SchoolClassId, cancellationToken)
+                .ConfigureAwait(false);
+
+            foreach (var student in students)
+            {
+                repository.EnqueueNotification(
+                    student.StudentUserId,
+                    command.ExamId is null ? "Homework" : "Exam",
+                    $"Ново домашно по {lesson.SubjectName}",
+                    $"{assignment.Title} · до {assignment.DueOn:dd.MM}",
+                    "/student/homework");
+            }
+        }
+
         try
         {
             await repository.SaveChangesAsync(cancellationToken).ConfigureAwait(false);

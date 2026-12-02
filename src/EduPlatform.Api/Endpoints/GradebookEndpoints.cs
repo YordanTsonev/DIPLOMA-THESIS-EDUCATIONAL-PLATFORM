@@ -2,6 +2,7 @@ using EduPlatform.Api.Authorization;
 using EduPlatform.BuildingBlocks.Application.Messaging;
 using EduPlatform.Modules.Gradebook.Application.UseCases;
 using EduPlatform.Modules.Gradebook.Contracts;
+using EduPlatform.Modules.SchoolStructure.Contracts;
 using EduPlatform.Modules.Gradebook.Domain;
 using EduPlatform.Modules.Identity.Application.Abstractions;
 
@@ -163,13 +164,50 @@ internal static class GradebookEndpoints
                 }
 
                 var updated = await dispatcher.SendAsync(
-                    new ExcuseAbsenceCommand(id, request.Note, userId), cancellationToken);
+                    new ExcuseAbsenceCommand(
+                        id, request.Note, userId, currentUser.Role?.ToString() ?? string.Empty),
+                    cancellationToken);
 
                 return Results.Ok(updated);
             })
             .RequireAuthorization(AuthorizationPolicies.TeacherOrAdmin)
             .WithName("ExcuseAbsence")
             .Produces<AbsenceDto>();
+
+        group.MapGet("/homeroom/classes", async (
+                ICurrentUser currentUser,
+                IDispatcher dispatcher,
+                CancellationToken cancellationToken) =>
+            {
+                if (currentUser.UserId is not { } userId)
+                {
+                    return Results.Unauthorized();
+                }
+
+                return Results.Ok(await dispatcher.QueryAsync(
+                    new ListHomeroomClassesQuery(userId), cancellationToken));
+            })
+            .RequireAuthorization(AuthorizationPolicies.TeacherOrAdmin)
+            .WithName("ListHomeroomClasses")
+            .Produces<IReadOnlyList<SchoolClassDto>>();
+
+        group.MapGet("/homeroom/absences", async (
+                Guid? schoolClassId,
+                ICurrentUser currentUser,
+                IDispatcher dispatcher,
+                CancellationToken cancellationToken) =>
+            {
+                if (currentUser.UserId is not { } userId)
+                {
+                    return Results.Unauthorized();
+                }
+
+                return Results.Ok(await dispatcher.QueryAsync(
+                    new ListHomeroomAbsencesQuery(userId, schoolClassId), cancellationToken));
+            })
+            .RequireAuthorization(AuthorizationPolicies.TeacherOrAdmin)
+            .WithName("ListHomeroomAbsences")
+            .Produces<IReadOnlyList<AbsenceDto>>();
 
         return endpoints;
     }
