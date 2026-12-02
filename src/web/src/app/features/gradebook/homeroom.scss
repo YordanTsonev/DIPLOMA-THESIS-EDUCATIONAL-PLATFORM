@@ -109,3 +109,16 @@ h1 {
   border: 1px solid var(--ep-line);
   border-radius: 8px;
 }
+
+.class-tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 16px 0 4px;
+}
+
+.class-tabs .is-active {
+  background: var(--ep-accent);
+  color: var(--ep-accent-ink);
+  border-color: var(--ep-accent);
+}

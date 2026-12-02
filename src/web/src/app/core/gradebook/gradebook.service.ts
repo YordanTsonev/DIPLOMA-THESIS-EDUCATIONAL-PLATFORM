@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
+import { SchoolClass } from '../school/school.models';
 
 export interface Grade {
   readonly id: string;
@@ -109,8 +110,17 @@ export class GradebookService {
     return firstValueFrom(this.http.delete<void>(`/api/v1/gradebook/grades/${id}`));
   }
 
-  homeroomAbsences(): Promise<readonly Absence[]> {
-    return firstValueFrom(this.http.get<readonly Absence[]>('/api/v1/gradebook/homeroom/absences'));
+  homeroomClasses(): Promise<readonly SchoolClass[]> {
+    return firstValueFrom(
+      this.http.get<readonly SchoolClass[]>('/api/v1/gradebook/homeroom/classes'),
+    );
+  }
+
+  homeroomAbsences(schoolClassId: string | null): Promise<readonly Absence[]> {
+    const params = schoolClassId ? { params: { schoolClassId } } : {};
+    return firstValueFrom(
+      this.http.get<readonly Absence[]>('/api/v1/gradebook/homeroom/absences', params),
+    );
   }
 
   excuseAbsence(id: string, note: string | null): Promise<Absence> {

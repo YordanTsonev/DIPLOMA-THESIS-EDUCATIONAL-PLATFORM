@@ -18,10 +18,27 @@
     <p class="ep-alert is-success" role="status">{{ message }}</p>
   }
 
+  @if (classes().length > 1) {
+    <div class="class-tabs">
+      @for (item of classes(); track item.id) {
+        <button
+          type="button"
+          class="ep-button ep-button-secondary"
+          [class.is-active]="selectedClassId() === item.id"
+          (click)="selectClass(item.id)"
+        >
+          {{ item.displayName }}
+        </button>
+      }
+    </div>
+  }
+
   @if (loading()) {
     <p class="ep-muted">Зареждане…</p>
+  } @else if (classes().length === 0) {
+    <p class="ep-muted">Не сте класен ръководител на клас през текущата учебна година.</p>
   } @else if (absences().length === 0) {
-    <p class="ep-muted">Не сте класен ръководител на клас, или класът няма записани отсъствия.</p>
+    <p class="ep-muted">Класът няма записани отсъствия.</p>
   } @else {
     <p class="summary">
       За извиняване: <strong>{{ pendingCount() }}</strong> от {{ absences().length }}

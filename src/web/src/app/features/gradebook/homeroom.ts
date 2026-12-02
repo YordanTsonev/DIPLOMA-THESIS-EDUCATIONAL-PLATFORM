@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } 
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { describeError } from '../../core/auth/problem-details';
 import { Absence, GradebookService } from '../../core/gradebook/gradebook.service';
+import { SchoolClass } from '../../core/school/school.models';
 
 @Component({
   selector: 'app-homeroom',
@@ -14,6 +15,8 @@ export class HomeroomComponent implements OnInit {
   private readonly gradebook = inject(GradebookService);
   private readonly formBuilder = inject(FormBuilder);
 
+  protected readonly classes = signal<readonly SchoolClass[]>([]);
+  protected readonly selectedClassId = signal<string | null>(null);
   protected readonly absences = signal<readonly Absence[]>([]);
   protected readonly loading = signal(false);
   protected readonly busy = signal(false);
@@ -35,6 +38,29 @@ export class HomeroomComponent implements OnInit {
   );
 
   async ngOnInit(): Promise<void> {
+    this.loading.set(true);
+    this.error.set(null);
+
+    try {
+      const classes = await this.gradebook.homeroomClasses();
+      this.classes.set(classes);
+      this.selectedClassId.set(classes.at(0)?.id ?? null);
+    } catch (error) {
+      this.error.set(describeError(error));
+      this.loading.set(false);
+      return;
+    }
+
+    await this.load();
+  }
+
+  protected async selectClass(schoolClassId: string): Promise<void> {
+    if (this.selectedClassId() === schoolClassId) {
+      return;
+    }
+
+    this.selectedClassId.set(schoolClassId);
+    this.activeId.set(null);
     await this.load();
   }
 
@@ -43,7 +69,7 @@ export class HomeroomComponent implements OnInit {
     this.error.set(null);
 
     try {
-      this.absences.set(await this.gradebook.homeroomAbsences());
+      this.absences.set(await this.gradebook.homeroomAbsences(this.selectedClassId()));
     } catch (error) {
       this.error.set(describeError(error));
     } finally {
