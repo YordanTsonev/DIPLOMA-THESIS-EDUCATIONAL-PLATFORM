@@ -112,14 +112,6 @@
   font-weight: 600;
 }
 
-router-outlet {
-  display: none;
-}
-
-main > * {
-  display: contents;
-}
-
 main {
   flex: 1;
   width: 100%;

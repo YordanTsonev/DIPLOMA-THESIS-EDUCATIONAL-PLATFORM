@@ -369,3 +369,11 @@ a:hover {
 .ep-tab.is-active small {
   color: rgb(255 255 255 / 0.75);
 }
+
+app-shell router-outlet {
+  display: none;
+}
+
+app-shell main > * {
+  display: contents;
+}
