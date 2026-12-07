@@ -32,6 +32,30 @@ export class MyExamsComponent implements OnInit {
     }
   }
 
+  protected statusClass(exam: StudentExam): string {
+    if (exam.isReleased) {
+      return 'is-ok';
+    }
+
+    if (exam.isSubmitted) {
+      return 'is-wait';
+    }
+
+    return exam.isOpen ? 'is-wait' : '';
+  }
+
+  protected band(mark: number | null): string {
+    if (mark === null) {
+      return 'low';
+    }
+
+    if (mark >= 4.5) {
+      return 'pass';
+    }
+
+    return mark >= 3 ? 'mid' : 'low';
+  }
+
   protected status(exam: StudentExam): string {
     if (exam.isReleased) {
       return 'оценен';
