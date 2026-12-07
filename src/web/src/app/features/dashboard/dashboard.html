@@ -1,27 +1,95 @@
-<section class="ep-card">
-  <h1>{{ greeting() }}</h1>
+<header class="page-title">
+  <div>
+    <h1>{{ greeting() }}</h1>
+    <p class="ep-muted">{{ today | date: 'EEEE, d MMMM' }}</p>
+  </div>
+</header>
 
-  @if (user(); as current) {
-    <dl class="facts">
-      <div><dt>Електронна поща</dt><dd>{{ current.email }}</dd></div>
-      <div><dt>Роля</dt><dd>{{ current.role }}</dd></div>
-      @if (current.lastSignedInAt; as lastSeen) {
-        <div><dt>Предишен вход</dt><dd>{{ lastSeen | date: 'medium' }}</dd></div>
-      }
-    </dl>
+@if (isStudent()) {
+  @if (upcoming().length > 0) {
+    <section>
+      <p class="eyebrow">Предстои</p>
+      <div class="cards">
+        @for (item of upcoming(); track item.key) {
+          <article class="ep-card tile" [class.is-due]="item.state === 'due'">
+            <p class="when" [class.is-due]="item.state === 'due'">{{ item.when }}</p>
+            <h2>{{ item.title }}</h2>
+            <p class="meta ep-muted">{{ item.meta }}</p>
+
+            @if (item.state === 'due' && item.route) {
+              <a class="ep-button" [routerLink]="item.route">Започване</a>
+            } @else if (item.badge) {
+              <span class="chip">{{ item.badge }}</span>
+            }
+          </article>
+        }
+      </div>
+    </section>
   }
-</section>
 
-<section class="ep-card upcoming">
-  <h2>Предстои</h2>
-  <p class="ep-muted">Функционалностите по-долу се добавят в следващите етапи.</p>
+  <section class="split">
+    <div>
+      <p class="eyebrow">Последни оценки</p>
+      <div class="ep-card rows">
+        @if (recentGrades().length === 0) {
+          <p class="empty ep-muted">Още няма оценки.</p>
+        } @else {
+          @for (grade of recentGrades(); track grade.id) {
+            <div class="row">
+              <span class="mark" [attr.data-band]="band(grade.value)">
+                {{ grade.value | number: '1.0-2' }}
+              </span>
+              <div class="grow">
+                <p class="t">{{ grade.subjectName }}</p>
+                <p class="s ep-muted">{{ grade.reason }}</p>
+              </div>
+              <span class="when-small ep-muted">{{ grade.givenAt | date: 'dd.MM' }}</span>
+            </div>
+          }
+        }
+      </div>
+    </div>
 
-  <ul>
-    @for (item of upcoming(); track item.title) {
-      <li>
-        <span>{{ item.title }}</span>
-        <span class="phase">{{ item.phase }}</span>
-      </li>
+    <div>
+      <p class="eyebrow">Успех</p>
+      <div class="ep-card">
+        @if (report(); as data) {
+          <div class="average">
+            <b>{{ data.overallAverage === null ? '—' : (data.overallAverage | number: '1.2-2') }}</b>
+            <span class="ep-muted">общ успех</span>
+          </div>
+
+          @for (subject of data.subjects; track subject.teachingAssignmentId) {
+            <div class="bar">
+              <div class="bar-label">
+                <span>{{ subject.subjectName }}</span>
+                <b>{{ subject.average === null ? '—' : (subject.average | number: '1.2-2') }}</b>
+              </div>
+              <div class="track">
+                <i class="fill" [style.width.%]="share(subject.average)"></i>
+              </div>
+            </div>
+          }
+
+          <p class="absences ep-muted">
+            {{ absenceSummary().unexcused }} неизвинени · {{ absenceSummary().late }} закъснения
+          </p>
+        } @else {
+          <p class="empty ep-muted">Още няма данни.</p>
+        }
+      </div>
+    </div>
+  </section>
+} @else {
+  <section class="ep-card">
+    @if (user(); as current) {
+      <dl class="facts">
+        <div><dt>Електронна поща</dt><dd>{{ current.email }}</dd></div>
+        <div><dt>Роля</dt><dd>{{ current.role }}</dd></div>
+        @if (current.lastSignedInAt; as lastSeen) {
+          <div><dt>Предишен вход</dt><dd>{{ lastSeen | date: 'medium' }}</dd></div>
+        }
+      </dl>
     }
-  </ul>
-</section>
+  </section>
+}

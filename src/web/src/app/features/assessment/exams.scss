@@ -1,7 +1,3 @@
-:host {
-  display: block;
-}
-
 .head {
   display: flex;
   justify-content: space-between;
@@ -146,11 +142,6 @@ textarea {
   border-left: 3px solid var(--ep-accent);
   background: #f6f8fa;
   font-size: 0.875rem;
-}
-
-:host {
-  display: grid;
-  gap: 20px;
 }
 
 h2 {

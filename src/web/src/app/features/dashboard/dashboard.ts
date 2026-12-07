@@ -1,68 +1,127 @@
-import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { DatePipe, DecimalPipe } from '@angular/common';
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject, input, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
+import { AssessmentService, StudentExam } from '../../core/assessment/assessment.service';
+import { Grade, GradebookService, StudentReport } from '../../core/gradebook/gradebook.service';
+import { HomeworkService, StudentAssignment } from '../../core/homework/homework.service';
 
 interface Upcoming {
+  readonly key: string;
+  readonly when: string;
   readonly title: string;
-  readonly phase: string;
+  readonly meta: string;
+  readonly state: 'due' | 'done' | 'open';
+  readonly badge: string | null;
+  readonly route: string | null;
 }
 
-/**
- * The landing screen for each role.
- *
- * It shows who is signed in and names the features the role will gain, phase by phase. A single
- * component serves all four roles because until Phase 2 there is no role-specific data to show —
- * only a different list of what is coming.
- */
 @Component({
   selector: 'app-dashboard',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DatePipe],
+  imports: [DatePipe, DecimalPipe, RouterLink],
   styleUrl: './dashboard.scss',
   templateUrl: './dashboard.html',
 })
-export class DashboardComponent {
+export class DashboardComponent implements OnInit {
   private readonly auth = inject(AuthService);
+  private readonly homework = inject(HomeworkService);
+  private readonly assessment = inject(AssessmentService);
+  private readonly gradebook = inject(GradebookService);
 
-  /** Supplied by the route, so each role gets its own copy. */
   readonly audience = input.required<'student' | 'teacher' | 'parent' | 'admin'>();
 
   protected readonly user = this.auth.user;
+  protected readonly loading = signal(false);
+  protected readonly report = signal<StudentReport | null>(null);
+
+  private readonly assignments = signal<readonly StudentAssignment[]>([]);
+  private readonly exams = signal<readonly StudentExam[]>([]);
 
   protected readonly greeting = computed(() => {
     const current = this.user();
-    return current === null ? 'Добре дошли' : `Здравейте, ${current.firstName}`;
+    return current === null ? 'Добре дошли' : `Добре дошъл, ${current.firstName}`;
   });
 
-  protected readonly upcoming = computed<readonly Upcoming[]>(() => UPCOMING[this.audience()]);
-}
+  protected readonly today = new Date();
 
-const UPCOMING: Readonly<Record<'student' | 'teacher' | 'parent' | 'admin', readonly Upcoming[]>> = {
-  student: [
-    { title: 'Седмична програма и календар', phase: 'Етап 2' },
-    { title: 'Учебни материали по предмети', phase: 'Етап 3' },
-    { title: 'Домашни работи и предаване', phase: 'Етап 4' },
-    { title: 'Оценки и успех по предмети', phase: 'Етап 5' },
-    { title: 'Онлайн тестове с таймер', phase: 'Етап 6' },
-    { title: 'AI асистент по вашите уроци', phase: 'Етап 8' },
-  ],
-  teacher: [
-    { title: 'Класове и преподавани предмети', phase: 'Етап 2' },
-    { title: 'Качване на учебни материали', phase: 'Етап 3' },
-    { title: 'Задаване и проверка на домашни', phase: 'Етап 4' },
-    { title: 'Дневник с оценки и отсъствия', phase: 'Етап 5' },
-    { title: 'Конструктор на тестове', phase: 'Етап 6' },
-    { title: 'AI генериране на въпроси', phase: 'Етап 8' },
-  ],
-  parent: [
-    { title: 'Данни на вашето дете', phase: 'Етап 2' },
-    { title: 'Оценки и отсъствия', phase: 'Етап 5' },
-    { title: 'Съобщения с учителите', phase: 'Етап 7' },
-    { title: 'AI помощник по трудни теми', phase: 'Етап 8' },
-  ],
-  admin: [
-    { title: 'Класове, предмети, преподаватели', phase: 'Етап 2' },
-    { title: 'Справки за училището', phase: 'Етап 5' },
-    { title: 'Мониторинг и внедряване', phase: 'Етап 9' },
-  ],
-};
+  protected readonly isStudent = computed(() => this.audience() === 'student');
+
+  protected readonly upcoming = computed<readonly Upcoming[]>(() => {
+    const fromExams = this.exams()
+      .filter((exam) => exam.isOpen && !exam.isSubmitted)
+      .map((exam) => ({
+        key: `exam-${exam.examId}`,
+        when: 'отворен сега',
+        title: exam.title,
+        meta: `${exam.subjectName} · ${exam.durationMinutes} минути · ${exam.questionCount} въпроса`,
+        state: 'due' as const,
+        badge: null,
+        route: `/student/exams/${exam.examId}`,
+      }));
+
+    const fromHomework = this.assignments()
+      .filter((item) => item.submission === null && !item.isOverdue)
+      .map((item) => ({
+        key: `hw-${item.id}`,
+        when: `до ${this.shortDate(item.dueOn)}`,
+        title: item.title,
+        meta: `${item.subjectName} · домашна работа`,
+        state: 'open' as const,
+        badge: 'непредадено',
+        route: '/student/homework',
+      }));
+
+    return [...fromExams, ...fromHomework].slice(0, 3);
+  });
+
+  protected readonly recentGrades = computed<readonly Grade[]>(() => {
+    const subjects = this.report()?.subjects ?? [];
+    return [...subjects.flatMap((subject) => subject.grades)]
+      .sort((left, right) => right.givenAt.localeCompare(left.givenAt))
+      .slice(0, 3);
+  });
+
+  protected readonly absenceSummary = computed(() => {
+    const subjects = this.report()?.subjects ?? [];
+    const unexcused = subjects.reduce((total, subject) => total + subject.unexcusedAbsences, 0);
+    const late = subjects.reduce((total, subject) => total + subject.lateArrivals, 0);
+    return { unexcused, late };
+  });
+
+  async ngOnInit(): Promise<void> {
+    if (!this.isStudent()) {
+      return;
+    }
+
+    this.loading.set(true);
+
+    const [assignments, exams, report] = await Promise.all([
+      this.homework.mine().catch(() => []),
+      this.assessment.mine().catch(() => []),
+      this.gradebook.myReport().catch(() => null),
+    ]);
+
+    this.assignments.set(assignments);
+    this.exams.set(exams);
+    this.report.set(report);
+    this.loading.set(false);
+  }
+
+  protected share(average: number | null): number {
+    return average === null ? 0 : Math.round(((average - 2) / 4) * 100);
+  }
+
+  protected band(value: number): string {
+    if (value >= 4.5) {
+      return 'pass';
+    }
+
+    return value >= 3 ? 'mid' : 'low';
+  }
+
+  private shortDate(value: string): string {
+    const parsed = new Date(value);
+    return `${parsed.getDate()}.${`${parsed.getMonth() + 1}`.padStart(2, '0')}`;
+  }
+}

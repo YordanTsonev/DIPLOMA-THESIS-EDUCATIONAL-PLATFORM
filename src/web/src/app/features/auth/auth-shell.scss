@@ -90,10 +90,6 @@ form {
 }
 
 @media (max-width: 480px) {
-  :host {
-    padding-top: 28px;
-  }
-
   .name-row {
     grid-template-columns: 1fr;
   }

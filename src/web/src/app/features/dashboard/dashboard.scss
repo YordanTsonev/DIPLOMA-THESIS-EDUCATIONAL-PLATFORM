@@ -1,56 +1,219 @@
-:host {
+.page-title h1 {
+  margin: 0 0 2px;
+  font-size: 1.75rem;
+}
+
+.page-title p {
+  margin: 0;
+  font-size: 0.8125rem;
+}
+
+.eyebrow {
+  margin: 0 0 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ep-muted);
+}
+
+.cards {
   display: grid;
-  gap: 20px;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 16px;
 }
 
-h1 {
-  margin: 0 0 20px;
-  font-size: 1.5rem;
+.tile {
+  padding: 20px;
 }
 
-h2 {
+.tile.is-due {
+  border-left: 4px solid var(--ep-brass);
+}
+
+.tile h2 {
   margin: 0 0 4px;
-  font-size: 1.125rem;
+  font-size: 1.0625rem;
+}
+
+.tile .when {
+  margin: 0 0 7px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ep-muted);
+}
+
+.tile .when.is-due {
+  color: var(--ep-brass-text);
+}
+
+.tile .meta {
+  margin: 0 0 14px;
+  font-size: 0.8125rem;
+}
+
+.chip {
+  display: inline-block;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  border-radius: 999px;
+  padding: 6px 12px;
+  background: var(--ep-line-soft);
+  color: var(--ep-muted);
+}
+
+.split {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 20px;
+  align-items: start;
+}
+
+.rows {
+  padding: 0;
+  overflow: hidden;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 13px 18px;
+  border-top: 1px solid var(--ep-line-soft);
+}
+
+.row:first-child {
+  border-top: 0;
+}
+
+.row .grow {
+  flex: 1;
+  min-width: 0;
+}
+
+.row p {
+  margin: 0;
+}
+
+.row .t {
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+.row .s {
+  font-size: 0.8125rem;
+}
+
+.when-small {
+  font-size: 0.8125rem;
+  flex: 0 0 auto;
+}
+
+.empty {
+  margin: 0;
+  padding: 18px;
+  font-size: 0.875rem;
+}
+
+.mark {
+  flex: 0 0 auto;
+  min-width: 3.4em;
+  text-align: center;
+  font-family: var(--ep-serif);
+  font-size: 1.375rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  border-radius: 9px;
+  padding: 5px 12px;
+  background: var(--ep-pass-wash);
+  color: var(--ep-pass);
+}
+
+.mark[data-band='mid'] {
+  background: var(--ep-brass-wash);
+  color: var(--ep-brass-text);
+}
+
+.mark[data-band='low'] {
+  background: var(--ep-fail-wash);
+  color: var(--ep-fail);
+}
+
+.average {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.average b {
+  font-family: var(--ep-serif);
+  font-size: 2.5rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--ep-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.average span {
+  font-size: 0.875rem;
+}
+
+.bar {
+  margin-bottom: 14px;
+}
+
+.bar-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.875rem;
+  margin-bottom: 5px;
+}
+
+.bar-label b {
+  font-variant-numeric: tabular-nums;
+}
+
+.track {
+  height: 7px;
+  border-radius: 999px;
+  background: var(--ep-line-soft);
+}
+
+.fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--ep-brass);
+}
+
+.absences {
+  margin: 18px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--ep-line-soft);
+  font-size: 0.8125rem;
 }
 
 .facts {
-  display: grid;
-  gap: 14px;
   margin: 0;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-
-  dt {
-    font-size: 0.8125rem;
-    color: var(--ep-muted);
-    margin-bottom: 2px;
-  }
-
-  dd {
-    margin: 0;
-    font-weight: 600;
-  }
-}
-
-.upcoming ul {
-  list-style: none;
-  margin: 16px 0 0;
-  padding: 0;
   display: grid;
-  gap: 8px;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
 }
 
-.upcoming li {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  padding: 11px 14px;
-  border: 1px solid var(--ep-line);
-  border-radius: 8px;
-}
-
-.phase {
-  font-size: 0.8125rem;
+.facts dt {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
   color: var(--ep-muted);
-  white-space: nowrap;
+  margin-bottom: 2px;
+}
+
+.facts dd {
+  margin: 0;
+  font-weight: 500;
 }
