@@ -66,6 +66,14 @@ export class ClassGradebookComponent implements OnInit {
     }
   }
 
+  protected band(value: number): string {
+    if (value >= 4.5) {
+      return 'pass';
+    }
+
+    return value >= 3 ? 'mid' : 'low';
+  }
+
   protected async select(teachingAssignmentId: string): Promise<void> {
     this.selectedId.set(teachingAssignmentId);
     this.activeStudent.set(null);
