@@ -6,9 +6,13 @@
 </header>
 
 @if (isStudent()) {
-  @if (upcoming().length > 0) {
-    <section>
-      <p class="eyebrow">Предстои</p>
+  <section>
+    <p class="eyebrow">Предстои</p>
+    @if (upcoming().length === 0) {
+      <div class="ep-card empty-tile">
+        <p class="ep-muted">Нямате предстоящи тестове или непредадени домашни.</p>
+      </div>
+    } @else {
       <div class="cards">
         @for (item of upcoming(); track item.key) {
           <article class="ep-card tile" [class.is-due]="item.state === 'due'">
@@ -24,13 +28,13 @@
           </article>
         }
       </div>
-    </section>
-  }
+    }
+  </section>
 
   <section class="split">
-    <div>
+    <div class="column">
       <p class="eyebrow">Последни оценки</p>
-      <div class="ep-card rows">
+      <div class="ep-card rows grow">
         @if (recentGrades().length === 0) {
           <p class="empty ep-muted">Още няма оценки.</p>
         } @else {
@@ -50,9 +54,9 @@
       </div>
     </div>
 
-    <div>
+    <div class="column">
       <p class="eyebrow">Успех</p>
-      <div class="ep-card">
+      <div class="ep-card grow">
         @if (report(); as data) {
           <div class="average">
             <b>{{ data.overallAverage === null ? '—' : (data.overallAverage | number: '1.2-2') }}</b>
@@ -74,9 +78,74 @@
           <p class="absences ep-muted">
             {{ absenceSummary().unexcused }} неизвинени · {{ absenceSummary().late }} закъснения
           </p>
+        } @else if (loading()) {
+          <p class="empty ep-muted">Зареждане…</p>
         } @else {
           <p class="empty ep-muted">Още няма данни.</p>
         }
+      </div>
+    </div>
+  </section>
+} @else if (isTeacher()) {
+  <section>
+    <p class="eyebrow">За проверка</p>
+    @if (loading()) {
+      <div class="ep-card empty-tile"><p class="ep-muted">Зареждане…</p></div>
+    } @else if (toReview().length === 0) {
+      <div class="ep-card empty-tile">
+        <p class="ep-muted">Няма предадени работи, които чакат проверка.</p>
+      </div>
+    } @else {
+      <div class="cards">
+        @for (item of toReview(); track item.key) {
+          <article class="ep-card tile is-due">
+            <p class="when is-due">{{ item.count }} {{ item.unit }}</p>
+            <h2>{{ item.title }}</h2>
+            <p class="meta ep-muted">{{ item.meta }}</p>
+            <a class="ep-button" [routerLink]="item.route">Проверка</a>
+          </article>
+        }
+      </div>
+    }
+  </section>
+
+  <section class="split">
+    <div class="column">
+      <p class="eyebrow">Моите предмети</p>
+      <div class="ep-card rows grow">
+        @if (lessons().length === 0) {
+          <p class="empty ep-muted">Нямате преподавани предмети.</p>
+        } @else {
+          @for (lesson of lessons(); track lesson.id) {
+            <div class="row">
+              <div class="grow">
+                <p class="t">{{ lesson.subjectName }}</p>
+                <p class="s ep-muted">{{ lesson.schoolClassName }}</p>
+              </div>
+              <span class="when-small ep-muted">{{ lesson.weeklyHours }} ч/седм.</span>
+            </div>
+          }
+        }
+      </div>
+    </div>
+
+    <div class="column">
+      <p class="eyebrow">Накратко</p>
+      <div class="ep-card grow">
+        <div class="average">
+          <b>{{ pendingTotal() }}</b>
+          <span class="ep-muted">работи чакат проверка</span>
+        </div>
+
+        <dl class="facts">
+          <div><dt>Предмети</dt><dd>{{ lessons().length }}</dd></div>
+          <div><dt>Домашни</dt><dd>{{ teacherHomework().length }}</dd></div>
+          <div><dt>Тестове</dt><dd>{{ teacherExams().length }}</dd></div>
+        </dl>
+
+        <p class="absences ep-muted">
+          {{ overdueHomework().length }} домашни с изтекъл срок и непълно предаване
+        </p>
       </div>
     </div>
   </section>

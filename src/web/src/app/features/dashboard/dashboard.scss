@@ -1,3 +1,7 @@
+.page-title {
+  margin-bottom: 4px;
+}
+
 .page-title h1 {
   margin: 0 0 2px;
   font-size: 1.75rem;
@@ -66,21 +70,42 @@
 
 .split {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
   gap: 20px;
-  align-items: start;
+  align-items: stretch;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.grow {
+  flex: 1;
+}
+
+.empty-tile {
+  padding: 20px;
+}
+
+.empty-tile p {
+  margin: 0;
 }
 
 .rows {
   padding: 0;
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
 }
 
 .row {
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 13px 18px;
+  padding: 14px 18px;
+  min-height: 68px;
   border-top: 1px solid var(--ep-line-soft);
 }
 
@@ -141,11 +166,16 @@
   color: var(--ep-fail);
 }
 
+.ep-card.grow {
+  display: flex;
+  flex-direction: column;
+}
+
 .average {
   display: flex;
   align-items: baseline;
   gap: 10px;
-  margin-bottom: 18px;
+  margin-bottom: 20px;
 }
 
 .average b {
@@ -191,10 +221,18 @@
 }
 
 .absences {
-  margin: 18px 0 0;
+  margin: 20px 0 0;
   padding-top: 14px;
   border-top: 1px solid var(--ep-line-soft);
   font-size: 0.8125rem;
+}
+
+.ep-card.grow .absences {
+  margin-top: auto;
+}
+
+.bar:last-of-type {
+  margin-bottom: 0;
 }
 
 .facts {

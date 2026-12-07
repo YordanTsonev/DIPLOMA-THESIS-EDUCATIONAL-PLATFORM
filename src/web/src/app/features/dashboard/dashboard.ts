@@ -2,14 +2,20 @@ import { DatePipe, DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
-import { AssessmentService, StudentExam } from '../../core/assessment/assessment.service';
+import { AssessmentService, Exam, StudentExam } from '../../core/assessment/assessment.service';
 import {
   GRADE_REASON_LABELS,
   Grade,
   GradebookService,
   StudentReport,
 } from '../../core/gradebook/gradebook.service';
-import { HomeworkService, StudentAssignment } from '../../core/homework/homework.service';
+import {
+  HomeworkAssignment,
+  HomeworkService,
+  StudentAssignment,
+} from '../../core/homework/homework.service';
+import { SchoolService } from '../../core/school/school.service';
+import { TeachingAssignment } from '../../core/school/school.models';
 
 interface Upcoming {
   readonly key: string;
@@ -33,6 +39,7 @@ export class DashboardComponent implements OnInit {
   private readonly homework = inject(HomeworkService);
   private readonly assessment = inject(AssessmentService);
   private readonly gradebook = inject(GradebookService);
+  private readonly school = inject(SchoolService);
 
   readonly audience = input.required<'student' | 'teacher' | 'parent' | 'admin'>();
 
@@ -43,6 +50,10 @@ export class DashboardComponent implements OnInit {
   private readonly assignments = signal<readonly StudentAssignment[]>([]);
   private readonly exams = signal<readonly StudentExam[]>([]);
 
+  protected readonly lessons = signal<readonly TeachingAssignment[]>([]);
+  protected readonly teacherHomework = signal<readonly HomeworkAssignment[]>([]);
+  protected readonly teacherExams = signal<readonly Exam[]>([]);
+
   protected readonly greeting = computed(() => {
     const current = this.user();
     return current === null ? 'Добре дошли' : `Добре дошъл, ${current.firstName}`;
@@ -51,6 +62,42 @@ export class DashboardComponent implements OnInit {
   protected readonly today = new Date();
 
   protected readonly isStudent = computed(() => this.audience() === 'student');
+
+  protected readonly isTeacher = computed(() => this.audience() === 'teacher');
+
+  protected readonly toReview = computed(() => {
+    const homework = this.teacherHomework()
+      .filter((item) => item.submissionCount > item.reviewedCount)
+      .map((item) => ({
+        key: `hw-${item.id}`,
+        title: item.title,
+        meta: `${item.subjectName} · ${item.schoolClassName}`,
+        count: item.submissionCount - item.reviewedCount,
+        unit: 'предадени',
+        route: '/teacher/homework',
+      }));
+
+    const exams = this.teacherExams()
+      .filter((exam) => exam.awaitingReview > 0)
+      .map((exam) => ({
+        key: `exam-${exam.id}`,
+        title: exam.title,
+        meta: `${exam.subjectName} · ${exam.schoolClassName}`,
+        count: exam.awaitingReview,
+        unit: 'за проверка',
+        route: '/teacher/exams',
+      }));
+
+    return [...exams, ...homework];
+  });
+
+  protected readonly pendingTotal = computed(() =>
+    this.toReview().reduce((total, item) => total + item.count, 0),
+  );
+
+  protected readonly overdueHomework = computed(() =>
+    this.teacherHomework().filter((item) => item.isOverdue && item.submissionCount < item.studentCount),
+  );
 
   protected readonly upcoming = computed<readonly Upcoming[]>(() => {
     const fromExams = this.exams()
@@ -95,6 +142,11 @@ export class DashboardComponent implements OnInit {
   });
 
   async ngOnInit(): Promise<void> {
+    if (this.isTeacher()) {
+      await this.loadTeacher();
+      return;
+    }
+
     if (!this.isStudent()) {
       return;
     }
@@ -110,6 +162,21 @@ export class DashboardComponent implements OnInit {
     this.assignments.set(assignments);
     this.exams.set(exams);
     this.report.set(report);
+    this.loading.set(false);
+  }
+
+  private async loadTeacher(): Promise<void> {
+    this.loading.set(true);
+
+    const [lessons, homework, exams] = await Promise.all([
+      this.school.assignments().catch(() => []),
+      this.homework.assignments().catch(() => []),
+      this.assessment.exams().catch(() => []),
+    ]);
+
+    this.lessons.set(lessons);
+    this.teacherHomework.set(homework);
+    this.teacherExams.set(exams);
     this.loading.set(false);
   }
 
