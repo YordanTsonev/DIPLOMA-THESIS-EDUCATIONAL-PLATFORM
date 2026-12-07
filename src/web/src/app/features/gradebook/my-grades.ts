@@ -2,7 +2,9 @@ import { DatePipe, DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { describeError } from '../../core/auth/problem-details';
 import {
+  GRADE_KIND_LABELS,
   GRADE_REASON_LABELS,
+  Grade,
   GradebookService,
   StudentReport,
   SubjectPerformance,
@@ -19,6 +21,7 @@ export class MyGradesComponent implements OnInit {
   private readonly gradebook = inject(GradebookService);
 
   protected readonly reasonLabels = GRADE_REASON_LABELS;
+  protected readonly kindLabels = GRADE_KIND_LABELS;
 
   protected readonly report = signal<StudentReport | null>(null);
   protected readonly loading = signal(false);
@@ -35,6 +38,15 @@ export class MyGradesComponent implements OnInit {
     } finally {
       this.loading.set(false);
     }
+  }
+
+  protected current(grades: readonly Grade[]): readonly Grade[] {
+    return grades.filter((grade) => grade.kind === 'Current');
+  }
+
+  protected summary(grades: readonly Grade[], kind: string): Grade | null {
+    const matching = grades.filter((grade) => grade.kind === kind);
+    return matching.at(-1) ?? null;
   }
 
   protected band(value: number): string {

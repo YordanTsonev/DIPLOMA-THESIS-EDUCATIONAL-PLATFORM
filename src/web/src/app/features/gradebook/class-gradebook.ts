@@ -5,7 +5,10 @@ import { describeError } from '../../core/auth/problem-details';
 import {
   ABSENCE_KINDS,
   ClassGradebook,
+  GRADE_KIND_LABELS,
+  GRADE_KINDS,
   GRADE_REASONS,
+  Grade,
   GradebookService,
   StudentRow,
 } from '../../core/gradebook/gradebook.service';
@@ -25,6 +28,8 @@ export class ClassGradebookComponent implements OnInit {
   private readonly formBuilder = inject(FormBuilder);
 
   protected readonly reasons = GRADE_REASONS;
+  protected readonly kinds = GRADE_KINDS;
+  protected readonly kindLabels = GRADE_KIND_LABELS;
   protected readonly absenceKinds = ABSENCE_KINDS;
   protected readonly periods = [1, 2, 3, 4, 5, 6, 7, 8];
 
@@ -39,6 +44,7 @@ export class ClassGradebookComponent implements OnInit {
 
   protected readonly gradeForm = this.formBuilder.nonNullable.group({
     value: [5, [Validators.required, Validators.min(2), Validators.max(6)]],
+    kind: ['Current', Validators.required],
     reason: ['Oral', Validators.required],
     comment: [''],
   });
@@ -64,6 +70,15 @@ export class ClassGradebookComponent implements OnInit {
     } finally {
       this.loading.set(false);
     }
+  }
+
+  protected current(grades: readonly Grade[]): readonly Grade[] {
+    return grades.filter((grade) => grade.kind === 'Current');
+  }
+
+  protected summary(grades: readonly Grade[], kind: string): Grade | null {
+    const matching = grades.filter((grade) => grade.kind === kind);
+    return matching.at(-1) ?? null;
   }
 
   protected band(value: number): string {
@@ -103,18 +118,18 @@ export class ClassGradebookComponent implements OnInit {
     }
 
     await this.run(async () => {
-      const { value, reason, comment } = this.gradeForm.getRawValue();
+      const { value, kind, reason, comment } = this.gradeForm.getRawValue();
 
       await this.gradebook.giveGrade({
         studentUserId: student.studentUserId,
         teachingAssignmentId: this.selectedId(),
         value,
-        kind: 'Current',
-        reason,
+        kind,
+        reason: kind === 'Current' ? reason : 'Written',
         comment: comment.trim() || null,
       });
 
-      this.gradeForm.reset({ value: 5, reason: 'Oral', comment: '' });
+      this.gradeForm.reset({ value: 5, kind: 'Current', reason: 'Oral', comment: '' });
       this.notice.set('Оценката е нанесена.');
     });
   }
