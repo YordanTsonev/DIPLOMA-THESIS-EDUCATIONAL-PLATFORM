@@ -41,7 +41,7 @@
               </span>
               <div class="grow">
                 <p class="t">{{ grade.subjectName }}</p>
-                <p class="s ep-muted">{{ grade.reason }}</p>
+                <p class="s ep-muted">{{ reasonLabel(grade.reason) }}</p>
               </div>
               <span class="when-small ep-muted">{{ grade.givenAt | date: 'dd.MM' }}</span>
             </div>

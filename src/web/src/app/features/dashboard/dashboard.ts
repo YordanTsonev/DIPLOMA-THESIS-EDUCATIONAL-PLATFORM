@@ -3,7 +3,12 @@ import { ChangeDetectionStrategy, Component, OnInit, computed, inject, input, si
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
 import { AssessmentService, StudentExam } from '../../core/assessment/assessment.service';
-import { Grade, GradebookService, StudentReport } from '../../core/gradebook/gradebook.service';
+import {
+  GRADE_REASON_LABELS,
+  Grade,
+  GradebookService,
+  StudentReport,
+} from '../../core/gradebook/gradebook.service';
 import { HomeworkService, StudentAssignment } from '../../core/homework/homework.service';
 
 interface Upcoming {
@@ -106,6 +111,10 @@ export class DashboardComponent implements OnInit {
     this.exams.set(exams);
     this.report.set(report);
     this.loading.set(false);
+  }
+
+  protected reasonLabel(reason: string): string {
+    return GRADE_REASON_LABELS[reason] ?? reason;
   }
 
   protected share(average: number | null): number {
