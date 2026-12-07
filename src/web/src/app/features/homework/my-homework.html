@@ -48,7 +48,7 @@
               </span>
             </td>
             <td class="due" [class.is-overdue]="item.isOverdue && !item.submission">
-              {{ item.dueOn }}
+              {{ item.dueOn | date: 'dd.MM.yyyy' }}
             </td>
             <td>
               <span class="ep-chip" [class]="statusClass(item)">{{ status(item) }}</span>
@@ -81,7 +81,9 @@
 @if (selected(); as item) {
   <section class="ep-card">
     <h2 class="detail-title">{{ item.title }}</h2>
-    <p class="meta ep-muted">{{ item.subjectName }} · срок {{ item.dueOn }}</p>
+    <p class="meta ep-muted">
+      {{ item.subjectName }} · срок {{ item.dueOn | date: 'dd.MM.yyyy' }}
+    </p>
 
     @if (item.description) {
       <p class="description">{{ item.description }}</p>
