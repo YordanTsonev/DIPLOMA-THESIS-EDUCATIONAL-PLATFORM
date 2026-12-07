@@ -211,3 +211,161 @@ a:hover {
 .ep-muted {
   color: var(--ep-muted);
 }
+
+.ep-page-title {
+  margin: 0 0 2px;
+  font-size: 1.75rem;
+}
+
+.ep-eyebrow {
+  margin: 0 0 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ep-muted);
+}
+
+.ep-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.ep-mark {
+  display: inline-block;
+  min-width: 3.4em;
+  text-align: center;
+  font-family: var(--ep-serif);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  border-radius: 8px;
+  padding: 4px 11px;
+  background: var(--ep-pass-wash);
+  color: var(--ep-pass);
+}
+
+.ep-mark[data-band='mid'] {
+  background: var(--ep-brass-wash);
+  color: var(--ep-brass-text);
+}
+
+.ep-mark[data-band='low'] {
+  background: var(--ep-fail-wash);
+  color: var(--ep-fail);
+}
+
+.ep-mark-big {
+  font-size: 1.5rem;
+  padding: 5px 14px;
+  border-radius: 9px;
+}
+
+.ep-chip {
+  display: inline-block;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  border-radius: 999px;
+  padding: 6px 12px;
+  background: var(--ep-line-soft);
+  color: var(--ep-muted);
+  white-space: nowrap;
+}
+
+.ep-chip.is-ok {
+  background: var(--ep-pass-wash);
+  color: var(--ep-pass);
+}
+
+.ep-chip.is-wait {
+  background: var(--ep-brass-wash);
+  color: var(--ep-brass-text);
+}
+
+.ep-chip.is-bad {
+  background: var(--ep-fail-wash);
+  color: var(--ep-fail);
+}
+
+.ep-chip.is-small {
+  font-size: 0.6875rem;
+  padding: 5px 10px;
+}
+
+.ep-scroll {
+  overflow-x: auto;
+}
+
+.ep-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+}
+
+.ep-table thead tr {
+  background: var(--ep-head);
+}
+
+.ep-table th {
+  text-align: left;
+  padding: 12px 16px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ep-muted);
+  white-space: nowrap;
+}
+
+.ep-table td {
+  padding: 14px 16px;
+  border-top: 1px solid var(--ep-line-soft);
+  vertical-align: middle;
+}
+
+.ep-table .ep-mark {
+  margin-right: 5px;
+}
+
+.ep-tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ep-tab {
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 10px 18px;
+  border-radius: 10px;
+  border: 1px solid var(--ep-line);
+  background: var(--ep-surface);
+  color: var(--ep-text);
+  text-align: left;
+}
+
+.ep-tab:hover {
+  background: var(--ep-head);
+}
+
+.ep-tab.is-active {
+  background: var(--ep-ink);
+  border-color: var(--ep-ink);
+  color: #ffffff;
+}
+
+.ep-tab small {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--ep-muted);
+}
+
+.ep-tab.is-active small {
+  color: rgb(255 255 255 / 0.75);
+}
