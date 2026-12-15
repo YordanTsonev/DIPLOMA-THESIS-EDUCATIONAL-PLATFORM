@@ -1,7 +1,7 @@
 using EduPlatform.Modules.Intelligence.Domain;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using Pgvector.EntityFrameworkCore;
+using Pgvector;
 
 namespace EduPlatform.Modules.Intelligence.Infrastructure.Persistence.Configurations;
 
@@ -24,7 +24,8 @@ internal sealed class MaterialChunkConfiguration : IEntityTypeConfiguration<Mate
         builder.Property(chunk => chunk.CreatedAt).IsRequired();
 
         builder.Property(chunk => chunk.Embedding)
-            .HasColumnType($"vector({MaterialChunk.Dimensions})");
+            .HasColumnType($"vector({MaterialChunk.Dimensions})")
+            .HasConversion(value => new Vector(value!), value => value.ToArray());
 
         builder.HasIndex(chunk => new { chunk.MaterialId, chunk.Index }).IsUnique();
         builder.HasIndex(chunk => chunk.TeachingAssignmentId);
