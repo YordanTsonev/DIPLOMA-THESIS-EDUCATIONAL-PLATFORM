@@ -9,6 +9,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
+using Npgsql;
+using Pgvector.Npgsql;
 
 namespace EduPlatform.Modules.Intelligence.Infrastructure;
 
@@ -23,8 +25,14 @@ public static class IntelligenceModule
         var connectionString = configuration.GetConnectionString("Postgres")
             ?? throw new InvalidOperationException("Connection string 'Postgres' is not configured.");
 
+        var dataSourceBuilder = new NpgsqlDataSourceBuilder(connectionString);
+        dataSourceBuilder.UseVector();
+        var dataSource = dataSourceBuilder.Build();
+
+        services.AddSingleton(dataSource);
+
         services.AddDbContext<IntelligenceDbContext>((provider, options) => options
-            .UseNpgsql(connectionString, npgsql => npgsql
+            .UseNpgsql(dataSource, npgsql => npgsql
                 .UseVector()
                 .MigrationsHistoryTable("__migrations", IntelligenceDbContext.SchemaName))
             .UseSnakeCaseNamingConvention()
