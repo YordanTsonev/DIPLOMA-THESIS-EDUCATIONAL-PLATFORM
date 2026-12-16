@@ -53,7 +53,6 @@ public static class IntelligenceModule
             .Bind(configuration.GetSection(AnthropicOptions.SectionName));
 
         services.AddHandlersFromAssembly(typeof(Chunker).Assembly);
-        services.AddScoped<IAnswerGenerator, ClaudeAnswerGenerator>();
         services.AddScoped<ISummaryGenerator, ClaudeSummaryGenerator>();
         services.AddScoped<IIntelligenceRepository, IntelligenceRepository>();
         services.AddScoped<IChunkSearch, ChunkSearch>();

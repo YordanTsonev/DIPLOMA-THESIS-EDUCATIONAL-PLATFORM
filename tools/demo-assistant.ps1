@@ -1,18 +1,29 @@
 ﻿param(
     [string]$BaseUrl = 'http://localhost:5000',
     [string]$Email = 'teacher@eduplatform.local',
-    [string]$Password = 'Parola123!'
+    [string]$Password = 'Parola123!',
+    [string]$MaterialId = ''
 )
 
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
 
-function Invoke-Json {
-    param([string]$Url, [string]$Body, [hashtable]$Headers = @{})
+function Invoke-Api {
+    param([string]$Url, [string]$Body = '', [hashtable]$Headers = @{})
 
-    $bytes = [Text.Encoding]::UTF8.GetBytes($Body)
-    $response = Invoke-WebRequest -Method Post -Uri $Url -Headers $Headers `
-        -ContentType 'application/json; charset=utf-8' -Body $bytes -UseBasicParsing
+    $arguments = @{
+        Method          = 'Post'
+        Uri             = $Url
+        Headers         = $Headers
+        ContentType     = 'application/json; charset=utf-8'
+        UseBasicParsing = $true
+    }
+
+    if ($Body -ne '') {
+        $arguments['Body'] = [Text.Encoding]::UTF8.GetBytes($Body)
+    }
+
+    $response = Invoke-WebRequest @arguments
     $text = [Text.Encoding]::UTF8.GetString($response.RawContentStream.ToArray())
     return $text | ConvertFrom-Json
 }
@@ -25,33 +36,7 @@ function Write-Heading {
     Write-Host ('=' * 70) -ForegroundColor DarkGray
 }
 
-function Invoke-Question {
-    param([string]$Token, [string]$Question)
-
-    Write-Host ''
-    Write-Host "ВЪПРОС: $Question" -ForegroundColor Yellow
-    Write-Host ''
-
-    $body = @{ question = $Question } | ConvertTo-Json -Compress
-    $answer = Invoke-Json -Url "$BaseUrl/api/v1/assistant/ask" -Body $body `
-        -Headers @{ Authorization = "Bearer $Token" }
-
-    Write-Host $answer.text
-    Write-Host ''
-    Write-Host 'ИЗТОЧНИЦИ (от качените материали):' -ForegroundColor Green
-
-    if ($answer.sources.Count -eq 0) {
-        Write-Host '  (няма)'
-        return
-    }
-
-    foreach ($source in $answer.sources) {
-        $page = if ($null -ne $source.pageNumber) { ", стр. $($source.pageNumber)" } else { '' }
-        Write-Host "  - $($source.materialTitle)$page"
-    }
-}
-
-Write-Heading '1. Какво има в базата: материали, парчета, вектори'
+Write-Heading '1. Какво е индексирано в базата'
 
 docker exec eduplatform-postgres psql -U eduplatform -d eduplatform -c @'
 SELECT count(DISTINCT material_id) AS materiali,
@@ -63,16 +48,38 @@ FROM intelligence.material_chunks;
 Write-Heading '2. Влизане в платформата'
 
 $login = @{ email = $Email; password = $Password } | ConvertTo-Json -Compress
-$token = (Invoke-Json -Url "$BaseUrl/api/v1/auth/login" -Body $login).accessToken
+$token = (Invoke-Api -Url "$BaseUrl/api/v1/auth/login" -Body $login).accessToken
+$headers = @{ Authorization = "Bearer $token" }
 Write-Host "Влязох като $Email" -ForegroundColor Green
 
-Write-Heading '3. Въпрос, чийто отговор е в материалите'
+Write-Heading '3. Кой материал да бъде обобщен'
 
-Invoke-Question -Token $token -Question 'Каква е разликата между blocking и non-blocking модела?'
+if ($MaterialId -eq '') {
+    $MaterialId = docker exec eduplatform-postgres psql -U eduplatform -d eduplatform -tAc @'
+SELECT material_id
+FROM intelligence.material_chunks
+GROUP BY material_id
+ORDER BY count(*) DESC
+LIMIT 1;
+'@
+    $MaterialId = $MaterialId.Trim()
+}
 
-Write-Heading '4. Въпрос извън материалите: системата не измисля'
+Write-Host "Материал: $MaterialId"
 
-Invoke-Question -Token $token -Question 'Кой е първият български космонавт и през коя година лети?'
+Write-Heading '4. Обобщение, направено само от текста на материала'
+
+Write-Host 'Чета материала и го обобщавам...' -ForegroundColor DarkGray
+
+$started = Get-Date
+$summary = Invoke-Api -Url "$BaseUrl/api/v1/assistant/materials/$MaterialId/summary" -Headers $headers
+$seconds = [math]::Round(((Get-Date) - $started).TotalSeconds, 1)
+
+Write-Host ''
+Write-Host "ФАЙЛ: $($summary.title)" -ForegroundColor Yellow
+Write-Host "СТРАНИЦИ: $($summary.pageCount)   ЗНАЦИ В ОБОБЩЕНИЕТО: $($summary.text.Length)   ВРЕМЕ: $seconds сек." -ForegroundColor DarkGray
+Write-Host ''
+Write-Host $summary.text
 
 Write-Host ''
 Write-Host 'Край на демото.' -ForegroundColor Cyan

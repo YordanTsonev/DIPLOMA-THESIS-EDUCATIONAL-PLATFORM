@@ -13,28 +13,6 @@ internal static class IntelligenceEndpoints
             .WithTags("Assistant")
             .RequireAuthorization();
 
-        group.MapPost("/ask", async (
-                AskRequest request,
-                ICurrentUser currentUser,
-                IDispatcher dispatcher,
-                CancellationToken cancellationToken) =>
-            {
-                if (currentUser.UserId is not { } userId)
-                {
-                    return Results.Unauthorized();
-                }
-
-                return Results.Ok(await dispatcher.QueryAsync(
-                    new AskQuery(
-                        request.Question,
-                        userId,
-                        currentUser.Role?.ToString() ?? string.Empty,
-                        request.TeachingAssignmentId),
-                    cancellationToken));
-            })
-            .WithName("AskAssistant")
-            .Produces<AnswerDto>();
-
         group.MapPost("/materials/{materialId:guid}/summary", async (
                 Guid materialId,
                 ICurrentUser currentUser,
@@ -59,5 +37,3 @@ internal static class IntelligenceEndpoints
         return endpoints;
     }
 }
-
-internal sealed record AskRequest(string Question, Guid? TeachingAssignmentId);
