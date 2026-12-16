@@ -13,7 +13,7 @@ public sealed class AnthropicOptions
 
     public string Model { get; set; } = "claude-opus-5-5";
 
-    public int MaxTokens { get; set; } = 1200;
+    public int MaxTokens { get; set; } = 4000;
 
     public bool IsConfigured => !string.IsNullOrWhiteSpace(ApiKey);
 }

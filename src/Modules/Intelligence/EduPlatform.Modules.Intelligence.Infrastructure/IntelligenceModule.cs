@@ -54,6 +54,7 @@ public static class IntelligenceModule
 
         services.AddHandlersFromAssembly(typeof(Chunker).Assembly);
         services.AddScoped<IAnswerGenerator, ClaudeAnswerGenerator>();
+        services.AddScoped<ISummaryGenerator, ClaudeSummaryGenerator>();
         services.AddScoped<IIntelligenceRepository, IntelligenceRepository>();
         services.AddScoped<IChunkSearch, ChunkSearch>();
         services.AddScoped<ITextExtractor, PdfTextExtractor>();

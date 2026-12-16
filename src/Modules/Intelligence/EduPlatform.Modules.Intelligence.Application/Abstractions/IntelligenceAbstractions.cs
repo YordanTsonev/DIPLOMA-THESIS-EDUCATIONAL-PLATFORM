@@ -54,6 +54,14 @@ public interface IAnswerGenerator
         CancellationToken cancellationToken = default);
 }
 
+public interface ISummaryGenerator
+{
+    Task<string> SummariseAsync(
+        string title,
+        IReadOnlyList<string> sections,
+        CancellationToken cancellationToken = default);
+}
+
 public interface IChunkSearch
 {
     Task<IReadOnlyList<MaterialChunk>> SearchAsync(

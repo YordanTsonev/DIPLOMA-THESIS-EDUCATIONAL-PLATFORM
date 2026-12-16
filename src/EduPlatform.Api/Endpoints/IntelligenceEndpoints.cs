@@ -35,6 +35,27 @@ internal static class IntelligenceEndpoints
             .WithName("AskAssistant")
             .Produces<AnswerDto>();
 
+        group.MapPost("/materials/{materialId:guid}/summary", async (
+                Guid materialId,
+                ICurrentUser currentUser,
+                IDispatcher dispatcher,
+                CancellationToken cancellationToken) =>
+            {
+                if (currentUser.UserId is not { } userId)
+                {
+                    return Results.Unauthorized();
+                }
+
+                return Results.Ok(await dispatcher.QueryAsync(
+                    new SummariseMaterialQuery(
+                        materialId,
+                        userId,
+                        currentUser.Role?.ToString() ?? string.Empty),
+                    cancellationToken));
+            })
+            .WithName("SummariseMaterial")
+            .Produces<MaterialSummaryDto>();
+
         return endpoints;
     }
 }

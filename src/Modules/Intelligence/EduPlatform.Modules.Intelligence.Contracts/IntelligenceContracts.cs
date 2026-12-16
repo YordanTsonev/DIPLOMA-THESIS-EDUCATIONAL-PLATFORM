@@ -14,3 +14,9 @@ public sealed record AnswerSourceDto(
     string Excerpt);
 
 public sealed record AnswerDto(string Text, IReadOnlyList<AnswerSourceDto> Sources);
+
+public sealed record MaterialSummaryDto(
+    Guid MaterialId,
+    string Title,
+    string Text,
+    int PageCount);
