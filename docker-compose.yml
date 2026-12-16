@@ -114,7 +114,13 @@ services:
     container_name: eduplatform-embeddings
     profiles: ["ai"]
     restart: unless-stopped
-    command: ["--model-id", "BAAI/bge-m3", "--port", "80"]
+    command: [
+      "--model-id", "BAAI/bge-m3",
+      "--port", "80",
+      "--max-batch-tokens", "2048",
+      "--max-client-batch-size", "16",
+      "--max-concurrent-requests", "4"
+    ]
     ports:
       - "${EMBEDDINGS_PORT:-8080}:80"
     volumes:

@@ -14,3 +14,17 @@ public sealed record MaterialDto(
     long? SizeBytes,
     string? Url,
     DateTimeOffset CreatedAt);
+
+public sealed record StoredMaterialDto(
+    Guid Id,
+    Guid TeachingAssignmentId,
+    string Title,
+    string FileName,
+    string ContentType);
+
+public interface IMaterialDirectory
+{
+    Task<IReadOnlyList<StoredMaterialDto>> ListStoredAsync(CancellationToken cancellationToken = default);
+
+    Task<Stream?> OpenAsync(Guid materialId, CancellationToken cancellationToken = default);
+}

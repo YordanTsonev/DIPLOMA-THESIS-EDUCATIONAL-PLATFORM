@@ -76,6 +76,7 @@ try
     builder.Services.AddIntelligenceModule(configuration);
     builder.Services.AddHostedService<ExpiredAttemptSweeper>();
     builder.Services.AddHostedService<OutboxDispatcher>();
+    builder.Services.AddHostedService<MaterialIndexer>();
 
     builder.Services.AddSignalR();
     builder.Services.AddSingleton<IUserIdProvider, SubjectUserIdProvider>();
