@@ -75,7 +75,7 @@ internal sealed class ClaudeAnswerGenerator(IOptions<AnthropicOptions> options) 
                     Content = $"Откъси от учебните материали:\n\n{excerpts}\n\nВъпрос: {question}",
                 },
             ],
-        }).ConfigureAwait(false);
+        }, cancellationToken).ConfigureAwait(false);
 
         if (response.StopReason == "refusal")
         {
