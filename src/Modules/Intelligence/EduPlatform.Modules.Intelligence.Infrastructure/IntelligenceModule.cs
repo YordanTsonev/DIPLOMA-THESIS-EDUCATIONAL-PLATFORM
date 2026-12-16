@@ -2,6 +2,7 @@ using EduPlatform.BuildingBlocks.Application;
 using EduPlatform.BuildingBlocks.Infrastructure.Persistence;
 using EduPlatform.Modules.Intelligence.Application.Abstractions;
 using EduPlatform.Modules.Intelligence.Application.UseCases;
+using EduPlatform.Modules.Intelligence.Infrastructure.Answers;
 using EduPlatform.Modules.Intelligence.Infrastructure.Embeddings;
 using EduPlatform.Modules.Intelligence.Infrastructure.Extraction;
 using EduPlatform.Modules.Intelligence.Infrastructure.Persistence;
@@ -48,7 +49,11 @@ public static class IntelligenceModule
             client.Timeout = TimeSpan.FromMinutes(2);
         });
 
+        services.AddOptions<AnthropicOptions>()
+            .Bind(configuration.GetSection(AnthropicOptions.SectionName));
+
         services.AddHandlersFromAssembly(typeof(Chunker).Assembly);
+        services.AddScoped<IAnswerGenerator, ClaudeAnswerGenerator>();
         services.AddScoped<IIntelligenceRepository, IntelligenceRepository>();
         services.AddScoped<IChunkSearch, ChunkSearch>();
         services.AddScoped<ITextExtractor, PdfTextExtractor>();

@@ -40,6 +40,20 @@ public interface IIntelligenceRepository
     Task SaveChangesAsync(CancellationToken cancellationToken = default);
 }
 
+public sealed record AnswerContext(
+    Guid MaterialId,
+    string MaterialTitle,
+    int? PageNumber,
+    string Content);
+
+public interface IAnswerGenerator
+{
+    Task<string> AnswerAsync(
+        string question,
+        IReadOnlyList<AnswerContext> context,
+        CancellationToken cancellationToken = default);
+}
+
 public interface IChunkSearch
 {
     Task<IReadOnlyList<MaterialChunk>> SearchAsync(

@@ -233,6 +233,7 @@ try
     app.MapHomeworkEndpoints();
     app.MapAssessmentEndpoints();
     app.MapNotificationEndpoints();
+    app.MapIntelligenceEndpoints();
     app.MapHub<NotificationHub>("/hubs/notifications");
 
     // The fallback authorization policy also covers requests that match no endpoint, which would
