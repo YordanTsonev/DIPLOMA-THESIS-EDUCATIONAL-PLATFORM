@@ -75,6 +75,16 @@ export const GRADE_REASON_LABELS: Readonly<Record<string, string>> = Object.from
   GRADE_REASONS.map((reason) => [reason.value, reason.label]),
 );
 
+export const GRADE_KINDS = [
+  { value: 'Current', label: 'Текуща' },
+  { value: 'Term', label: 'Срочна' },
+  { value: 'Annual', label: 'Годишна' },
+];
+
+export const GRADE_KIND_LABELS: Readonly<Record<string, string>> = Object.fromEntries(
+  GRADE_KINDS.map((kind) => [kind.value, kind.label]),
+);
+
 export const ABSENCE_KINDS = [
   { value: 'Unexcused', label: 'Неизвинено' },
   { value: 'Excused', label: 'Извинено' },

@@ -1,28 +1,31 @@
-<section class="ep-card">
-  <div class="head">
-    <h1>Домашни работи</h1>
-    @if (pending() > 0) {
-      <span class="pending">за предаване: {{ pending() }}</span>
-    }
+<header class="ep-head">
+  <div>
+    <h1 class="ep-page-title">Домашни работи</h1>
+    <p class="ep-muted subtitle">Изберете домашно, за да го отворите.</p>
   </div>
-
-  @if (error(); as message) {
-    <p class="ep-alert is-error" role="alert">{{ message }}</p>
+  @if (pending() > 0) {
+    <span class="ep-chip is-wait">за предаване: {{ pending() }}</span>
   }
-  @if (notice(); as message) {
-    <p class="ep-alert is-success" role="status">{{ message }}</p>
-  }
+</header>
 
-  @if (loading()) {
-    <p class="ep-muted">Зареждане…</p>
-  } @else if (assignments().length === 0) {
-    <p class="ep-muted">Нямате зададени домашни.</p>
-  } @else {
-    <table>
+@if (error(); as message) {
+  <p class="ep-alert is-error" role="alert">{{ message }}</p>
+}
+@if (notice(); as message) {
+  <p class="ep-alert is-success" role="status">{{ message }}</p>
+}
+
+@if (loading()) {
+  <section class="ep-card"><p class="ep-muted">Зареждане…</p></section>
+} @else if (assignments().length === 0) {
+  <section class="ep-card"><p class="ep-muted">Нямате зададени домашни.</p></section>
+} @else {
+  <section class="ep-card flush">
+    <div class="ep-scroll">
+    <table class="ep-table">
       <thead>
         <tr>
           <th scope="col">Заглавие</th>
-          <th scope="col">Предмет</th>
           <th scope="col">Срок</th>
           <th scope="col">Състояние</th>
           <th scope="col">Оценка</th>
@@ -36,36 +39,31 @@
             (click)="open(item)"
           >
             <td>
-              {{ item.title }}
-              @if (item.isGraded) {
-                <span class="badge is-graded">с оценка</span>
-              }
-              @if (item.fileName) {
-                <span class="badge">файл</span>
-              }
-              @if (item.examId) {
-                <span class="badge is-graded">тест</span>
-              }
+              <span class="title">{{ item.title }}</span>
+              <span class="subject ep-muted">
+                {{ item.subjectName }}
+                @if (item.isGraded) { · с оценка }
+                @if (item.examId) { · тест }
+                @if (item.fileName) { · файл }
+              </span>
             </td>
-            <td class="ep-muted">{{ item.subjectName }}</td>
-            <td [class.is-overdue]="item.isOverdue && !item.submission">{{ item.dueOn }}</td>
+            <td class="due" [class.is-overdue]="item.isOverdue && !item.submission">
+              {{ item.dueOn | date: 'dd.MM.yyyy' }}
+            </td>
             <td>
-              <span class="status" [attr.data-status]="status(item)">{{ status(item) }}</span>
+              <span class="ep-chip" [class]="statusClass(item)">{{ status(item) }}</span>
             </td>
             <td>
               @if (item.examId) {
                 @if (item.examMark !== null) {
-                  <span class="mark" [attr.data-value]="item.examMark! >= 3 ? 'pass' : 'fail'">
+                  <span class="ep-mark" [attr.data-band]="band(item.examMark)">
                     {{ item.examMark | number: '1.0-2' }}
                   </span>
                 } @else {
                   <span class="ep-muted">—</span>
                 }
               } @else if (item.submission?.mark !== null && item.submission?.mark !== undefined) {
-                <span
-                  class="mark"
-                  [attr.data-value]="item.submission!.mark! >= 3 ? 'pass' : 'fail'"
-                >
+                <span class="ep-mark" [attr.data-band]="band(item.submission!.mark)">
                   {{ item.submission!.mark | number: '1.0-2' }}
                 </span>
               } @else {
@@ -76,13 +74,16 @@
         }
       </tbody>
     </table>
-  }
-</section>
+    </div>
+  </section>
+}
 
 @if (selected(); as item) {
   <section class="ep-card">
-    <h2>{{ item.title }}</h2>
-    <p class="meta ep-muted">{{ item.subjectName }} · срок {{ item.dueOn }}</p>
+    <h2 class="detail-title">{{ item.title }}</h2>
+    <p class="meta ep-muted">
+      {{ item.subjectName }} · срок {{ item.dueOn | date: 'dd.MM.yyyy' }}
+    </p>
 
     @if (item.description) {
       <p class="description">{{ item.description }}</p>
@@ -103,7 +104,7 @@
       <div class="done">
         <span class="ep-muted">предадено на {{ submission.submittedAt | date: 'short' }}</span>
         @if (submission.isLate) {
-          <span class="badge is-late">със закъснение</span>
+          <span class="ep-chip is-bad">със закъснение</span>
         }
         @if (submission.fileName) {
           <button
@@ -120,12 +121,12 @@
         <div class="review">
           <h3>Проверено</h3>
           @if (submission.mark !== null) {
-            <span class="mark" [attr.data-value]="submission.mark >= 3 ? 'pass' : 'fail'">
+            <span class="ep-mark ep-mark-big" [attr.data-band]="band(submission.mark)">
               {{ submission.mark | number: '1.0-2' }}
             </span>
           }
           @if (submission.gradeId) {
-            <span class="badge is-graded">нанесена в дневника</span>
+            <span class="ep-chip is-ok">нанесена в дневника</span>
           }
           @if (submission.feedback) {
             <p class="feedback">{{ submission.feedback }}</p>

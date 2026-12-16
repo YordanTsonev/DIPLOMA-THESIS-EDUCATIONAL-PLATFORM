@@ -76,8 +76,17 @@ internal sealed class GetClassGradebookHandler(
             assignment.Id, assignment.SubjectName, assignment.SchoolClassName, rows);
     }
 
-    internal static decimal? Average(IReadOnlyCollection<GradeDto> grades) =>
-        grades.Count == 0 ? null : Math.Round(grades.Average(grade => grade.Value), 2, MidpointRounding.AwayFromZero);
+    internal static decimal? Average(IReadOnlyCollection<GradeDto> grades)
+    {
+        var current = grades
+            .Where(grade => grade.Kind == nameof(GradeKind.Current))
+            .Select(grade => grade.Value)
+            .ToList();
+
+        return current.Count == 0
+            ? null
+            : Math.Round(current.Average(), 2, MidpointRounding.AwayFromZero);
+    }
 }
 
 public sealed record GetStudentReportQuery(Guid StudentUserId, Guid CallerUserId, string CallerRole)

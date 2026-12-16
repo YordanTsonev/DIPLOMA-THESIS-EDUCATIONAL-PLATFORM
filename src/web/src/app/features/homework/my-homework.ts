@@ -65,6 +65,32 @@ export class MyHomeworkComponent implements OnInit {
     }
   }
 
+  protected statusClass(item: StudentAssignment): string {
+    const label = this.status(item);
+
+    if (label === 'проверено') {
+      return 'is-ok';
+    }
+
+    if (label === 'просрочено') {
+      return 'is-bad';
+    }
+
+    return label.startsWith('предадено') ? 'is-wait' : '';
+  }
+
+  protected band(mark: number | null): string {
+    if (mark === null) {
+      return 'low';
+    }
+
+    if (mark >= 4.5) {
+      return 'pass';
+    }
+
+    return mark >= 3 ? 'mid' : 'low';
+  }
+
   protected status(item: StudentAssignment): string {
     if (item.examId) {
       if (item.examReleased) {
