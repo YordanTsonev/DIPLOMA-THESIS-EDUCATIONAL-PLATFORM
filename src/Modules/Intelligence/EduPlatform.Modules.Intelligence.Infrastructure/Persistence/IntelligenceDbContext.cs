@@ -11,5 +11,7 @@ public sealed class IntelligenceDbContext(DbContextOptions<IntelligenceDbContext
 
     public DbSet<MaterialChunk> MaterialChunks => Set<MaterialChunk>();
 
+    public DbSet<MaterialSummary> MaterialSummaries => Set<MaterialSummary>();
+
     protected override string Schema => SchemaName;
 }

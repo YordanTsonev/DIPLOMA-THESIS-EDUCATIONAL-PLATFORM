@@ -3,6 +3,7 @@ using EduPlatform.BuildingBlocks.Domain;
 using EduPlatform.Modules.Content.Contracts;
 using EduPlatform.Modules.Intelligence.Application.Abstractions;
 using EduPlatform.Modules.Intelligence.Contracts;
+using EduPlatform.Modules.Intelligence.Domain;
 using EduPlatform.Modules.SchoolStructure.Contracts;
 
 namespace EduPlatform.Modules.Intelligence.Application.UseCases;
@@ -44,6 +45,29 @@ internal sealed class SummariseMaterialHandler(
             throw new ForbiddenException("This material is not yours.");
         }
 
+        var pages = chunks
+            .Where(chunk => chunk.PageNumber is not null)
+            .Select(chunk => chunk.PageNumber!.Value)
+            .Distinct()
+            .Count();
+
+        var stored = await materials.ListStoredAsync(cancellationToken).ConfigureAwait(false);
+        var title = stored.FirstOrDefault(item => item.Id == query.MaterialId)?.Title ?? "Учебен материал";
+
+        var saved = await repository
+            .FindSummaryAsync(query.MaterialId, cancellationToken)
+            .ConfigureAwait(false);
+
+        if (saved is not null)
+        {
+            if (saved.Matches(chunks.Count))
+            {
+                return new MaterialSummaryDto(query.MaterialId, title, saved.Text, pages);
+            }
+
+            repository.RemoveSummary(saved);
+        }
+
         var sections = new List<string>();
         var total = 0;
 
@@ -58,18 +82,12 @@ internal sealed class SummariseMaterialHandler(
             total += chunk.Content.Length;
         }
 
-        var stored = await materials.ListStoredAsync(cancellationToken).ConfigureAwait(false);
-        var title = stored.FirstOrDefault(item => item.Id == query.MaterialId)?.Title ?? "Учебен материал";
-
         var text = await generator
             .SummariseAsync(title, sections, cancellationToken)
             .ConfigureAwait(false);
 
-        var pages = chunks
-            .Where(chunk => chunk.PageNumber is not null)
-            .Select(chunk => chunk.PageNumber!.Value)
-            .Distinct()
-            .Count();
+        repository.AddSummary(MaterialSummary.Create(query.MaterialId, text, chunks.Count));
+        await repository.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
 
         return new MaterialSummaryDto(query.MaterialId, title, text, pages);
     }

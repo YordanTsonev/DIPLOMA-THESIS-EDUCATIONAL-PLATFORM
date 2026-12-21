@@ -19,7 +19,7 @@ namespace EduPlatform.Modules.Intelligence.Infrastructure.Persistence.Migrations
 #pragma warning disable 612, 618
             modelBuilder
                 .HasDefaultSchema("intelligence")
-                .HasAnnotation("ProductVersion", "10.0.11")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -71,6 +71,39 @@ namespace EduPlatform.Modules.Intelligence.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ix_material_chunks_material_id_index");
 
                     b.ToTable("material_chunks", "intelligence");
+                });
+
+            modelBuilder.Entity("EduPlatform.Modules.Intelligence.Domain.MaterialSummary", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<int>("ChunkCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("chunk_count");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("MaterialId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("material_id");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("text");
+
+                    b.HasKey("Id")
+                        .HasName("pk_material_summaries");
+
+                    b.HasIndex("MaterialId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_material_summaries_material_id");
+
+                    b.ToTable("material_summaries", "intelligence");
                 });
 #pragma warning restore 612, 618
         }

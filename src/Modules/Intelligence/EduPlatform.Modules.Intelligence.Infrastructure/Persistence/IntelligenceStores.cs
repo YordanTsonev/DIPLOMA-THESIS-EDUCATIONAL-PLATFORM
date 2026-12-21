@@ -35,6 +35,18 @@ internal sealed class IntelligenceRepository(IntelligenceDbContext dbContext) : 
             .ToListAsync(cancellationToken)
             .ConfigureAwait(false);
 
+    public Task<MaterialSummary?> FindSummaryAsync(
+        Guid materialId,
+        CancellationToken cancellationToken = default) =>
+        dbContext.MaterialSummaries
+            .FirstOrDefaultAsync(summary => summary.MaterialId == materialId, cancellationToken);
+
+    public void AddSummary(MaterialSummary summary) =>
+        dbContext.MaterialSummaries.Add(summary);
+
+    public void RemoveSummary(MaterialSummary summary) =>
+        dbContext.MaterialSummaries.Remove(summary);
+
     public void AddRange(IReadOnlyCollection<MaterialChunk> chunks) =>
         dbContext.MaterialChunks.AddRange(chunks);
 

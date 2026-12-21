@@ -33,6 +33,14 @@ public interface IIntelligenceRepository
 
     Task<IReadOnlyList<Guid>> ListIndexedMaterialIdsAsync(CancellationToken cancellationToken = default);
 
+    Task<MaterialSummary?> FindSummaryAsync(
+        Guid materialId,
+        CancellationToken cancellationToken = default);
+
+    void AddSummary(MaterialSummary summary);
+
+    void RemoveSummary(MaterialSummary summary);
+
     void AddRange(IReadOnlyCollection<MaterialChunk> chunks);
 
     void RemoveForMaterial(Guid materialId);
