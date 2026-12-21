@@ -1,4 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <UserSecretsId>771a7079-4ce3-4463-b6ce-6213c5e56e90</UserSecretsId>
+  </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\Modules\Identity\EduPlatform.Modules.Identity.Infrastructure\EduPlatform.Modules.Identity.Infrastructure.csproj" />
     <ProjectReference Include="..\BuildingBlocks\EduPlatform.BuildingBlocks.Infrastructure\EduPlatform.BuildingBlocks.Infrastructure.csproj" />

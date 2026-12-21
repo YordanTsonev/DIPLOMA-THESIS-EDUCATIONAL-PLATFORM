@@ -1,69 +1,118 @@
-<header class="topbar">
-  <div class="brand">EduPlatform</div>
+<div class="layout">
+  <nav class="sidebar" aria-label="Основна навигация">
+    <div class="sidebar-brand">
+      <p class="name">EduPlatform</p>
+      <p class="role">{{ roleLabel() }}</p>
+    </div>
 
-  <nav aria-label="Основна навигация">
-    @for (item of navigation(); track item.route) {
+    <div class="sidebar-links">
+      @for (item of navigation(); track item.route) {
+        <a
+          [routerLink]="item.route"
+          routerLinkActive="is-active"
+          [routerLinkActiveOptions]="{ exact: true }"
+          >{{ item.label }}</a
+        >
+      }
+    </div>
+  </nav>
+
+  <div class="content">
+    <header class="page-head">
+      <p class="compact-brand">EduPlatform</p>
+
+      <div class="account">
+        <div class="bell-wrap">
+          <button
+            class="bell"
+            type="button"
+            [attr.aria-expanded]="panelOpen()"
+            aria-label="Известия"
+            (click)="togglePanel()"
+          >
+            Известия
+            @if (unreadCount() > 0) {
+              <span class="badge">{{ unreadCount() }}</span>
+            }
+          </button>
+
+          @if (panelOpen()) {
+            <div class="panel">
+              <div class="panel-head">
+                <strong>Известия</strong>
+                @if (unreadCount() > 0) {
+                  <button type="button" class="link" (click)="markAllRead()">Прочети всички</button>
+                }
+              </div>
+
+              @if (feed().length === 0) {
+                <p class="empty">Няма известия.</p>
+              } @else {
+                <ul>
+                  @for (item of feed(); track item.id) {
+                    <li [class.is-unread]="!item.isRead">
+                      <button type="button" (click)="open(item)">
+                        <span class="title">{{ item.title }}</span>
+                        @if (item.body) {
+                          <span class="body">{{ item.body }}</span>
+                        }
+                      </button>
+                    </li>
+                  }
+                </ul>
+              }
+            </div>
+          }
+        </div>
+
+        @if (user(); as current) {
+          <span class="who">{{ current.fullName }}</span>
+          <span class="avatar">{{ initials() }}</span>
+        }
+
+        <button class="ep-button ep-button-secondary sign-out" type="button" (click)="signOut()">
+          Изход
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <router-outlet />
+    </main>
+  </div>
+
+  <nav class="tabbar" aria-label="Навигация на телефон">
+    @for (item of primary(); track item.route) {
       <a
         [routerLink]="item.route"
         routerLinkActive="is-active"
         [routerLinkActiveOptions]="{ exact: true }"
-        >{{ item.label }}</a
+        (click)="closeMore()"
       >
+        <span class="icon" aria-hidden="true">{{ item.icon }}</span>
+        <span class="label">{{ item.label }}</span>
+      </a>
+    }
+
+    @if (secondary().length > 0) {
+      <button type="button" [class.is-active]="moreOpen()" (click)="toggleMore()">
+        <span class="icon" aria-hidden="true">⋯</span>
+        <span class="label">Още</span>
+      </button>
     }
   </nav>
 
-  <div class="account">
-    <div class="bell-wrap">
-      <button
-        class="bell"
-        type="button"
-        [attr.aria-expanded]="panelOpen()"
-        aria-label="Известия"
-        (click)="togglePanel()"
-      >
-        Известия
-        @if (unreadCount() > 0) {
-          <span class="badge">{{ unreadCount() }}</span>
-        }
-      </button>
-
-      @if (panelOpen()) {
-        <div class="panel">
-          <div class="panel-head">
-            <strong>Известия</strong>
-            @if (unreadCount() > 0) {
-              <button type="button" class="link" (click)="markAllRead()">Прочети всички</button>
-            }
-          </div>
-
-          @if (feed().length === 0) {
-            <p class="empty">Няма известия.</p>
-          } @else {
-            <ul>
-              @for (item of feed(); track item.id) {
-                <li [class.is-unread]="!item.isRead">
-                  <button type="button" (click)="open(item)">
-                    <span class="title">{{ item.title }}</span>
-                    @if (item.body) {
-                      <span class="body">{{ item.body }}</span>
-                    }
-                  </button>
-                </li>
-              }
-            </ul>
-          }
-        </div>
+  @if (moreOpen()) {
+    <div class="more-sheet">
+      @for (item of secondary(); track item.route) {
+        <a
+          [routerLink]="item.route"
+          routerLinkActive="is-active"
+          [routerLinkActiveOptions]="{ exact: true }"
+          (click)="closeMore()"
+          >{{ item.label }}</a
+        >
       }
     </div>
-
-    @if (user(); as current) {
-      <span class="name">{{ current.fullName }}</span>
-      <span class="role">{{ roleLabel() }}</span>
-    }
-    <button class="ep-button ep-button-secondary" type="button" (click)="signOut()">Изход</button>
-  </div>
-</header>
-
-<main>
-  <router-outlet />
-</main>
+  }
+</div>

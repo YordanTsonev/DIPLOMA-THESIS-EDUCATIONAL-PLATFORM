@@ -1,105 +1,130 @@
-:host {
-  display: grid;
-  gap: 20px;
+.sticky {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  padding: 20px 24px;
 }
 
 .head {
   display: flex;
+  align-items: center;
   justify-content: space-between;
-  align-items: flex-start;
   gap: 16px;
   flex-wrap: wrap;
-  margin-bottom: 14px;
 }
 
-h1 {
-  margin: 0 0 4px;
-  font-size: 1.5rem;
+.head h1 {
+  margin: 0 0 2px;
+  font-size: 1.3rem;
+}
+
+.head p {
+  margin: 0;
+  font-size: 0.8125rem;
 }
 
 .timer {
-  display: grid;
-  justify-items: end;
-  gap: 2px;
-  padding: 8px 16px;
-  border: 1px solid var(--ep-accent);
-  border-radius: var(--ep-radius);
-
-  &.is-low {
-    border-color: var(--ep-danger);
-    background: var(--ep-danger-surface);
-  }
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 8px 18px;
+  border: 2px solid var(--ep-brass);
+  border-radius: 10px;
+  background: var(--ep-brass-strong);
 }
 
 .timer-label {
-  font-size: 0.75rem;
+  font-size: 0.6875rem;
+  letter-spacing: 0.07em;
   text-transform: uppercase;
-  color: var(--ep-muted);
+  color: var(--ep-brass-text);
 }
 
 .timer-value {
-  font-size: 1.75rem;
+  font-family: var(--ep-serif);
+  font-size: 1.625rem;
   font-weight: 700;
   line-height: 1;
+  color: var(--ep-brass-text);
   font-variant-numeric: tabular-nums;
-  color: var(--ep-accent);
 }
 
-.is-low .timer-value {
-  color: var(--ep-danger);
+.timer.is-low {
+  border-color: var(--ep-fail);
+  background: var(--ep-fail-wash);
+}
+
+.timer.is-low .timer-label,
+.timer.is-low .timer-value {
+  color: var(--ep-fail);
 }
 
 .status.is-done {
-  padding: 6px 12px;
+  font-size: 0.8125rem;
+  font-weight: 600;
   border-radius: 999px;
-  border: 1px solid var(--ep-success);
-  background: var(--ep-success-surface);
-  color: var(--ep-success);
-  font-size: 0.875rem;
+  padding: 6px 12px;
+  background: var(--ep-pass-wash);
+  color: var(--ep-pass);
 }
 
 .description {
-  margin: 0 0 14px;
-  white-space: pre-wrap;
+  margin: 14px 0 0;
+  line-height: 1.6;
 }
 
 .actions {
   display: flex;
+  align-items: center;
   gap: 10px;
   flex-wrap: wrap;
-  align-items: center;
+  margin-top: 16px;
 }
 
 .saved {
   font-size: 0.8125rem;
-}
-
-.question-list {
-  margin: 0;
-  padding: 0 0 0 22px;
-  display: grid;
-  gap: 18px;
-}
-
-.question-list > li {
-  padding-bottom: 18px;
-  border-bottom: 1px solid var(--ep-line);
-
-  &:last-child {
-    border-bottom: 0;
-    padding-bottom: 0;
-  }
-}
-
-.question-head {
-  margin-bottom: 6px;
-  font-size: 0.875rem;
   color: var(--ep-muted);
 }
 
+.hint {
+  margin: 12px 0 0;
+  font-size: 0.8125rem;
+  color: var(--ep-muted);
+}
+
+.question-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 16px;
+}
+
+.question-list > li {
+  background: var(--ep-surface);
+  border: 1px solid var(--ep-line);
+  border-radius: 13px;
+  padding: 22px;
+}
+
+.question-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 10px;
+}
+
+.question-head strong {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--ep-brass-text);
+}
+
 .question-text {
-  margin: 0 0 12px;
-  white-space: pre-wrap;
+  margin: 0 0 16px;
+  font-size: 1.0625rem;
+  line-height: 1.5;
 }
 
 .options {
@@ -107,46 +132,52 @@ h1 {
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 8px;
+  gap: 9px;
 }
 
 .option {
   font: inherit;
   width: 100%;
   text-align: left;
-  padding: 10px 14px;
-  border: 1px solid var(--ep-line);
-  border-radius: 8px;
+  font-size: 0.9375rem;
   background: var(--ep-surface);
-  color: var(--ep-ink);
+  border: 1px solid var(--ep-line-input);
+  border-radius: 10px;
+  padding: 12px 15px;
   cursor: pointer;
-
-  &:hover:not(:disabled) {
-    background: #f6f8fa;
-  }
-
-  &.is-picked {
-    border-color: var(--ep-accent);
-    background: var(--ep-accent);
-    color: var(--ep-accent-ink);
-  }
-
-  &:disabled {
-    cursor: default;
-    opacity: 0.85;
-  }
+  color: var(--ep-text);
 }
 
-.hint {
-  margin: 8px 0 0;
-  font-size: 0.8125rem;
+.option:hover:not(:disabled) {
+  background: var(--ep-surface-alt);
+  border-color: var(--ep-ink-soft);
+}
+
+.option.is-picked {
+  background: var(--ep-ink);
+  border-color: var(--ep-ink);
+  color: #ffffff;
+}
+
+.option:disabled {
+  cursor: default;
 }
 
 textarea {
   width: 100%;
   font: inherit;
+  font-size: 0.9375rem;
+  line-height: 1.6;
   resize: vertical;
-  padding: 10px;
-  border: 1px solid var(--ep-line);
-  border-radius: 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--ep-line-input);
+  border-radius: 10px;
+  background: var(--ep-surface-alt);
+  color: var(--ep-text);
+}
+
+textarea:focus-visible {
+  outline: 2px solid var(--ep-brass);
+  outline-offset: 1px;
+  border-color: var(--ep-brass);
 }

@@ -1,27 +1,169 @@
-<section class="ep-card">
-  <h1>{{ greeting() }}</h1>
+<header class="page-title">
+  <div>
+    <h1>{{ greeting() }}</h1>
+    <p class="ep-muted">{{ today | date: 'EEEE, d MMMM' }}</p>
+  </div>
+</header>
 
-  @if (user(); as current) {
-    <dl class="facts">
-      <div><dt>Електронна поща</dt><dd>{{ current.email }}</dd></div>
-      <div><dt>Роля</dt><dd>{{ current.role }}</dd></div>
-      @if (current.lastSignedInAt; as lastSeen) {
-        <div><dt>Предишен вход</dt><dd>{{ lastSeen | date: 'medium' }}</dd></div>
-      }
-    </dl>
-  }
-</section>
+@if (isStudent()) {
+  <section>
+    <p class="eyebrow">Предстои</p>
+    @if (upcoming().length === 0) {
+      <div class="ep-card empty-tile">
+        <p class="ep-muted">Нямате предстоящи тестове или непредадени домашни.</p>
+      </div>
+    } @else {
+      <div class="cards">
+        @for (item of upcoming(); track item.key) {
+          <article class="ep-card tile" [class.is-due]="item.state === 'due'">
+            <p class="when" [class.is-due]="item.state === 'due'">{{ item.when }}</p>
+            <h2>{{ item.title }}</h2>
+            <p class="meta ep-muted">{{ item.meta }}</p>
 
-<section class="ep-card upcoming">
-  <h2>Предстои</h2>
-  <p class="ep-muted">Функционалностите по-долу се добавят в следващите етапи.</p>
-
-  <ul>
-    @for (item of upcoming(); track item.title) {
-      <li>
-        <span>{{ item.title }}</span>
-        <span class="phase">{{ item.phase }}</span>
-      </li>
+            @if (item.state === 'due' && item.route) {
+              <a class="ep-button" [routerLink]="item.route">Започване</a>
+            } @else if (item.badge) {
+              <span class="chip">{{ item.badge }}</span>
+            }
+          </article>
+        }
+      </div>
     }
-  </ul>
-</section>
+  </section>
+
+  <section class="split">
+    <div class="column">
+      <p class="eyebrow">Последни оценки</p>
+      <div class="ep-card rows grow">
+        @if (recentGrades().length === 0) {
+          <p class="empty ep-muted">Още няма оценки.</p>
+        } @else {
+          @for (grade of recentGrades(); track grade.id) {
+            <div class="row">
+              <span class="mark" [attr.data-band]="band(grade.value)">
+                {{ grade.value | number: '1.0-2' }}
+              </span>
+              <div class="grow">
+                <p class="t">{{ grade.subjectName }}</p>
+                <p class="s ep-muted">{{ reasonLabel(grade.reason) }}</p>
+              </div>
+              <span class="when-small ep-muted">{{ grade.givenAt | date: 'dd.MM' }}</span>
+            </div>
+          }
+        }
+      </div>
+    </div>
+
+    <div class="column">
+      <p class="eyebrow">Успех</p>
+      <div class="ep-card grow">
+        @if (report(); as data) {
+          <div class="average">
+            <b>{{ data.overallAverage === null ? '—' : (data.overallAverage | number: '1.2-2') }}</b>
+            <span class="ep-muted">общ успех</span>
+          </div>
+
+          @for (subject of data.subjects; track subject.teachingAssignmentId) {
+            <div class="bar">
+              <div class="bar-label">
+                <span>{{ subject.subjectName }}</span>
+                <b>{{ subject.average === null ? '—' : (subject.average | number: '1.2-2') }}</b>
+              </div>
+              <div class="track">
+                <i class="fill" [style.width.%]="share(subject.average)"></i>
+              </div>
+            </div>
+          }
+
+          <p class="absences ep-muted">
+            {{ absenceSummary().unexcused }} неизвинени · {{ absenceSummary().late }} закъснения
+          </p>
+        } @else if (loading()) {
+          <p class="empty ep-muted">Зареждане…</p>
+        } @else {
+          <p class="empty ep-muted">Още няма данни.</p>
+        }
+      </div>
+    </div>
+  </section>
+} @else if (isTeacher()) {
+  <section class="stats">
+    <article class="stat" [attr.data-tone]="pendingTotal() > 0 ? 'brass' : 'pass'">
+      <p class="stat-value">{{ pendingTotal() }}</p>
+      <p class="stat-label">{{ pendingTotal() === 1 ? 'работа чака проверка' : 'работи чакат проверка' }}</p>
+    </article>
+
+    <article class="stat" [attr.data-tone]="overdueHomework().length > 0 ? 'fail' : 'plain'">
+      <p class="stat-value">{{ overdueHomework().length }}</p>
+      <p class="stat-label">домашни с изтекъл срок</p>
+    </article>
+
+    <article class="stat" data-tone="ink">
+      <p class="stat-value">{{ lessons().length }}</p>
+      <p class="stat-label">преподавани предмета</p>
+    </article>
+  </section>
+
+  <section>
+    <p class="eyebrow">За проверка</p>
+    @if (loading()) {
+      <div class="ep-card empty-tile"><p class="ep-muted">Зареждане…</p></div>
+    } @else if (toReview().length === 0) {
+      <div class="ep-card all-clear">
+        <span class="tick" aria-hidden="true">✓</span>
+        <div>
+          <p class="clear-title">Всичко е проверено</p>
+          <p class="ep-muted">Няма предадени работи, които чакат вас.</p>
+        </div>
+      </div>
+    } @else {
+      <div class="cards">
+        @for (item of toReview(); track item.key) {
+          <article class="ep-card tile is-due">
+            <p class="when is-due">{{ item.count }} {{ item.unit }}</p>
+            <h2>{{ item.title }}</h2>
+            <p class="meta ep-muted">{{ item.meta }}</p>
+            <a class="ep-button" [routerLink]="item.route">Проверка</a>
+          </article>
+        }
+      </div>
+    }
+  </section>
+
+  <section>
+    <p class="eyebrow">Моите предмети</p>
+    @if (lessons().length === 0) {
+      <div class="ep-card empty-tile"><p class="ep-muted">Нямате преподавани предмети.</p></div>
+    } @else {
+      <div class="subject-grid">
+        @for (lesson of lessons(); track lesson.id) {
+          <article class="ep-card subject">
+            <div class="subject-head">
+              <h2>{{ lesson.subjectName }}</h2>
+              <span class="class-badge">{{ lesson.schoolClassName }}</span>
+            </div>
+            <p class="subject-meta ep-muted">{{ lesson.weeklyHours }} часа седмично</p>
+            <div class="subject-links">
+              <a routerLink="/teacher/gradebook">Дневник</a>
+              <a routerLink="/teacher/homework">Домашни</a>
+              <a routerLink="/teacher/exams">Тестове</a>
+            </div>
+          </article>
+        }
+      </div>
+    }
+  </section>
+
+} @else {
+  <section class="ep-card">
+    @if (user(); as current) {
+      <dl class="facts">
+        <div><dt>Електронна поща</dt><dd>{{ current.email }}</dd></div>
+        <div><dt>Роля</dt><dd>{{ current.role }}</dd></div>
+        @if (current.lastSignedInAt; as lastSeen) {
+          <div><dt>Предишен вход</dt><dd>{{ lastSeen | date: 'medium' }}</dd></div>
+        }
+      </dl>
+    }
+  </section>
+}
