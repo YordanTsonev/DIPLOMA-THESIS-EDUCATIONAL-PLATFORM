@@ -76,9 +76,15 @@
         <div class="add-forms">
           <h3>Качване на файл</h3>
           <form class="inline-form" [formGroup]="uploadForm" (ngSubmit)="upload()" novalidate>
-            <div class="ep-field grow">
+            <div class="ep-field file-field">
               <label for="file">Файл</label>
-              <input id="file" type="file" (change)="onFilePicked($event)" />
+              <div class="file-picker">
+                <label class="file-trigger" for="file">Избор на файл</label>
+                <span class="file-name" [class.is-empty]="!pickedFile()">
+                  {{ pickedFile()?.name ?? 'Няма избран файл' }}
+                </span>
+                <input id="file" type="file" (change)="onFilePicked($event)" />
+              </div>
             </div>
             <div class="ep-field grow">
               <label for="title">Заглавие</label>
