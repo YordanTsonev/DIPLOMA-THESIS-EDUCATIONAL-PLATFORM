@@ -4,12 +4,13 @@
 </header>
 
 @if (error(); as message) {
-  <p class="ep-alert is-error" role="alert">{{ message }}</p>
+  <p class="ep-flash is-error" role="alert">{{ message }}</p>
 }
 @if (notice(); as message) {
-  <p class="ep-alert is-success" role="status">{{ message }}</p>
+  <p class="ep-flash is-success" role="status">{{ message }}</p>
 }
 
+@if (!activeStudent()) {
 @if (assignments().length === 0) {
   <section class="ep-card"><p class="ep-muted">Нямате преподавани предмети.</p></section>
 } @else {
@@ -116,8 +117,12 @@
   }
 }
 
+}
+
 @if (activeStudent(); as student) {
   <section class="ep-card">
+    <button class="ep-back" type="button" (click)="closeStudent()">← Целият клас</button>
+
     <h2 class="detail-title">{{ student.studentName }}</h2>
 
     <h3>Нанасяне на оценка</h3>

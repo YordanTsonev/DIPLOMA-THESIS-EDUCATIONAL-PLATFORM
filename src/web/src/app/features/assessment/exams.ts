@@ -124,7 +124,7 @@ export class ExamsComponent implements OnInit {
   }
 
   private flash(message: string): void {
-    this.flash(message);
+    this.notice.set(message);
     setTimeout(() => {
       if (this.notice() === message) {
         this.notice.set(null);

@@ -105,6 +105,19 @@ export class ClassGradebookComponent implements OnInit {
     }
   }
 
+  protected closeStudent(): void {
+    this.activeStudent.set(null);
+  }
+
+  private flash(message: string): void {
+    this.notice.set(message);
+    setTimeout(() => {
+      if (this.notice() === message) {
+        this.notice.set(null);
+      }
+    }, 4000);
+  }
+
   protected openStudent(student: StudentRow): void {
     this.activeStudent.set(this.activeStudent()?.studentUserId === student.studentUserId ? null : student);
   }
@@ -130,7 +143,7 @@ export class ClassGradebookComponent implements OnInit {
       });
 
       this.gradeForm.reset({ value: 5, kind: 'Current', reason: 'Oral', comment: '' });
-      this.notice.set('Оценката е нанесена.');
+      this.flash('Оценката е нанесена.');
     });
   }
 
@@ -154,14 +167,14 @@ export class ClassGradebookComponent implements OnInit {
         note: note.trim() || null,
       });
 
-      this.notice.set('Отсъствието е записано.');
+      this.flash('Отсъствието е записано.');
     });
   }
 
   protected async deleteGrade(gradeId: string): Promise<void> {
     await this.run(async () => {
       await this.gradebook.deleteGrade(gradeId);
-      this.notice.set('Оценката е премахната.');
+      this.flash('Оценката е премахната.');
     });
   }
 
