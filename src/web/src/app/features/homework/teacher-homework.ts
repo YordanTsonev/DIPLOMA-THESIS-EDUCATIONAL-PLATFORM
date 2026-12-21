@@ -135,8 +135,22 @@ export class TeacherHomeworkComponent implements OnInit {
       this.createForm.patchValue({ title: '', description: '', examId: '' });
       this.chosenFile.set(null);
       this.formOpen.set(false);
-      this.notice.set('Домашното е зададено.');
+      this.flash('Домашното е зададено.');
     });
+  }
+
+  protected back(): void {
+    this.selected.set(null);
+    this.submissions.set([]);
+  }
+
+  private flash(message: string): void {
+    this.notice.set(message);
+    setTimeout(() => {
+      if (this.notice() === message) {
+        this.notice.set(null);
+      }
+    }, 4000);
   }
 
   protected async open(assignment: HomeworkAssignment): Promise<void> {
@@ -179,7 +193,7 @@ export class TeacherHomeworkComponent implements OnInit {
         feedback.trim() || null,
       );
       this.reviewForm.reset({ submissionId: '', mark: '', feedback: '' });
-      this.notice.set('Проверката е записана.');
+      this.flash('Проверката е записана.');
     });
   }
 
@@ -188,7 +202,7 @@ export class TeacherHomeworkComponent implements OnInit {
       await this.homework.remove(assignment.id);
       this.selected.set(null);
       this.submissions.set([]);
-      this.notice.set('Домашното е премахнато.');
+      this.flash('Домашното е премахнато.');
     });
   }
 

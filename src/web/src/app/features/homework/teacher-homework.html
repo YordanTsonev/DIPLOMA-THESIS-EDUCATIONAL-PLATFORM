@@ -1,3 +1,11 @@
+@if (error(); as message) {
+  <p class="ep-flash is-error" role="alert">{{ message }}</p>
+}
+@if (notice(); as message) {
+  <p class="ep-flash is-success" role="status">{{ message }}</p>
+}
+
+@if (!selected()) {
 <section class="ep-card">
   <div class="head">
     <h1>Домашни работи</h1>
@@ -7,13 +15,6 @@
       </button>
     }
   </div>
-
-  @if (error(); as message) {
-    <p class="ep-alert is-error" role="alert">{{ message }}</p>
-  }
-  @if (notice(); as message) {
-    <p class="ep-alert is-success" role="status">{{ message }}</p>
-  }
 
   @if (formOpen()) {
     <form class="create-form" [formGroup]="createForm" (ngSubmit)="create()" novalidate>
@@ -63,12 +64,15 @@
           maxlength="4000"
         ></textarea>
       </div>
-      <div class="ep-field grow">
+      <div class="ep-field file-field">
         <label for="file">Прикачен файл (по избор)</label>
-        <input id="file" type="file" (change)="pick($event)" />
-        @if (chosenFile(); as file) {
-          <span class="ep-muted file-hint">{{ file.name }}</span>
-        }
+        <div class="file-picker">
+          <label class="file-trigger" for="file">Избор на файл</label>
+          <span class="file-name" [class.is-empty]="!chosenFile()">
+            {{ chosenFile()?.name ?? 'Няма избран файл' }}
+          </span>
+          <input id="file" type="file" (change)="pick($event)" />
+        </div>
       </div>
       <button class="ep-button" type="submit" [disabled]="busy()">Задаване</button>
     </form>
@@ -130,9 +134,12 @@
     </table>
   }
 </section>
+}
 
 @if (selected(); as assignment) {
   <section class="ep-card">
+    <button class="ep-back" type="button" (click)="back()">← Всички домашни</button>
+
     <h2>{{ assignment.title }}</h2>
     @if (assignment.description) {
       <p class="description">{{ assignment.description }}</p>

@@ -1,3 +1,4 @@
+@if (!selected()) {
 <header class="ep-head">
   <div>
     <h1 class="ep-page-title">Домашни работи</h1>
@@ -9,10 +10,10 @@
 </header>
 
 @if (error(); as message) {
-  <p class="ep-alert is-error" role="alert">{{ message }}</p>
+  <p class="ep-flash is-error" role="alert">{{ message }}</p>
 }
 @if (notice(); as message) {
-  <p class="ep-alert is-success" role="status">{{ message }}</p>
+  <p class="ep-flash is-success" role="status">{{ message }}</p>
 }
 
 @if (loading()) {
@@ -78,8 +79,12 @@
   </section>
 }
 
+}
+
 @if (selected(); as item) {
   <section class="ep-card">
+    <button class="ep-back" type="button" (click)="back()">← Всички домашни</button>
+
     <h2 class="detail-title">{{ item.title }}</h2>
     <p class="meta ep-muted">
       {{ item.subjectName }} · срок {{ item.dueOn | date: 'dd.MM.yyyy' }}
@@ -163,12 +168,15 @@
           <label for="text">Вашият отговор</label>
           <textarea id="text" rows="8" formControlName="text" maxlength="8000"></textarea>
         </div>
-        <div class="ep-field">
+        <div class="ep-field file-field">
           <label for="file">Прикачен файл (по избор)</label>
-          <input id="file" type="file" (change)="pick($event)" />
-          @if (chosenFile(); as file) {
-            <span class="ep-muted file-hint">{{ file.name }}</span>
-          }
+          <div class="file-picker">
+            <label class="file-trigger" for="file">Избор на файл</label>
+            <span class="file-name" [class.is-empty]="!chosenFile()">
+              {{ chosenFile()?.name ?? 'Няма избран файл' }}
+            </span>
+            <input id="file" type="file" (change)="pick($event)" />
+          </div>
         </div>
         <button class="ep-button" type="submit" [disabled]="busy()">
           {{ item.submission ? 'Презаписване' : 'Предаване' }}

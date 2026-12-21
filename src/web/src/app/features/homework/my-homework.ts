@@ -111,6 +111,19 @@ export class MyHomeworkComponent implements OnInit {
     return item.isOverdue ? 'просрочено' : 'предстои';
   }
 
+  protected back(): void {
+    this.selected.set(null);
+  }
+
+  private flash(message: string): void {
+    this.notice.set(message);
+    setTimeout(() => {
+      if (this.notice() === message) {
+        this.notice.set(null);
+      }
+    }, 4000);
+  }
+
   protected open(item: StudentAssignment): void {
     const current = this.selected();
     this.notice.set(null);
@@ -174,7 +187,7 @@ export class MyHomeworkComponent implements OnInit {
       this.chosenFile.set(null);
       this.assignments.set(await this.homework.mine());
       this.selected.set(this.assignments().find((entry) => entry.id === item.id) ?? null);
-      this.notice.set('Домашното е предадено.');
+      this.flash('Домашното е предадено.');
     } catch (error) {
       this.error.set(describeError(error));
     } finally {
