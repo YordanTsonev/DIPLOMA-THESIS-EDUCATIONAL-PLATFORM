@@ -64,6 +64,20 @@
                   Сваляне
                 </button>
               }
+              @if (item.kind !== 'Link') {
+                <button
+                  class="ep-button summarise"
+                  type="button"
+                  [disabled]="summarising() !== null"
+                  (click)="summarise(item)"
+                >
+                  @if (summarising() === item.id) {
+                    Чета…
+                  } @else {
+                    Обобщи
+                  }
+                </button>
+              }
               @if (canManage()) {
                 <button class="ep-button ep-button-secondary" type="button" (click)="remove(item)">
                   Изтриване
@@ -76,6 +90,40 @@
     }
   }
 </section>
+
+@if (summarising(); as pending) {
+  <section class="ep-card summary-panel is-waiting">
+    <p class="ep-eyebrow">Обобщение</p>
+    <p class="ep-muted">Чета материала и го обобщавам. Това отнема около 20 секунди.</p>
+  </section>
+}
+
+@if (summaryError(); as message) {
+  <section class="ep-card summary-panel">
+    <p class="ep-alert is-error" role="alert">{{ message }}</p>
+  </section>
+}
+
+@if (summary(); as result) {
+  <section class="ep-card summary-panel">
+    <div class="summary-head">
+      <div>
+        <p class="ep-eyebrow">Обобщение</p>
+        <h2>{{ result.title }}</h2>
+        <p class="ep-muted">{{ result.pageCount }} стр. в материала</p>
+      </div>
+      <button class="ep-button ep-button-secondary" type="button" (click)="closeSummary()">
+        Затваряне
+      </button>
+    </div>
+
+    <article class="summary-body" [innerHTML]="summaryHtml()"></article>
+
+    <p class="summary-note">
+      Обобщението е направено само от текста на този материал.
+    </p>
+  </section>
+}
 
 @if (canManage() && selectedAssignmentId()) {
   <section class="ep-card">

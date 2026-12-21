@@ -1,9 +1,11 @@
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { marked } from 'marked';
 import { AuthService } from '../../core/auth/auth.service';
 import { describeError } from '../../core/auth/problem-details';
 import { ContentService, Material, MaterialFolder } from '../../core/content/content.service';
+import { AssistantService, MaterialSummary } from '../../core/intelligence/assistant.service';
 import { TeachingAssignment } from '../../core/school/school.models';
 
 @Component({
@@ -15,6 +17,7 @@ import { TeachingAssignment } from '../../core/school/school.models';
 })
 export class MaterialsComponent implements OnInit {
   private readonly content = inject(ContentService);
+  private readonly assistant = inject(AssistantService);
   private readonly auth = inject(AuthService);
   private readonly formBuilder = inject(FormBuilder);
 
@@ -27,6 +30,14 @@ export class MaterialsComponent implements OnInit {
   protected readonly error = signal<string | null>(null);
   protected readonly notice = signal<string | null>(null);
   protected readonly pickedFile = signal<File | null>(null);
+  protected readonly summary = signal<MaterialSummary | null>(null);
+  protected readonly summarising = signal<string | null>(null);
+  protected readonly summaryError = signal<string | null>(null);
+
+  protected readonly summaryHtml = computed(() => {
+    const current = this.summary();
+    return current ? (marked.parse(current.text, { async: false }) as string) : '';
+  });
 
   protected readonly canManage = computed(() => {
     const role = this.auth.role();
@@ -81,6 +92,30 @@ export class MaterialsComponent implements OnInit {
 
   protected selectAssignment(id: string): void {
     this.selectedAssignmentId.set(id);
+    this.closeSummary();
+  }
+
+  protected closeSummary(): void {
+    this.summary.set(null);
+    this.summaryError.set(null);
+  }
+
+  protected async summarise(material: Material): Promise<void> {
+    if (this.summarising()) {
+      return;
+    }
+
+    this.summarising.set(material.id);
+    this.summary.set(null);
+    this.summaryError.set(null);
+
+    try {
+      this.summary.set(await this.assistant.summarise(material.id));
+    } catch (error) {
+      this.summaryError.set(describeError(error));
+    } finally {
+      this.summarising.set(null);
+    }
   }
 
   protected onFilePicked(event: Event): void {
