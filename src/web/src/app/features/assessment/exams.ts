@@ -113,8 +113,23 @@ export class ExamsComponent implements OnInit {
 
       this.createForm.patchValue({ title: '', description: '' });
       this.formOpen.set(false);
-      this.notice.set('Тестът е създаден. Сега добавете въпроси.');
+      this.flash('Тестът е създаден. Сега добавете въпроси.');
     });
+  }
+
+  protected back(): void {
+    this.selected.set(null);
+    this.attempts.set([]);
+    this.openAttempt.set(null);
+  }
+
+  private flash(message: string): void {
+    this.flash(message);
+    setTimeout(() => {
+      if (this.notice() === message) {
+        this.notice.set(null);
+      }
+    }, 4000);
   }
 
   protected async open(exam: Exam): Promise<void> {
@@ -204,7 +219,7 @@ export class ExamsComponent implements OnInit {
         { text: '', isCorrect: false },
         { text: '', isCorrect: false },
       ]);
-      this.notice.set('Въпросът е добавен.');
+      this.flash('Въпросът е добавен.');
     });
   }
 
@@ -231,7 +246,7 @@ export class ExamsComponent implements OnInit {
       const published = await this.assessment.publish(exam.id, null, null);
       this.selected.set(published);
       this.attempts.set(await this.assessment.attempts(published.id));
-      this.notice.set('Тестът е публикуван и вече е видим за учениците.');
+      this.flash('Тестът е публикуван и вече е видим за учениците.');
     });
   }
 
@@ -240,7 +255,7 @@ export class ExamsComponent implements OnInit {
       await this.assessment.deleteExam(exam.id);
       this.selected.set(null);
       this.attempts.set([]);
-      this.notice.set('Тестът е премахнат.');
+      this.flash('Тестът е премахнат.');
     });
   }
 
@@ -271,7 +286,7 @@ export class ExamsComponent implements OnInit {
       );
       this.openAttempt.set(updated);
       this.reviewForm.reset({ questionId: '', points: 0, feedback: '' });
-      this.notice.set('Отговорът е оценен.');
+      this.flash('Отговорът е оценен.');
     });
   }
 
@@ -295,7 +310,7 @@ export class ExamsComponent implements OnInit {
       const released = await this.assessment.release(attempt.id, mark);
       this.openAttempt.set(released);
       this.releaseForm.reset({ attemptId: '', mark: 0 });
-      this.notice.set(`Резултатът е публикуван с оценка ${released.mark}.`);
+      this.flash(`Резултатът е публикуван с оценка ${released.mark}.`);
     });
   }
 
