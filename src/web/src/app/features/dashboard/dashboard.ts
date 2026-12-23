@@ -127,6 +127,16 @@ export class DashboardComponent implements OnInit {
     return [...fromExams, ...fromHomework].slice(0, 3);
   });
 
+  protected readonly openExams = computed(
+    () => this.exams().filter((exam) => exam.isOpen && !exam.isSubmitted).length,
+  );
+
+  protected readonly dueHomework = computed(
+    () => this.assignments().filter((item) => item.submission === null).length,
+  );
+
+  protected readonly overallAverage = computed(() => this.report()?.overallAverage ?? null);
+
   protected readonly recentGrades = computed<readonly Grade[]>(() => {
     const subjects = this.report()?.subjects ?? [];
     return [...subjects.flatMap((subject) => subject.grades)]

@@ -6,6 +6,28 @@
 </header>
 
 @if (isStudent()) {
+  <section class="stats">
+    <article class="stat is-link" data-tone="ink">
+      <a class="stretch" routerLink="/student/grades" aria-label="Оценки"></a>
+      <p class="stat-value">{{ overallAverage() === null ? '—' : (overallAverage() | number: '1.2-2') }}</p>
+      <p class="stat-label">общ успех</p>
+    </article>
+
+    <article class="stat is-link" [attr.data-tone]="dueHomework() > 0 ? 'brass' : 'pass'">
+      <a class="stretch" routerLink="/student/homework" aria-label="Домашни"></a>
+      <p class="stat-value">{{ dueHomework() }}</p>
+      <p class="stat-label">{{ dueHomework() === 1 ? 'домашно за предаване' : 'домашни за предаване' }}</p>
+    </article>
+
+    <article class="stat is-link" [attr.data-tone]="openExams() > 0 ? 'brass' : 'plain'">
+      <a class="stretch" routerLink="/student/exams" aria-label="Тестове"></a>
+      <p class="stat-value">{{ openExams() }}</p>
+      <p class="stat-label">{{ openExams() === 1 ? 'отворен тест' : 'отворени теста' }}</p>
+    </article>
+  </section>
+
+  <div class="dash-grid">
+    <div class="main-col">
   <section>
     <div class="section-head">
       <p class="eyebrow">Предстои</p>
@@ -37,14 +59,13 @@
     }
   </section>
 
-  <section class="split">
-    <div class="column">
-      <div class="section-head">
-        <p class="eyebrow">Последни оценки</p>
-        <a class="see-all" routerLink="/student/grades">Всички →</a>
-      </div>
-      <div class="ep-card rows grow is-link">
-        <a class="stretch" routerLink="/student/grades" aria-label="Всички оценки"></a>
+  <section>
+    <div class="section-head">
+      <p class="eyebrow">Последни оценки</p>
+      <a class="see-all" routerLink="/student/grades">Всички →</a>
+    </div>
+    <div class="ep-card rows is-link">
+      <a class="stretch" routerLink="/student/grades" aria-label="Всички оценки"></a>
         @if (recentGrades().length === 0) {
           <p class="empty ep-muted">Още няма оценки.</p>
         } @else {
@@ -62,14 +83,15 @@
           }
         }
       </div>
+    </section>
     </div>
 
-    <div class="column">
+    <aside class="side-col">
       <div class="section-head">
         <p class="eyebrow">Успех</p>
         <a class="see-all" routerLink="/student/grades">Подробно →</a>
       </div>
-      <div class="ep-card grow is-link">
+      <div class="ep-card is-link">
         <a class="stretch" routerLink="/student/grades" aria-label="Подробен успех"></a>
         @if (report(); as data) {
           <div class="average">
@@ -98,8 +120,8 @@
           <p class="empty ep-muted">Още няма данни.</p>
         }
       </div>
-    </div>
-  </section>
+    </aside>
+  </div>
 } @else if (isTeacher()) {
   <section class="stats">
     <article class="stat is-link" [attr.data-tone]="pendingTotal() > 0 ? 'brass' : 'pass'">
