@@ -7,7 +7,10 @@
 
 @if (isStudent()) {
   <section>
-    <p class="eyebrow">Предстои</p>
+    <div class="section-head">
+      <p class="eyebrow">Предстои</p>
+      <a class="see-all" routerLink="/student/exams">Всички тестове →</a>
+    </div>
     @if (upcoming().length === 0) {
       <div class="ep-card empty-tile">
         <p class="ep-muted">Нямате предстоящи тестове или непредадени домашни.</p>
@@ -15,7 +18,10 @@
     } @else {
       <div class="cards">
         @for (item of upcoming(); track item.key) {
-          <article class="ep-card tile" [class.is-due]="item.state === 'due'">
+          <article class="ep-card tile" [class.is-due]="item.state === 'due'" [class.is-link]="!!item.route">
+            @if (item.route) {
+              <a class="stretch" [routerLink]="item.route" [attr.aria-label]="item.title"></a>
+            }
             <p class="when" [class.is-due]="item.state === 'due'">{{ item.when }}</p>
             <h2>{{ item.title }}</h2>
             <p class="meta ep-muted">{{ item.meta }}</p>
@@ -33,8 +39,12 @@
 
   <section class="split">
     <div class="column">
-      <p class="eyebrow">Последни оценки</p>
-      <div class="ep-card rows grow">
+      <div class="section-head">
+        <p class="eyebrow">Последни оценки</p>
+        <a class="see-all" routerLink="/student/grades">Всички →</a>
+      </div>
+      <div class="ep-card rows grow is-link">
+        <a class="stretch" routerLink="/student/grades" aria-label="Всички оценки"></a>
         @if (recentGrades().length === 0) {
           <p class="empty ep-muted">Още няма оценки.</p>
         } @else {
@@ -55,8 +65,12 @@
     </div>
 
     <div class="column">
-      <p class="eyebrow">Успех</p>
-      <div class="ep-card grow">
+      <div class="section-head">
+        <p class="eyebrow">Успех</p>
+        <a class="see-all" routerLink="/student/grades">Подробно →</a>
+      </div>
+      <div class="ep-card grow is-link">
+        <a class="stretch" routerLink="/student/grades" aria-label="Подробен успех"></a>
         @if (report(); as data) {
           <div class="average">
             <b>{{ data.overallAverage === null ? '—' : (data.overallAverage | number: '1.2-2') }}</b>
@@ -88,24 +102,30 @@
   </section>
 } @else if (isTeacher()) {
   <section class="stats">
-    <article class="stat" [attr.data-tone]="pendingTotal() > 0 ? 'brass' : 'pass'">
+    <article class="stat is-link" [attr.data-tone]="pendingTotal() > 0 ? 'brass' : 'pass'">
+      <a class="stretch" routerLink="/teacher/homework" aria-label="Работи за проверка"></a>
       <p class="stat-value">{{ pendingTotal() }}</p>
       <p class="stat-label">{{ pendingTotal() === 1 ? 'работа чака проверка' : 'работи чакат проверка' }}</p>
     </article>
 
-    <article class="stat" [attr.data-tone]="overdueHomework().length > 0 ? 'fail' : 'plain'">
+    <article class="stat is-link" [attr.data-tone]="overdueHomework().length > 0 ? 'fail' : 'plain'">
+      <a class="stretch" routerLink="/teacher/homework" aria-label="Домашни с изтекъл срок"></a>
       <p class="stat-value">{{ overdueHomework().length }}</p>
       <p class="stat-label">домашни с изтекъл срок</p>
     </article>
 
-    <article class="stat" data-tone="ink">
+    <article class="stat is-link" data-tone="ink">
+      <a class="stretch" routerLink="/teacher/classes" aria-label="Преподавани предмети"></a>
       <p class="stat-value">{{ lessons().length }}</p>
       <p class="stat-label">преподавани предмета</p>
     </article>
   </section>
 
   <section>
-    <p class="eyebrow">За проверка</p>
+    <div class="section-head">
+      <p class="eyebrow">За проверка</p>
+      <a class="see-all" routerLink="/teacher/homework">Всички домашни →</a>
+    </div>
     @if (loading()) {
       <div class="ep-card empty-tile"><p class="ep-muted">Зареждане…</p></div>
     } @else if (toReview().length === 0) {
@@ -119,7 +139,8 @@
     } @else {
       <div class="cards">
         @for (item of toReview(); track item.key) {
-          <article class="ep-card tile is-due">
+          <article class="ep-card tile is-due is-link">
+            <a class="stretch" [routerLink]="item.route" [attr.aria-label]="item.title"></a>
             <p class="when is-due">{{ item.count }} {{ item.unit }}</p>
             <h2>{{ item.title }}</h2>
             <p class="meta ep-muted">{{ item.meta }}</p>
@@ -131,7 +152,10 @@
   </section>
 
   <section>
-    <p class="eyebrow">Моите предмети</p>
+    <div class="section-head">
+      <p class="eyebrow">Моите предмети</p>
+      <a class="see-all" routerLink="/teacher/timetable">Програма →</a>
+    </div>
     @if (lessons().length === 0) {
       <div class="ep-card empty-tile"><p class="ep-muted">Нямате преподавани предмети.</p></div>
     } @else {
