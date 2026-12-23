@@ -18,7 +18,7 @@ namespace EduPlatform.Modules.SchoolStructure.Infrastructure.Persistence.Migrati
 #pragma warning disable 612, 618
             modelBuilder
                 .HasDefaultSchema("school")
-                .HasAnnotation("ProductVersion", "10.0.11")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -119,6 +119,40 @@ namespace EduPlatform.Modules.SchoolStructure.Infrastructure.Persistence.Migrati
                         .HasDatabaseName("ix_calendar_events_starts_on_ends_on");
 
                     b.ToTable("calendar_events", "school");
+                });
+
+            modelBuilder.Entity("EduPlatform.Modules.SchoolStructure.Domain.CalendarNote", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("date")
+                        .HasColumnName("date");
+
+                    b.Property<Guid>("OwnerUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("owner_user_id");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("text");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_calendar_notes");
+
+                    b.HasIndex("OwnerUserId", "Date")
+                        .IsUnique()
+                        .HasDatabaseName("ix_calendar_notes_owner_user_id_date");
+
+                    b.ToTable("calendar_notes", "school");
                 });
 
             modelBuilder.Entity("EduPlatform.Modules.SchoolStructure.Domain.ClassEnrollment", b =>
