@@ -387,7 +387,7 @@ internal static class SchoolEndpoints
                 IDispatcher dispatcher,
                 CancellationToken cancellationToken) =>
             {
-                if (currentUser.UserId is not { } userId)
+                if (currentUser.UserId is not { } userId || currentUser.Role is not { } role)
                 {
                     return Results.Unauthorized();
                 }
@@ -399,6 +399,7 @@ internal static class SchoolEndpoints
                         request.StartsOn,
                         request.EndsOn,
                         userId,
+                        role.ToString(),
                         request.SchoolClassId,
                         request.SubjectId,
                         request.Period,
@@ -413,10 +414,18 @@ internal static class SchoolEndpoints
 
         group.MapDelete("/{id:guid}", async (
                 Guid id,
+                ICurrentUser currentUser,
                 IDispatcher dispatcher,
                 CancellationToken cancellationToken) =>
             {
-                await dispatcher.SendAsync(new DeleteCalendarEventCommand(id), cancellationToken);
+                if (currentUser.UserId is not { } userId || currentUser.Role is not { } role)
+                {
+                    return Results.Unauthorized();
+                }
+
+                await dispatcher.SendAsync(
+                    new DeleteCalendarEventCommand(id, userId, role.ToString()), cancellationToken);
+
                 return Results.NoContent();
             })
             .RequireAuthorization(AuthorizationPolicies.TeacherOrAdmin)
