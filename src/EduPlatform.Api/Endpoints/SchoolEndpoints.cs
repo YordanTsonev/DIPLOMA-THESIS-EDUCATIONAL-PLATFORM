@@ -324,6 +324,63 @@ internal static class SchoolEndpoints
             .WithSummary("Events visible to the signed-in user for a date range.")
             .Produces<IReadOnlyList<CalendarEventDto>>();
 
+        group.MapGet("/notes", async (
+                DateOnly? from,
+                DateOnly? to,
+                ICurrentUser currentUser,
+                IDispatcher dispatcher,
+                CancellationToken cancellationToken) =>
+            {
+                if (currentUser.UserId is not { } userId)
+                {
+                    return Results.Unauthorized();
+                }
+
+                var today = DateOnly.FromDateTime(DateTime.UtcNow);
+                var rangeStart = from ?? new DateOnly(today.Year, today.Month, 1);
+                var rangeEnd = to ?? rangeStart.AddMonths(1).AddDays(-1);
+
+                return Results.Ok(await dispatcher.QueryAsync(
+                    new GetMyCalendarNotesQuery(userId, rangeStart, rangeEnd), cancellationToken));
+            })
+            .WithName("GetMyCalendarNotes")
+            .WithSummary("Personal notes of the signed-in user for a date range.")
+            .Produces<IReadOnlyList<CalendarNoteDto>>();
+
+        group.MapPut("/notes", async (
+                SaveCalendarNoteRequest request,
+                ICurrentUser currentUser,
+                IDispatcher dispatcher,
+                CancellationToken cancellationToken) =>
+            {
+                if (currentUser.UserId is not { } userId)
+                {
+                    return Results.Unauthorized();
+                }
+
+                return Results.Ok(await dispatcher.SendAsync(
+                    new SaveCalendarNoteCommand(userId, request.Date, request.Text), cancellationToken));
+            })
+            .WithName("SaveCalendarNote")
+            .Produces<CalendarNoteDto>();
+
+        group.MapDelete("/notes/{noteId:guid}", async (
+                Guid noteId,
+                ICurrentUser currentUser,
+                IDispatcher dispatcher,
+                CancellationToken cancellationToken) =>
+            {
+                if (currentUser.UserId is not { } userId)
+                {
+                    return Results.Unauthorized();
+                }
+
+                await dispatcher.SendAsync(new DeleteCalendarNoteCommand(userId, noteId), cancellationToken);
+                return Results.NoContent();
+            })
+            .WithName("DeleteCalendarNote")
+            .Produces(StatusCodes.Status204NoContent);
+
         group.MapPost("/", async (
                 CreateCalendarEventRequest request,
                 ICurrentUser currentUser,
@@ -424,6 +481,8 @@ internal static class SchoolEndpoints
 }
 
 internal sealed record LinkChildRequest(Guid StudentUserId);
+
+internal sealed record SaveCalendarNoteRequest(DateOnly Date, string Text);
 
 internal sealed record CreateCalendarEventRequest(
     CalendarEventType Type,
