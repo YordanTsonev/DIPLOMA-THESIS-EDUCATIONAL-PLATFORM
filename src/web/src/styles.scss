@@ -325,6 +325,40 @@ a.ep-button-secondary:focus {
   }
 }
 
+.ep-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.ep-filter button {
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--ep-line-strong);
+  background: var(--ep-surface);
+  color: var(--ep-ink);
+  cursor: pointer;
+  transition:
+    background 120ms ease,
+    border-color 120ms ease,
+    color 120ms ease;
+}
+
+.ep-filter button:hover {
+  border-color: var(--ep-brass);
+}
+
+.ep-filter button.is-active {
+  background: var(--ep-accent);
+  border-color: var(--ep-accent);
+  color: var(--ep-accent-ink);
+}
+
 .ep-back {
   display: inline-flex;
   align-items: center;
