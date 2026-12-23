@@ -328,22 +328,25 @@ h2 {
   white-space: nowrap;
 }
 
-.calendar-layout {
-  display: grid;
-  gap: 24px;
-  align-items: start;
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.calendar-layout.is-open {
-  grid-template-columns: minmax(0, 1fr) 360px;
+.grid-wrap {
+  position: relative;
 }
 
 .calendar-side {
-  min-width: 0;
-  position: sticky;
-  top: 24px;
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 360px;
+  max-width: 100%;
+  z-index: 5;
   animation: side-in 180ms ease-out;
+}
+
+.calendar-side .ep-card {
+  box-shadow: 0 18px 44px rgb(15 23 42 / 28%);
+  border-color: var(--ep-line-strong);
+  max-height: calc(100vh - 120px);
+  overflow-y: auto;
 }
 
 @keyframes side-in {
@@ -377,12 +380,16 @@ h2 {
   text-align: center;
 }
 
-@media (max-width: 1180px) {
-  .calendar-layout {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
+@media (max-width: 760px) {
   .calendar-side {
     position: static;
+    width: auto;
+    max-width: none;
+    margin-top: 24px;
+  }
+
+  .calendar-side .ep-card {
+    max-height: none;
+    box-shadow: none;
   }
 }
