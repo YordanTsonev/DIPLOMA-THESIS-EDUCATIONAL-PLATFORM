@@ -133,7 +133,7 @@
 @if (selected(); as day) {
   <section class="ep-card day-panel">
     <div class="day-head">
-      <h2>{{ day.date }}</h2>
+      <h2>{{ dayLabel(day.date) }}</h2>
       <button class="ep-button ep-button-secondary" type="button" (click)="closeDay()">
         Затваряне
       </button>

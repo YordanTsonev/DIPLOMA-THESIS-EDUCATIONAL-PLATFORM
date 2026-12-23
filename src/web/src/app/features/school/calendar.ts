@@ -168,6 +168,11 @@ export class CalendarComponent implements OnInit {
     return `след ${days} дни`;
   }
 
+  protected dayLabel(date: string): string {
+    const parsed = new Date(date);
+    return `${parsed.getDate()} ${MONTHS[parsed.getMonth()]} ${parsed.getFullYear()}`;
+  }
+
   protected isAssessment(type: string): boolean {
     return type === 'Test' || type === 'Exam';
   }
