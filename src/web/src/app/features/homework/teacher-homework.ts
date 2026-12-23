@@ -8,6 +8,7 @@ import {
   signal,
 } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
 import { describeError } from '../../core/auth/problem-details';
 import {
   HomeworkAssignment,
@@ -60,6 +61,8 @@ export class TeacherHomeworkComponent implements OnInit {
     feedback: ['', Validators.maxLength(1000)],
   });
 
+  private readonly route = inject(ActivatedRoute);
+
   protected readonly subjectFilter = signal<string | null>(null);
 
   protected readonly subjectNames = computed(() =>
@@ -85,6 +88,12 @@ export class TeacherHomeworkComponent implements OnInit {
 
       this.subjects.set(subjects);
       this.assignments.set(assignments);
+
+      const wanted = this.route.snapshot.queryParamMap.get('subject');
+
+      if (wanted !== null && this.subjectNames().includes(wanted)) {
+        this.subjectFilter.set(wanted);
+      }
       this.publishedExams.set(exams.filter((exam) => exam.isPublished));
 
       if (subjects.length > 0) {

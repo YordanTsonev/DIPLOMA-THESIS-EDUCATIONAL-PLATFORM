@@ -8,6 +8,7 @@ import {
   signal,
 } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
 import {
   AssessmentService,
   Attempt,
@@ -76,6 +77,8 @@ export class ExamsComponent implements OnInit {
     mark: [0, [Validators.required, Validators.min(2), Validators.max(6)]],
   });
 
+  private readonly route = inject(ActivatedRoute);
+
   protected readonly subjectFilter = signal<string | null>(null);
 
   protected readonly subjectNames = computed(() =>
@@ -98,6 +101,12 @@ export class ExamsComponent implements OnInit {
 
       this.assignments.set(assignments);
       this.exams.set(exams);
+
+      const wanted = this.route.snapshot.queryParamMap.get('subject');
+
+      if (wanted !== null && this.subjectNames().includes(wanted)) {
+        this.subjectFilter.set(wanted);
+      }
 
       if (assignments.length > 0) {
         this.createForm.patchValue({ teachingAssignmentId: assignments[0].id });
