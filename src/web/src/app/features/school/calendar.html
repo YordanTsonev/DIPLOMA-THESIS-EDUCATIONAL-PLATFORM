@@ -44,7 +44,9 @@
       <div class="ep-field grow">
         <label for="schoolClass">Клас</label>
         <select id="schoolClass" formControlName="schoolClassId">
-          <option value="">цялото училище</option>
+          @if (!isTeacher()) {
+            <option value="">цялото училище</option>
+          }
           @for (item of classes(); track item.id) {
             <option [value]="item.id">{{ item.displayName }}</option>
           }
@@ -76,7 +78,7 @@
     </form>
   }
 
-  @if (nextAssessment(); as next) {
+  @if (seesPrep() && nextAssessment(); as next) {
     <div class="prep">
       <div>
         <p class="prep-when">{{ whenLabel(next.startsOn) }}</p>
@@ -173,7 +175,7 @@
                 <p class="detail-text">{{ item.description }}</p>
               }
               <div class="detail-actions">
-                @if (isAssessment(item.type)) {
+                @if (seesPrep() && isAssessment(item.type)) {
                   <a class="ep-button" [routerLink]="materialsRoute()">Подготви се тук →</a>
                 }
                 @if (canManage()) {

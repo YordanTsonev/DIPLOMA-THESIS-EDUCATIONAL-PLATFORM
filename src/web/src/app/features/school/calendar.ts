@@ -74,6 +74,13 @@ export class CalendarComponent implements OnInit {
   protected readonly error = signal<string | null>(null);
   protected readonly selected = signal<Day | null>(null);
 
+  protected readonly isTeacher = computed(() => this.auth.role() === UserRole.Teacher);
+
+  protected readonly seesPrep = computed(() => {
+    const role = this.auth.role();
+    return role === UserRole.Student || role === UserRole.Teacher;
+  });
+
   protected readonly canManage = computed(() => {
     const role = this.auth.role();
     return role === UserRole.Admin || role === UserRole.Teacher;
@@ -290,12 +297,23 @@ export class CalendarComponent implements OnInit {
     }
 
     try {
-      const [classes, subjects] = await Promise.all([
-        this.school.classes(),
-        this.school.subjects(),
-      ]);
-      this.classes.set(classes);
+      const subjects = await this.school.subjects();
       this.subjects.set(subjects);
+
+      if (this.isTeacher()) {
+        const assignments = await this.school.assignments();
+        const own = new Map(
+          assignments.map((item) => [
+            item.schoolClassId,
+            { id: item.schoolClassId, displayName: item.schoolClassName } as SchoolClass,
+          ]),
+        );
+
+        this.classes.set([...own.values()]);
+        this.createForm.patchValue({ schoolClassId: [...own.keys()][0] ?? '' });
+      } else {
+        this.classes.set(await this.school.classes());
+      }
     } catch (error) {
       this.error.set(describeError(error));
     }
