@@ -256,6 +256,13 @@ export const routes: Routes = [
         ],
       },
 
+      {
+        path: 'settings',
+        loadComponent: () =>
+          import('./features/settings/settings').then((m) => m.SettingsComponent),
+        title: 'Настройки — EduPlatform',
+      },
+
       // Lands the user on the home for whichever role they hold.
       {
         path: '',
