@@ -1,5 +1,12 @@
 import { DatePipe, DecimalPipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  OnInit,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import {
   AssessmentService,
@@ -67,6 +74,17 @@ export class ExamsComponent implements OnInit {
   protected readonly releaseForm = this.formBuilder.nonNullable.group({
     attemptId: [''],
     mark: [0, [Validators.required, Validators.min(2), Validators.max(6)]],
+  });
+
+  protected readonly subjectFilter = signal<string | null>(null);
+
+  protected readonly subjectNames = computed(() =>
+    [...new Set(this.exams().map((exam) => exam.subjectName))].sort((a, b) => a.localeCompare(b)),
+  );
+
+  protected readonly visibleExams = computed(() => {
+    const subject = this.subjectFilter();
+    return subject === null ? this.exams() : this.exams().filter((exam) => exam.subjectName === subject);
   });
 
   async ngOnInit(): Promise<void> {

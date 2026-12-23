@@ -54,6 +54,19 @@
   } @else if (exams().length === 0) {
     <p class="ep-muted">Още не сте създали тестове.</p>
   } @else {
+    @if (subjectNames().length > 1) {
+      <div class="ep-filter">
+        <button type="button" [class.is-active]="subjectFilter() === null" (click)="subjectFilter.set(null)">
+          Всички
+        </button>
+        @for (name of subjectNames(); track name) {
+          <button type="button" [class.is-active]="subjectFilter() === name" (click)="subjectFilter.set(name)">
+            {{ name }}
+          </button>
+        }
+      </div>
+    }
+
     <table>
       <thead>
         <tr>
@@ -67,7 +80,7 @@
         </tr>
       </thead>
       <tbody>
-        @for (exam of exams(); track exam.id) {
+        @for (exam of visibleExams(); track exam.id) {
           <tr class="exam-row" [class.is-active]="selected()?.id === exam.id" (click)="open(exam)">
             <td>{{ exam.title }}</td>
             <td class="ep-muted">{{ exam.subjectName }} — {{ exam.schoolClassName }}</td>

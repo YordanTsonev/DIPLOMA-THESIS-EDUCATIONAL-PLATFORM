@@ -1,5 +1,12 @@
 import { DecimalPipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  OnInit,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { Router } from '@angular/router';
 import { AssessmentService, StudentExam } from '../../core/assessment/assessment.service';
 import { describeError } from '../../core/auth/problem-details';
@@ -19,6 +26,17 @@ export class MyExamsComponent implements OnInit {
   protected readonly loading = signal(false);
   protected readonly busy = signal(false);
   protected readonly error = signal<string | null>(null);
+
+  protected readonly subjectFilter = signal<string | null>(null);
+
+  protected readonly subjectNames = computed(() =>
+    [...new Set(this.exams().map((exam) => exam.subjectName))].sort((a, b) => a.localeCompare(b)),
+  );
+
+  protected readonly visibleExams = computed(() => {
+    const subject = this.subjectFilter();
+    return subject === null ? this.exams() : this.exams().filter((exam) => exam.subjectName === subject);
+  });
 
   async ngOnInit(): Promise<void> {
     this.loading.set(true);
