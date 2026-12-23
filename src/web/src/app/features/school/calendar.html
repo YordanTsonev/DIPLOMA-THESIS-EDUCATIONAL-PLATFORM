@@ -1,3 +1,4 @@
+<div class="calendar-layout">
 <section class="ep-card">
   <div class="toolbar">
     <h1>Календар</h1>
@@ -130,6 +131,7 @@
   }
 </section>
 
+<aside class="calendar-side">
 @if (selected(); as day) {
   <section class="ep-card day-panel">
     <div class="day-head">
@@ -165,7 +167,7 @@
               <span>{{ item.period }}. час</span>
             }
             @if (item.startsOn !== item.endsOn) {
-              <span>{{ item.startsOn }} – {{ item.endsOn }}</span>
+              <span>{{ dayLabel(item.startsOn) }} – {{ dayLabel(item.endsOn) }}</span>
             }
           </div>
           @if (item.description) {
@@ -221,9 +223,7 @@
       </div>
     </div>
   </section>
-}
-
-@if (upcoming().length > 0) {
+} @else if (upcoming().length > 0) {
   <section class="ep-card">
     <h2>Наближава</h2>
     <ul class="upcoming-list">
@@ -239,3 +239,5 @@
     </ul>
   </section>
 }
+</aside>
+</div>

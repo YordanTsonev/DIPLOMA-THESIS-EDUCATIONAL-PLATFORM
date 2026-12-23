@@ -327,3 +327,39 @@ h2 {
   color: var(--ep-brass-text);
   white-space: nowrap;
 }
+
+.calendar-layout {
+  display: grid;
+  gap: 24px;
+  align-items: start;
+  grid-template-columns: minmax(0, 1fr) 360px;
+}
+
+.calendar-side {
+  min-width: 0;
+  position: sticky;
+  top: 24px;
+}
+
+.calendar-side .ep-card {
+  margin: 0;
+}
+
+.day-panel .note-box {
+  padding: 14px 16px;
+}
+
+.day-panel .detail-actions .ep-button {
+  flex: 1 1 auto;
+  text-align: center;
+}
+
+@media (max-width: 1180px) {
+  .calendar-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .calendar-side {
+    position: static;
+  }
+}
