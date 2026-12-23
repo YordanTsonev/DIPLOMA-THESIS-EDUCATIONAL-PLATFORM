@@ -190,9 +190,15 @@
             </div>
             <p class="subject-meta ep-muted">{{ lesson.weeklyHours }} часа седмично</p>
             <div class="subject-links">
-              <a routerLink="/teacher/gradebook">Дневник</a>
-              <a routerLink="/teacher/homework">Домашни</a>
-              <a routerLink="/teacher/exams">Тестове</a>
+              <a routerLink="/teacher/gradebook" [queryParams]="{ assignment: lesson.id }">
+                Дневник
+              </a>
+              <a routerLink="/teacher/homework" [queryParams]="{ subject: lesson.subjectName }">
+                Домашни
+              </a>
+              <a routerLink="/teacher/exams" [queryParams]="{ subject: lesson.subjectName }">
+                Тестове
+              </a>
             </div>
           </article>
         }
