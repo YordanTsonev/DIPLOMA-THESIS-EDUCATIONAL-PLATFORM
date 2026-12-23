@@ -12,7 +12,7 @@
 } @else if (exams().length === 0) {
   <section class="ep-card"><p class="ep-muted">Нямате зададени тестове.</p></section>
 } @else {
-  @if (subjectNames().length > 1) {
+  @if (subjectNames().length > 0) {
     <div class="ep-filter">
       <button type="button" [class.is-active]="subjectFilter() === null" (click)="subjectFilter.set(null)">
         Всички

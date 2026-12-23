@@ -85,7 +85,7 @@
   } @else if (assignments().length === 0) {
     <p class="ep-muted">Още не сте задали домашни.</p>
   } @else {
-    @if (subjectNames().length > 1) {
+    @if (subjectNames().length > 0) {
       <div class="ep-filter">
         <button type="button" [class.is-active]="subjectFilter() === null" (click)="subjectFilter.set(null)">
           Всички
