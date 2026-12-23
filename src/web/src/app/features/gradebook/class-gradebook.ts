@@ -1,5 +1,6 @@
 import { DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { describeError } from '../../core/auth/problem-details';
 import {
@@ -33,6 +34,8 @@ export class ClassGradebookComponent implements OnInit {
   protected readonly absenceKinds = ABSENCE_KINDS;
   protected readonly periods = [1, 2, 3, 4, 5, 6, 7, 8];
 
+  private readonly route = inject(ActivatedRoute);
+
   protected readonly assignments = signal<readonly TeachingAssignment[]>([]);
   protected readonly selectedId = signal<string>('');
   protected readonly view = signal<ClassGradebook | null>(null);
@@ -62,8 +65,11 @@ export class ClassGradebookComponent implements OnInit {
       const assignments = await this.school.assignments();
       this.assignments.set(assignments);
 
-      if (assignments.length > 0) {
-        await this.select(assignments[0].id);
+      const wanted = this.route.snapshot.queryParamMap.get('assignment');
+      const chosen = assignments.find((item) => item.id === wanted) ?? assignments[0];
+
+      if (chosen) {
+        await this.select(chosen.id);
       }
     } catch (error) {
       this.error.set(describeError(error));
