@@ -5,6 +5,7 @@ import { PagedResult, User, UserRole } from '../auth/auth.models';
 import {
   AcademicYear,
   CalendarEvent,
+  CalendarNote,
   ScheduleSlot,
   ClassStudent,
   SchoolClass,
@@ -113,6 +114,19 @@ export class SchoolService {
     description: string | null;
   }): Promise<CalendarEvent> {
     return firstValueFrom(this.http.post<CalendarEvent>('/api/v1/calendar', payload));
+  }
+
+  calendarNotes(from: string, to: string): Promise<CalendarNote[]> {
+    const params = { from, to };
+    return firstValueFrom(this.http.get<CalendarNote[]>('/api/v1/calendar/notes', { params }));
+  }
+
+  saveCalendarNote(date: string, text: string): Promise<CalendarNote> {
+    return firstValueFrom(this.http.put<CalendarNote>('/api/v1/calendar/notes', { date, text }));
+  }
+
+  deleteCalendarNote(noteId: string): Promise<void> {
+    return firstValueFrom(this.http.delete<void>(`/api/v1/calendar/notes/${noteId}`));
   }
 
   deleteCalendarEvent(id: string): Promise<void> {
