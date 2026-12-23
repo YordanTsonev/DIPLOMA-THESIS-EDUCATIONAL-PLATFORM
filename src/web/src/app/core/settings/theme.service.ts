@@ -6,12 +6,13 @@ const StorageKey = 'ep-theme';
 
 @Injectable({ providedIn: 'root' })
 export class ThemeService {
-  private readonly media = window.matchMedia('(prefers-color-scheme: dark)');
+  private readonly media =
+    typeof window.matchMedia === 'function' ? window.matchMedia('(prefers-color-scheme: dark)') : null;
 
   readonly choice = signal<ThemeChoice>(this.read());
 
   constructor() {
-    this.media.addEventListener('change', () => {
+    this.media?.addEventListener('change', () => {
       if (this.choice() === 'system') {
         this.apply();
       }
@@ -32,7 +33,7 @@ export class ThemeService {
   }
 
   private apply(): void {
-    const dark = this.choice() === 'dark' || (this.choice() === 'system' && this.media.matches);
+    const dark = this.choice() === 'dark' || (this.choice() === 'system' && !!this.media?.matches);
     document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
   }
 }
