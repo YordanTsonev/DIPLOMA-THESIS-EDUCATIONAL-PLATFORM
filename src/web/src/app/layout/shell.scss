@@ -12,8 +12,8 @@
 .sidebar {
   width: 248px;
   flex: 0 0 248px;
-  background: var(--ep-ink);
-  color: #ffffff;
+  background: var(--ep-nav);
+  color: var(--ep-nav-ink);
   padding: 24px 0 28px;
   position: sticky;
   top: 0;
@@ -37,27 +37,27 @@
 .sidebar-brand .role {
   margin: 0;
   font-size: 0.75rem;
-  color: var(--ep-ink-muted);
+  color: var(--ep-nav-soft);
 }
 
 .sidebar-links a {
   display: block;
   padding: 11px 20px;
   font-size: 0.9375rem;
-  color: var(--ep-ink-soft);
+  color: var(--ep-nav-soft);
   text-decoration: none;
   border-left: 3px solid transparent;
 }
 
 .sidebar-links a:hover {
-  color: #ffffff;
+  color: var(--ep-nav-ink);
   background: rgb(255 255 255 / 0.05);
 }
 
 .sidebar-links a.is-active {
-  color: #ffffff;
+  color: var(--ep-nav-ink);
   font-weight: 600;
-  background: var(--ep-ink-deep);
+  background: var(--ep-nav-deep);
   border-left-color: var(--ep-brass);
 }
 
@@ -104,8 +104,8 @@
   height: 36px;
   flex: 0 0 36px;
   border-radius: 50%;
-  background: var(--ep-ink);
-  color: #ffffff;
+  background: var(--ep-nav);
+  color: var(--ep-nav-ink);
   display: grid;
   place-items: center;
   font-size: 0.8125rem;
@@ -365,5 +365,30 @@ main {
     font-weight: 600;
     border-left-color: var(--ep-brass);
     background: var(--ep-surface-alt);
+  }
+}
+
+.icon-button {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex: none;
+  border: 1px solid var(--ep-line-strong);
+  border-radius: var(--ep-radius-control);
+  background: var(--ep-surface);
+  color: var(--ep-ink);
+  font-size: 1rem;
+  line-height: 1;
+  text-decoration: none;
+  transition:
+    border-color 140ms ease,
+    background 140ms ease;
+
+  &:hover,
+  &.is-active {
+    border-color: var(--ep-brass);
+    background: var(--ep-head);
+    color: var(--ep-ink);
   }
 }

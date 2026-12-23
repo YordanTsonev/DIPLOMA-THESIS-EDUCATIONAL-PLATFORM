@@ -70,6 +70,16 @@
           <span class="avatar">{{ initials() }}</span>
         }
 
+        <a
+          class="icon-button"
+          routerLink="/settings"
+          routerLinkActive="is-active"
+          title="Настройки"
+          aria-label="Настройки"
+        >
+          ⚙
+        </a>
+
         <button class="ep-button ep-button-secondary sign-out" type="button" (click)="signOut()">
           Изход
         </button>

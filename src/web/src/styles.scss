@@ -28,6 +28,12 @@
 
   --ep-accent: var(--ep-ink);
   --ep-accent-ink: #ffffff;
+  --ep-line-strong: #c9cfdb;
+
+  --ep-nav: #243a5e;
+  --ep-nav-deep: #1b2e4c;
+  --ep-nav-ink: #ffffff;
+  --ep-nav-soft: #c8cfdc;
   --ep-danger: var(--ep-fail);
   --ep-danger-surface: var(--ep-fail-wash);
   --ep-success: var(--ep-pass);
@@ -40,6 +46,45 @@
   --ep-radius-control: 9px;
 
   color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  --ep-ink: #8fb0e6;
+  --ep-ink-deep: #a8c3ef;
+  --ep-ink-soft: #3f4c5e;
+  --ep-ink-muted: #6b7a91;
+
+  --ep-brass: #d9974a;
+  --ep-brass-text: #e3ad66;
+  --ep-brass-wash: #3a2e1d;
+  --ep-brass-strong: #2a2114;
+
+  --ep-paper: #14181f;
+  --ep-surface: #1b212b;
+  --ep-surface-alt: #202735;
+  --ep-head: #232b38;
+
+  --ep-line: #2e3744;
+  --ep-line-soft: #262e3a;
+  --ep-line-input: #39434f;
+  --ep-line-strong: #3f4c5e;
+
+  --ep-pass: #4caf84;
+  --ep-pass-wash: #1d3329;
+  --ep-fail: #e07068;
+  --ep-fail-wash: #3a221f;
+
+  --ep-text: #e8e6e1;
+  --ep-muted: #9aa3b0;
+
+  --ep-accent-ink: #141922;
+
+  --ep-nav: #10141b;
+  --ep-nav-deep: #1b2434;
+  --ep-nav-ink: #f0eee9;
+  --ep-nav-soft: #8d98a8;
+
+  color-scheme: dark;
 }
 
 * {
@@ -188,7 +233,7 @@ a.ep-button-secondary:focus {
 .ep-button-secondary {
   background: var(--ep-surface);
   color: var(--ep-ink);
-  border-color: #c9cfdb;
+  border-color: var(--ep-line-strong);
 
   &:hover:not(:disabled) {
     background: var(--ep-head);
