@@ -76,10 +76,7 @@ export class CalendarComponent implements OnInit {
 
   protected readonly isTeacher = computed(() => this.auth.role() === UserRole.Teacher);
 
-  protected readonly seesPrep = computed(() => {
-    const role = this.auth.role();
-    return role === UserRole.Student || role === UserRole.Teacher;
-  });
+  protected readonly seesPrep = computed(() => this.auth.role() === UserRole.Student);
 
   protected readonly canManage = computed(() => {
     const role = this.auth.role();
