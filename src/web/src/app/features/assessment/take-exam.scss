@@ -148,7 +148,7 @@
   color: var(--ep-text);
 }
 
-.option:hover:not(:disabled) {
+.option:hover:not(:disabled):not(.is-picked) {
   background: var(--ep-surface-alt);
   border-color: var(--ep-ink-soft);
 }
@@ -157,6 +157,11 @@
   background: var(--ep-ink);
   border-color: var(--ep-ink);
   color: #ffffff;
+}
+
+.option.is-picked:hover:not(:disabled) {
+  background: var(--ep-ink-deep);
+  border-color: var(--ep-ink-deep);
 }
 
 .option:disabled {

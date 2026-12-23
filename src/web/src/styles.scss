@@ -172,6 +172,19 @@ a:hover {
   }
 }
 
+a.ep-button,
+a.ep-button:hover,
+a.ep-button:focus {
+  color: var(--ep-accent-ink);
+  text-decoration: none;
+}
+
+a.ep-button-secondary,
+a.ep-button-secondary:hover,
+a.ep-button-secondary:focus {
+  color: var(--ep-ink);
+}
+
 .ep-button-secondary {
   background: var(--ep-surface);
   color: var(--ep-ink);
