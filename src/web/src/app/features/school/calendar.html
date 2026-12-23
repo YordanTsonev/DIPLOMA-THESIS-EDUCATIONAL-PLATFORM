@@ -75,6 +75,22 @@
     </form>
   }
 
+  @if (nextAssessment(); as next) {
+    <div class="prep">
+      <div>
+        <p class="prep-when">{{ whenLabel(next.startsOn) }}</p>
+        <p class="prep-title">{{ next.title }}</p>
+        <p class="ep-muted">
+          {{ labels[next.type] ?? next.type }}
+          @if (next.subjectName) {
+            · {{ next.subjectName }}
+          }
+        </p>
+      </div>
+      <a class="ep-button" [routerLink]="materialsRoute()">За контролното се подгответе тук →</a>
+    </div>
+  }
+
   @if (loading()) {
     <p class="ep-muted">Зареждане…</p>
   } @else {
@@ -91,9 +107,16 @@
             [class.is-outside]="!day.inMonth"
             [class.is-today]="day.isToday"
             [class.has-events]="day.events.length > 0"
+            [class.is-selected]="selected()?.date === day.date"
+            [class.is-past]="day.isPast"
             (click)="select(day)"
           >
-            <span class="day-number">{{ day.dayOfMonth }}</span>
+            <span class="day-top">
+              <span class="day-number">{{ day.dayOfMonth }}</span>
+              @if (day.note) {
+                <span class="note-dot" title="Имате бележка" aria-label="Имате бележка"></span>
+              }
+            </span>
             @for (item of day.events.slice(0, 2); track item.id) {
               <span class="chip" [attr.data-type]="item.type">{{ item.title }}</span>
             }
@@ -108,8 +131,18 @@
 </section>
 
 @if (selected(); as day) {
-  <section class="ep-card">
-    <h2>{{ day.date }}</h2>
+  <section class="ep-card day-panel">
+    <div class="day-head">
+      <h2>{{ day.date }}</h2>
+      <button class="ep-button ep-button-secondary" type="button" (click)="closeDay()">
+        Затваряне
+      </button>
+    </div>
+
+    @if (day.events.length === 0) {
+      <p class="ep-muted">Няма събития за този ден.</p>
+    }
+
     <ul class="detail-list">
       @for (item of day.events; track item.id) {
         <li>
@@ -138,22 +171,61 @@
           @if (item.description) {
             <p class="detail-text">{{ item.description }}</p>
           }
-          @if (canManage()) {
-            <button class="ep-button ep-button-secondary" type="button" (click)="remove(item)">
-              Премахване
-            </button>
-          }
+          <div class="detail-actions">
+            @if (isAssessment(item.type)) {
+              <a class="ep-button" [routerLink]="materialsRoute()">Подготви се тук →</a>
+            }
+            @if (canManage()) {
+              <button class="ep-button ep-button-secondary" type="button" (click)="remove(item)">
+                Премахване
+              </button>
+            }
+          </div>
         </li>
       }
     </ul>
+
+    <div class="note-box">
+      <p class="ep-eyebrow">Моя бележка</p>
+      <p class="ep-muted note-hint">Вижда я само този, който я е написал.</p>
+
+      <textarea
+        rows="3"
+        maxlength="2000"
+        placeholder="Какво да не забравя за този ден…"
+        [value]="noteDraft()"
+        (input)="noteDraft.set($any($event.target).value)"
+      ></textarea>
+
+      <div class="note-actions">
+        <button
+          class="ep-button"
+          type="button"
+          [disabled]="savingNote() || noteDraft().trim().length === 0"
+          (click)="saveNote()"
+        >
+          {{ day.note ? 'Запазване' : 'Добавяне' }}
+        </button>
+
+        @if (day.note) {
+          <button
+            class="ep-button ep-button-secondary"
+            type="button"
+            [disabled]="savingNote()"
+            (click)="removeNote()"
+          >
+            Изтриване
+          </button>
+          <span class="ep-muted note-saved">запазена {{ day.note.updatedAt | date: 'dd.MM HH:mm' }}</span>
+        }
+      </div>
+    </div>
   </section>
 }
 
-<section class="ep-card">
-  <h2>Предстоящи</h2>
-  @if (upcoming().length === 0) {
-    <p class="ep-muted">Няма събития в показания период.</p>
-  } @else {
+@if (upcoming().length > 0) {
+  <section class="ep-card">
+    <h2>Наближава</h2>
     <ul class="upcoming-list">
       @for (item of upcoming(); track item.id) {
         <li>
@@ -161,9 +233,9 @@
             labels[item.type] ?? item.type
           }}</span>
           <span class="upcoming-title">{{ item.title }}</span>
-          <span class="ep-muted">{{ item.startsOn }}</span>
+          <span class="upcoming-when">{{ whenLabel(item.startsOn) }}</span>
         </li>
       }
     </ul>
-  }
-</section>
+  </section>
+}
