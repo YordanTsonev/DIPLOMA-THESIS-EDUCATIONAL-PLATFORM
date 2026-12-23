@@ -1,5 +1,12 @@
 import { DatePipe, DecimalPipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  OnInit,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { describeError } from '../../core/auth/problem-details';
 import {
@@ -51,6 +58,19 @@ export class TeacherHomeworkComponent implements OnInit {
     submissionId: [''],
     mark: [''],
     feedback: ['', Validators.maxLength(1000)],
+  });
+
+  protected readonly subjectFilter = signal<string | null>(null);
+
+  protected readonly subjectNames = computed(() =>
+    [...new Set(this.assignments().map((item) => item.subjectName))].sort((a, b) => a.localeCompare(b)),
+  );
+
+  protected readonly visibleAssignments = computed(() => {
+    const subject = this.subjectFilter();
+    return subject === null
+      ? this.assignments()
+      : this.assignments().filter((item) => item.subjectName === subject);
   });
 
   async ngOnInit(): Promise<void> {

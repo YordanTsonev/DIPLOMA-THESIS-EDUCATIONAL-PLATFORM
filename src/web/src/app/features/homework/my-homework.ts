@@ -41,6 +41,19 @@ export class MyHomeworkComponent implements OnInit {
     text: ['', Validators.maxLength(8000)],
   });
 
+  protected readonly subjectFilter = signal<string | null>(null);
+
+  protected readonly subjectNames = computed(() =>
+    [...new Set(this.assignments().map((item) => item.subjectName))].sort((a, b) => a.localeCompare(b)),
+  );
+
+  protected readonly visibleAssignments = computed(() => {
+    const subject = this.subjectFilter();
+    return subject === null
+      ? this.assignments()
+      : this.assignments().filter((item) => item.subjectName === subject);
+  });
+
   async ngOnInit(): Promise<void> {
     this.loading.set(true);
 
