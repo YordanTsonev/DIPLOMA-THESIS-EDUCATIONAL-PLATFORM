@@ -332,6 +332,10 @@ h2 {
   display: grid;
   gap: 24px;
   align-items: start;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.calendar-layout.is-open {
   grid-template-columns: minmax(0, 1fr) 360px;
 }
 
@@ -339,6 +343,25 @@ h2 {
   min-width: 0;
   position: sticky;
   top: 24px;
+  animation: side-in 180ms ease-out;
+}
+
+@keyframes side-in {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .calendar-side {
+    animation: none;
+  }
 }
 
 .calendar-side .ep-card {

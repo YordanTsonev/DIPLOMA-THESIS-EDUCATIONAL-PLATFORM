@@ -1,4 +1,4 @@
-<div class="calendar-layout">
+<div class="calendar-layout" [class.is-open]="!!selected()">
 <section class="ep-card">
   <div class="toolbar">
     <h1>Календар</h1>
@@ -131,8 +131,8 @@
   }
 </section>
 
-<aside class="calendar-side">
 @if (selected(); as day) {
+  <aside class="calendar-side">
   <section class="ep-card day-panel">
     <div class="day-head">
       <h2>{{ dayLabel(day.date) }}</h2>
@@ -223,7 +223,11 @@
       </div>
     </div>
   </section>
-} @else if (upcoming().length > 0) {
+  </aside>
+}
+</div>
+
+@if (upcoming().length > 0) {
   <section class="ep-card">
     <h2>Наближава</h2>
     <ul class="upcoming-list">
@@ -239,5 +243,3 @@
     </ul>
   </section>
 }
-</aside>
-</div>
