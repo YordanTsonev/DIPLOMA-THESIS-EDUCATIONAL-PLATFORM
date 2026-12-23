@@ -341,6 +341,19 @@ internal sealed class SchoolStructureReadStore(SchoolStructureDbContext dbContex
         return enrollment?.SchoolClassId;
     }
 
+    public async Task<IReadOnlyList<CalendarNoteDto>> ListCalendarNotesAsync(
+        Guid ownerUserId,
+        DateOnly rangeStart,
+        DateOnly rangeEnd,
+        CancellationToken cancellationToken = default) =>
+        await dbContext.CalendarNotes
+            .AsNoTracking()
+            .Where(item => item.OwnerUserId == ownerUserId && item.Date >= rangeStart && item.Date <= rangeEnd)
+            .OrderBy(item => item.Date)
+            .Select(item => new CalendarNoteDto(item.Id, item.Date, item.Text, item.UpdatedAt))
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+
     public async Task<IReadOnlyList<CalendarEventDto>> ListCalendarAsync(
         DateOnly rangeStart,
         DateOnly rangeEnd,

@@ -83,6 +83,21 @@ internal sealed class SchoolStructureRepository(SchoolStructureDbContext dbConte
     public Task<CalendarEvent?> FindCalendarEventAsync(Guid id, CancellationToken cancellationToken = default) =>
         dbContext.CalendarEvents.SingleOrDefaultAsync(item => item.Id == id, cancellationToken);
 
+    public void AddCalendarNote(CalendarNote note) => dbContext.CalendarNotes.Add(note);
+
+    public void RemoveCalendarNote(CalendarNote note) => dbContext.CalendarNotes.Remove(note);
+
+    public Task<CalendarNote?> FindCalendarNoteAsync(Guid id, CancellationToken cancellationToken = default) =>
+        dbContext.CalendarNotes.SingleOrDefaultAsync(item => item.Id == id, cancellationToken);
+
+    public Task<CalendarNote?> FindCalendarNoteForDayAsync(
+        Guid ownerUserId,
+        DateOnly date,
+        CancellationToken cancellationToken = default) =>
+        dbContext.CalendarNotes.SingleOrDefaultAsync(
+            item => item.OwnerUserId == ownerUserId && item.Date == date,
+            cancellationToken);
+
     public void RemoveSlot(ScheduleSlot slot) => dbContext.ScheduleSlots.Remove(slot);
 
     public void AddAcademicYear(AcademicYear academicYear) => dbContext.AcademicYears.Add(academicYear);

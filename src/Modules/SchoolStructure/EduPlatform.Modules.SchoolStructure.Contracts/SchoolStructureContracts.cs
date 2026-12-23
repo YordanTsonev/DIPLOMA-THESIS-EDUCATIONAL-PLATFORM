@@ -65,6 +65,12 @@ public sealed record CalendarEventDto(
     int? Period,
     bool IsSchoolWide);
 
+public sealed record CalendarNoteDto(
+    Guid Id,
+    DateOnly Date,
+    string Text,
+    DateTimeOffset UpdatedAt);
+
 public sealed record ChildDto(
     Guid StudentUserId,
     string FullName,

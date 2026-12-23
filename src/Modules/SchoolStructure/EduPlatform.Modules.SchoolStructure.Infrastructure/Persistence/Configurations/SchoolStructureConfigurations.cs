@@ -163,6 +163,26 @@ internal sealed class ScheduleSlotConfiguration : IEntityTypeConfiguration<Sched
     }
 }
 
+internal sealed class CalendarNoteConfiguration : IEntityTypeConfiguration<CalendarNote>
+{
+    public void Configure(EntityTypeBuilder<CalendarNote> builder)
+    {
+        ArgumentNullException.ThrowIfNull(builder);
+
+        builder.ToTable("calendar_notes");
+        builder.HasKey(item => item.Id);
+
+        builder.Property(item => item.OwnerUserId).IsRequired();
+        builder.Property(item => item.Date).IsRequired();
+        builder.Property(item => item.Text).HasMaxLength(CalendarNote.MaxTextLength).IsRequired();
+        builder.Property(item => item.UpdatedAt).IsRequired();
+
+        builder.Ignore(item => item.DomainEvents);
+
+        builder.HasIndex(item => new { item.OwnerUserId, item.Date }).IsUnique();
+    }
+}
+
 internal sealed class CalendarEventConfiguration : IEntityTypeConfiguration<CalendarEvent>
 {
     public void Configure(EntityTypeBuilder<CalendarEvent> builder)

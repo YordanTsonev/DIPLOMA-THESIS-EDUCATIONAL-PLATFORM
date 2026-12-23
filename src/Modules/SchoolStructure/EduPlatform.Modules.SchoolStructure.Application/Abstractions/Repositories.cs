@@ -35,6 +35,17 @@ public interface ISchoolStructureRepository
 
     Task<CalendarEvent?> FindCalendarEventAsync(Guid id, CancellationToken cancellationToken = default);
 
+    void AddCalendarNote(CalendarNote note);
+
+    void RemoveCalendarNote(CalendarNote note);
+
+    Task<CalendarNote?> FindCalendarNoteAsync(Guid id, CancellationToken cancellationToken = default);
+
+    Task<CalendarNote?> FindCalendarNoteForDayAsync(
+        Guid ownerUserId,
+        DateOnly date,
+        CancellationToken cancellationToken = default);
+
     void RemoveSlot(ScheduleSlot slot);
 
     Task<ScheduleSlot?> FindSlotAsync(Guid id, CancellationToken cancellationToken = default);
@@ -86,6 +97,12 @@ public interface ISchoolStructureReadStore
         DateOnly rangeStart,
         DateOnly rangeEnd,
         Guid? schoolClassId,
+        CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<CalendarNoteDto>> ListCalendarNotesAsync(
+        Guid ownerUserId,
+        DateOnly rangeStart,
+        DateOnly rangeEnd,
         CancellationToken cancellationToken = default);
 
     Task<IReadOnlyList<Guid>> ListClassesOfTeacherAsync(Guid teacherUserId, CancellationToken cancellationToken = default);
