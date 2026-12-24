@@ -44,19 +44,23 @@ internal sealed class GetMaterialIndexStatesHandler(
 
         var states = await repository.ListStatesAsync(cancellationToken).ConfigureAwait(false);
         var tracked = states.ToDictionary(state => state.MaterialId);
-        var known = extractors.ToList();
+
+        var indexed = await repository.ListIndexedMaterialIdsAsync(cancellationToken).ConfigureAwait(false);
+        var hasChunks = indexed.ToHashSet();
+        var readers = extractors.ToList();
 
         return
         [
             .. mine.Select(material => new MaterialIndexStateDto(
                 material.Id,
-                Describe(material, tracked, known))),
+                Describe(material, tracked, hasChunks, readers))),
         ];
     }
 
     private static string Describe(
         StoredMaterialDto material,
         IReadOnlyDictionary<Guid, MaterialIndexState> tracked,
+        HashSet<Guid> hasChunks,
         IReadOnlyList<ITextExtractor> extractors)
     {
         if (tracked.TryGetValue(material.Id, out var state))
@@ -69,6 +73,11 @@ internal sealed class GetMaterialIndexStatesHandler(
                 MaterialIndexStatus.Failed => state.ShouldRetry ? "pending" : "failed",
                 _ => "pending",
             };
+        }
+
+        if (hasChunks.Contains(material.Id))
+        {
+            return "indexed";
         }
 
         var supported = extractors.Any(

@@ -178,3 +178,100 @@ public sealed class IndexingTests
         new IndexMaterialHandler(repository, materials, [extractor])
             .HandleAsync(new IndexMaterialCommand(materialId), CancellationToken.None);
 }
+
+public sealed class IndexStateReportingTests
+{
+    private static readonly Guid AssignmentId = Guid.CreateVersion7();
+    private static readonly Guid UserId = Guid.CreateVersion7();
+
+    private readonly FakeIntelligenceRepository repository = new();
+    private readonly FakeMaterialDirectory materials = new();
+
+    [Fact]
+    public async Task A_material_indexed_before_the_status_table_still_reads_as_indexed()
+    {
+        var materialId = Store("lesson.pdf");
+        repository.Chunks.Add(MaterialChunk.Create(materialId, AssignmentId, 0, "съдържание"));
+
+        var states = await Run(new FakeTextExtractor(true));
+
+        states.Single().Status.ShouldBe("indexed");
+    }
+
+    [Fact]
+    public async Task A_format_without_a_reader_says_so_before_the_indexer_runs()
+    {
+        Store("slides.pptx");
+
+        var states = await Run(new FakeTextExtractor(false));
+
+        states.Single().Status.ShouldBe("unsupported");
+    }
+
+    [Fact]
+    public async Task A_new_readable_file_waits()
+    {
+        Store("lesson.pdf");
+
+        var states = await Run(new FakeTextExtractor(true));
+
+        states.Single().Status.ShouldBe("pending");
+    }
+
+    [Fact]
+    public async Task A_file_still_worth_retrying_waits_instead_of_showing_an_error()
+    {
+        var materialId = Store("broken.pdf");
+        var state = MaterialIndexState.Create(materialId);
+        state.MarkFailed("broken pdf");
+        repository.States.Add(state);
+
+        var states = await Run(new FakeTextExtractor(true));
+
+        states.Single().Status.ShouldBe("pending");
+    }
+
+    [Fact]
+    public async Task A_file_given_up_on_reads_as_failed()
+    {
+        var materialId = Store("broken.pdf");
+        var state = MaterialIndexState.Create(materialId);
+
+        for (var attempt = 0; attempt < MaterialIndexState.MaxAttempts; attempt++)
+        {
+            state.MarkFailed("broken pdf");
+        }
+
+        repository.States.Add(state);
+
+        var states = await Run(new FakeTextExtractor(true));
+
+        states.Single().Status.ShouldBe("failed");
+    }
+
+    [Fact]
+    public async Task Materials_of_other_teachers_are_left_out()
+    {
+        materials.Stored.Add(new StoredMaterialDto(
+            Guid.CreateVersion7(), Guid.CreateVersion7(), "чуждо", "other.pdf", "application/pdf"));
+
+        var states = await Run(new FakeTextExtractor(true));
+
+        states.ShouldBeEmpty();
+    }
+
+    private Guid Store(string fileName)
+    {
+        var materialId = Guid.CreateVersion7();
+        materials.Stored.Add(new StoredMaterialDto(
+            materialId, AssignmentId, fileName, fileName, "application/pdf"));
+
+        return materialId;
+    }
+
+    private Task<IReadOnlyList<EduPlatform.Modules.Intelligence.Contracts.MaterialIndexStateDto>> Run(
+        ITextExtractor extractor) =>
+        new GetMaterialIndexStatesHandler(
+                repository, materials, new FakeSchoolDirectory(AssignmentId), [extractor])
+            .HandleAsync(new GetMaterialIndexStatesQuery(UserId, "Teacher"), CancellationToken.None);
+}
