@@ -18,7 +18,8 @@ internal sealed class SummariseMaterialHandler(
     IIntelligenceRepository repository,
     ISummaryGenerator generator,
     IMaterialDirectory materials,
-    ISchoolDirectory school) : IQueryHandler<SummariseMaterialQuery, MaterialSummaryDto>
+    ISchoolDirectory school,
+    AiQuotaOptions quota) : IQueryHandler<SummariseMaterialQuery, MaterialSummaryDto>
 {
     private const int PartCharacters = 150_000;
     private const int MaxParts = 12;
@@ -84,7 +85,12 @@ internal sealed class SummariseMaterialHandler(
             }
 
             var text = await WriteSummaryAsync(
-                query.MaterialId, material.Title, chunks, fingerprint, cancellationToken).ConfigureAwait(false);
+                query.UserId,
+                query.MaterialId,
+                material.Title,
+                chunks,
+                fingerprint,
+                cancellationToken).ConfigureAwait(false);
 
             return new MaterialSummaryDto(query.MaterialId, material.Title, text, pages);
         }
@@ -105,12 +111,27 @@ internal sealed class SummariseMaterialHandler(
     }
 
     private async Task<string> WriteSummaryAsync(
+        Guid userId,
         Guid materialId,
         string title,
         IReadOnlyList<MaterialChunk> chunks,
         string fingerprint,
         CancellationToken cancellationToken)
     {
+        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        var usage = await repository.FindUsageAsync(userId, today, cancellationToken).ConfigureAwait(false);
+
+        if (usage is null)
+        {
+            usage = AiUsage.Create(userId, today);
+            repository.AddUsage(usage);
+        }
+
+        if (!usage.HasRoom(quota.DailyCallLimit))
+        {
+            throw new ForbiddenException("Днешният лимит за обобщения е изчерпан.");
+        }
+
         var parts = Split(chunks);
 
         if (parts.Count > MaxParts)
@@ -121,6 +142,9 @@ internal sealed class SummariseMaterialHandler(
         var result = parts.Count == 1
             ? await generator.SummariseAsync(title, parts[0], cancellationToken).ConfigureAwait(false)
             : await CombineAsync(title, parts, cancellationToken).ConfigureAwait(false);
+
+        usage.Record(result.InputTokens, result.OutputTokens);
+        await repository.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
 
         if (!result.Succeeded)
         {
@@ -147,20 +171,30 @@ internal sealed class SummariseMaterialHandler(
         CancellationToken cancellationToken)
     {
         var drafts = new List<string>();
+        var input = 0;
+        var output = 0;
 
         foreach (var part in parts)
         {
             var draft = await generator.SummariseAsync(title, part, cancellationToken).ConfigureAwait(false);
+            input += draft.InputTokens;
+            output += draft.OutputTokens;
 
             if (!draft.Succeeded)
             {
-                return draft;
+                return draft with { InputTokens = input, OutputTokens = output };
             }
 
             drafts.Add(draft.Text);
         }
 
-        return await generator.CombineAsync(title, drafts, cancellationToken).ConfigureAwait(false);
+        var merged = await generator.CombineAsync(title, drafts, cancellationToken).ConfigureAwait(false);
+
+        return merged with
+        {
+            InputTokens = input + merged.InputTokens,
+            OutputTokens = output + merged.OutputTokens,
+        };
     }
 
     private static List<IReadOnlyList<string>> Split(IReadOnlyList<MaterialChunk> chunks)

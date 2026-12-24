@@ -74,6 +74,15 @@ internal sealed class IntelligenceRepository(IntelligenceDbContext dbContext) : 
 
     public void AddState(MaterialIndexState state) => dbContext.MaterialIndexStates.Add(state);
 
+    public Task<AiUsage?> FindUsageAsync(
+        Guid userId,
+        DateOnly day,
+        CancellationToken cancellationToken = default) =>
+        dbContext.AiUsage
+            .FirstOrDefaultAsync(usage => usage.UserId == userId && usage.Day == day, cancellationToken);
+
+    public void AddUsage(AiUsage usage) => dbContext.AiUsage.Add(usage);
+
     public async Task RemoveAllForMaterialAsync(
         Guid materialId,
         CancellationToken cancellationToken = default)

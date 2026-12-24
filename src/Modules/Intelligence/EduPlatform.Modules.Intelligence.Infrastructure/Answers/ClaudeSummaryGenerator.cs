@@ -119,14 +119,17 @@ internal sealed class ClaudeSummaryGenerator(IOptions<AnthropicOptions> options)
             Messages = [new UserMessageParam { Content = userMessage }],
         }, cancellationToken).ConfigureAwait(false);
 
+        var inputTokens = (int)response.Usage.InputTokens;
+        var outputTokens = (int)response.Usage.OutputTokens;
+
         if (response.StopReason == "refusal")
         {
-            return SummaryResult.Failure("refusal");
+            return SummaryResult.Failure("refusal", inputTokens, outputTokens);
         }
 
         if (response.StopReason == "max_tokens")
         {
-            return SummaryResult.Failure("max-tokens");
+            return SummaryResult.Failure("max-tokens", inputTokens, outputTokens);
         }
 
         var text = string.Join(
@@ -134,7 +137,7 @@ internal sealed class ClaudeSummaryGenerator(IOptions<AnthropicOptions> options)
             response.Content.Select(block => block.Value).OfType<TextBlock>().Select(block => block.Text));
 
         return string.IsNullOrWhiteSpace(text)
-            ? SummaryResult.Failure("empty")
-            : SummaryResult.Success(text.Trim());
+            ? SummaryResult.Failure("empty", inputTokens, outputTokens)
+            : SummaryResult.Success(text.Trim(), inputTokens, outputTokens);
     }
 }

@@ -15,5 +15,7 @@ public sealed class IntelligenceDbContext(DbContextOptions<IntelligenceDbContext
 
     public DbSet<MaterialIndexState> MaterialIndexStates => Set<MaterialIndexState>();
 
+    public DbSet<AiUsage> AiUsage => Set<AiUsage>();
+
     protected override string Schema => SchemaName;
 }

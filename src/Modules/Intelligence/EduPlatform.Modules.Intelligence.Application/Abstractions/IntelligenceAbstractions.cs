@@ -4,6 +4,13 @@ namespace EduPlatform.Modules.Intelligence.Application.Abstractions;
 
 public sealed record ExtractedPage(int Number, string Text);
 
+public sealed class AiQuotaOptions
+{
+    public const string SectionName = "Anthropic";
+
+    public int DailyCallLimit { get; set; } = 20;
+}
+
 public interface ITextExtractor
 {
     bool Supports(string fileName, string contentType);
@@ -41,6 +48,10 @@ public interface IIntelligenceRepository
 
     void AddState(MaterialIndexState state);
 
+    Task<AiUsage?> FindUsageAsync(Guid userId, DateOnly day, CancellationToken cancellationToken = default);
+
+    void AddUsage(AiUsage usage);
+
     Task<MaterialSummary?> FindSummaryAsync(
         Guid materialId,
         CancellationToken cancellationToken = default);
@@ -58,11 +69,18 @@ public interface IIntelligenceRepository
     Task SaveChangesAsync(CancellationToken cancellationToken = default);
 }
 
-public sealed record SummaryResult(bool Succeeded, string Text, string? FailureReason)
+public sealed record SummaryResult(
+    bool Succeeded,
+    string Text,
+    string? FailureReason,
+    int InputTokens,
+    int OutputTokens)
 {
-    public static SummaryResult Success(string text) => new(true, text, null);
+    public static SummaryResult Success(string text, int inputTokens, int outputTokens) =>
+        new(true, text, null, inputTokens, outputTokens);
 
-    public static SummaryResult Failure(string reason) => new(false, string.Empty, reason);
+    public static SummaryResult Failure(string reason, int inputTokens = 0, int outputTokens = 0) =>
+        new(false, string.Empty, reason, inputTokens, outputTokens);
 }
 
 public interface ISummaryGenerator
