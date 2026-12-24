@@ -156,7 +156,7 @@
 .option.is-picked {
   background: var(--ep-ink);
   border-color: var(--ep-ink);
-  color: #ffffff;
+  color: var(--ep-accent-ink);
 }
 
 .option.is-picked:hover:not(:disabled) {

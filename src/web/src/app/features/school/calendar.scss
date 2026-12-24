@@ -78,7 +78,7 @@ h2 {
   line-height: 1.3;
   padding: 2px 6px;
   border-radius: 5px;
-  background: #e8eef5;
+  background: var(--ep-accent-wash);
   color: var(--ep-accent);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -86,7 +86,7 @@ h2 {
 
   &[data-type='Test'],
   &[data-type='Exam'] {
-    background: #fdecea;
+    background: var(--ep-danger-surface);
     color: var(--ep-danger);
   }
 
@@ -96,8 +96,8 @@ h2 {
   }
 
   &[data-type='Deadline'] {
-    background: #fff3e0;
-    color: #8a5300;
+    background: var(--ep-brass-wash);
+    color: var(--ep-brass-text);
   }
 }
 

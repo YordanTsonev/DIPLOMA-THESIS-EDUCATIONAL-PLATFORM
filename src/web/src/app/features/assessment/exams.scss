@@ -118,7 +118,7 @@ textarea {
 .answers li {
   padding: 5px 9px;
   border-radius: 6px;
-  background: #f6f8fa;
+  background: var(--ep-surface-alt);
 
   &.is-correct {
     background: var(--ep-success-surface);
@@ -137,7 +137,7 @@ textarea {
   margin: 8px 0 0;
   padding: 8px 10px;
   border-left: 3px solid var(--ep-accent);
-  background: #f6f8fa;
+  background: var(--ep-surface-alt);
   font-size: 0.875rem;
 }
 
@@ -241,7 +241,7 @@ textarea {
   margin: 8px 0 0;
   padding: 8px 10px;
   border-left: 3px solid var(--ep-accent);
-  background: #f6f8fa;
+  background: var(--ep-surface-alt);
   font-size: 0.9375rem;
 }
 
