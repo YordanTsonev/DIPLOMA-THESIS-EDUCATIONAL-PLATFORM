@@ -1,11 +1,16 @@
-h1 {
-  margin: 0 0 16px;
-  font-size: 1.5rem;
+.subtitle {
+  margin: 0;
 }
 
-h2 {
-  margin: 0 0 12px;
-  font-size: 1.125rem;
+.empty {
+  margin: 0;
+  padding: 24px 4px;
+  text-align: center;
+}
+
+.hint {
+  margin: 12px 0 0;
+  font-size: 0.875rem;
 }
 
 .toolbar,
@@ -14,15 +19,10 @@ h2 {
   gap: 12px;
   align-items: flex-end;
   flex-wrap: wrap;
-  margin-bottom: 16px;
 
   .ep-field {
     margin-bottom: 0;
   }
-}
-
-.create-row {
-  margin-bottom: 0;
 }
 
 .class-grid {
@@ -42,9 +42,11 @@ h2 {
   background: var(--ep-surface);
   color: var(--ep-ink);
   cursor: pointer;
+  transition: border-color 0.15s ease, transform 0.15s ease;
 
   &:hover {
     border-color: var(--ep-accent);
+    transform: translateY(-1px);
   }
 
   &.is-selected {
@@ -54,7 +56,8 @@ h2 {
 }
 
 .class-name {
-  font-size: 1.25rem;
+  font-family: var(--ep-serif);
+  font-size: 1.3125rem;
   font-weight: 700;
   color: var(--ep-accent);
 }
@@ -80,25 +83,6 @@ h2 {
     border-radius: 8px;
     font-size: 0.9375rem;
   }
-}
-
-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.9375rem;
-}
-
-th,
-td {
-  text-align: left;
-  padding: 10px 12px;
-  border-bottom: 1px solid var(--ep-line);
-}
-
-th {
-  font-size: 0.8125rem;
-  color: var(--ep-muted);
-  text-transform: uppercase;
 }
 
 .inline-form {
