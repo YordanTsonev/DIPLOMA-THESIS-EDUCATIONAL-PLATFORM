@@ -65,5 +65,6 @@
     <Project Path="tests/EduPlatform.Modules.Assessment.UnitTests/EduPlatform.Modules.Assessment.UnitTests.csproj" />
     <Project Path="tests/EduPlatform.Modules.Identity.UnitTests/EduPlatform.Modules.Identity.UnitTests.csproj" />
     <Project Path="tests/EduPlatform.Modules.SchoolStructure.UnitTests/EduPlatform.Modules.SchoolStructure.UnitTests.csproj" />
+    <Project Path="tests/EduPlatform.Modules.Intelligence.UnitTests/EduPlatform.Modules.Intelligence.UnitTests.csproj" />
   </Folder>
 </Solution>
