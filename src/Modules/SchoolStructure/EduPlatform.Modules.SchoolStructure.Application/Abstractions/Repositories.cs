@@ -43,7 +43,7 @@ public interface ISchoolStructureRepository
 
     Task<CalendarNote?> FindCalendarNoteForDayAsync(
         Guid ownerUserId,
-        DateOnly date,
+        DateOnly day,
         CancellationToken cancellationToken = default);
 
     void RemoveSlot(ScheduleSlot slot);

@@ -92,10 +92,10 @@ internal sealed class SchoolStructureRepository(SchoolStructureDbContext dbConte
 
     public Task<CalendarNote?> FindCalendarNoteForDayAsync(
         Guid ownerUserId,
-        DateOnly date,
+        DateOnly day,
         CancellationToken cancellationToken = default) =>
         dbContext.CalendarNotes.SingleOrDefaultAsync(
-            item => item.OwnerUserId == ownerUserId && item.Date == date,
+            item => item.OwnerUserId == ownerUserId && item.Date == day,
             cancellationToken);
 
     public void RemoveSlot(ScheduleSlot slot) => dbContext.ScheduleSlots.Remove(slot);
