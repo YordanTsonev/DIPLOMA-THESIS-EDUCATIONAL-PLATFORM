@@ -71,6 +71,11 @@ public interface ISummaryGenerator
         string title,
         IReadOnlyList<string> sections,
         CancellationToken cancellationToken = default);
+
+    Task<SummaryResult> CombineAsync(
+        string title,
+        IReadOnlyList<string> parts,
+        CancellationToken cancellationToken = default);
 }
 
 public interface IChunkSearch

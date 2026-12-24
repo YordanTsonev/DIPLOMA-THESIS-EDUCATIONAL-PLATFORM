@@ -20,7 +20,8 @@ internal sealed class SummariseMaterialHandler(
     IMaterialDirectory materials,
     ISchoolDirectory school) : IQueryHandler<SummariseMaterialQuery, MaterialSummaryDto>
 {
-    private const int MaxCharacters = 200_000;
+    private const int PartCharacters = 150_000;
+    private const int MaxParts = 12;
 
     private static readonly ConcurrentDictionary<Guid, SemaphoreSlim> Locks = new();
 
@@ -110,23 +111,16 @@ internal sealed class SummariseMaterialHandler(
         string fingerprint,
         CancellationToken cancellationToken)
     {
-        var sections = new List<string>();
-        var total = 0;
+        var parts = Split(chunks);
 
-        foreach (var chunk in chunks.OrderBy(chunk => chunk.Index))
+        if (parts.Count > MaxParts)
         {
-            if (total + chunk.Content.Length > MaxCharacters)
-            {
-                break;
-            }
-
-            sections.Add(chunk.Content);
-            total += chunk.Content.Length;
+            throw new DomainException("Материалът е прекалено голям, за да бъде обобщен наведнъж.");
         }
 
-        var result = await generator
-            .SummariseAsync(title, sections, cancellationToken)
-            .ConfigureAwait(false);
+        var result = parts.Count == 1
+            ? await generator.SummariseAsync(title, parts[0], cancellationToken).ConfigureAwait(false)
+            : await CombineAsync(title, parts, cancellationToken).ConfigureAwait(false);
 
         if (!result.Succeeded)
         {
@@ -145,6 +139,55 @@ internal sealed class SummariseMaterialHandler(
         await repository.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
 
         return result.Text;
+    }
+
+    private async Task<SummaryResult> CombineAsync(
+        string title,
+        IReadOnlyList<IReadOnlyList<string>> parts,
+        CancellationToken cancellationToken)
+    {
+        var drafts = new List<string>();
+
+        foreach (var part in parts)
+        {
+            var draft = await generator.SummariseAsync(title, part, cancellationToken).ConfigureAwait(false);
+
+            if (!draft.Succeeded)
+            {
+                return draft;
+            }
+
+            drafts.Add(draft.Text);
+        }
+
+        return await generator.CombineAsync(title, drafts, cancellationToken).ConfigureAwait(false);
+    }
+
+    private static List<IReadOnlyList<string>> Split(IReadOnlyList<MaterialChunk> chunks)
+    {
+        var parts = new List<IReadOnlyList<string>>();
+        var current = new List<string>();
+        var total = 0;
+
+        foreach (var chunk in chunks.OrderBy(chunk => chunk.Index))
+        {
+            if (current.Count > 0 && total + chunk.Content.Length > PartCharacters)
+            {
+                parts.Add(current);
+                current = [];
+                total = 0;
+            }
+
+            current.Add(chunk.Content);
+            total += chunk.Content.Length;
+        }
+
+        if (current.Count > 0)
+        {
+            parts.Add(current);
+        }
+
+        return parts;
     }
 
     private static string FailureMessage(string? reason) => reason switch
