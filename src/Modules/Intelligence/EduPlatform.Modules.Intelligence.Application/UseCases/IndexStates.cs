@@ -59,7 +59,7 @@ internal sealed class GetMaterialIndexStatesHandler(
 
     private static string Describe(
         StoredMaterialDto material,
-        IReadOnlyDictionary<Guid, MaterialIndexState> tracked,
+        Dictionary<Guid, MaterialIndexState> tracked,
         HashSet<Guid> hasChunks,
         IReadOnlyList<ITextExtractor> extractors)
     {

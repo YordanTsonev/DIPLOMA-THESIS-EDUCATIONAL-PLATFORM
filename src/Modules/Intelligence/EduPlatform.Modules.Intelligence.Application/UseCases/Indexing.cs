@@ -130,7 +130,7 @@ internal sealed partial class IndexNewMaterialsHandler(
 
     private static bool Wanted(
         Guid materialId,
-        IReadOnlyDictionary<Guid, MaterialIndexState> tracked,
+        Dictionary<Guid, MaterialIndexState> tracked,
         HashSet<Guid> known) =>
         tracked.TryGetValue(materialId, out var state) ? state.ShouldRetry : !known.Contains(materialId);
 
