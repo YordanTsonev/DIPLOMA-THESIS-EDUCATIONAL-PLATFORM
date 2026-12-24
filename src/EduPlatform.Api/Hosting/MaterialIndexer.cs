@@ -40,7 +40,7 @@ internal sealed partial class MaterialIndexer(
                     Embedded(logger, embedded);
                 }
             }
-            catch (OperationCanceledException)
+            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
             {
                 break;
             }
