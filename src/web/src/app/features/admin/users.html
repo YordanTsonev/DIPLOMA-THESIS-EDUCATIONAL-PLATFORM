@@ -1,13 +1,22 @@
+<header class="ep-head">
+  <div>
+    <h1 class="ep-page-title">Потребители</h1>
+    <p class="ep-muted subtitle">Акаунтите в платформата, ролите и състоянието им.</p>
+  </div>
+
+  @if (result(); as page) {
+    <p class="ep-chip">{{ page.totalCount }} намерени</p>
+  }
+</header>
+
+@if (error(); as message) {
+  <p class="ep-flash is-error" role="alert">{{ message }}</p>
+}
+@if (notice(); as message) {
+  <p class="ep-flash is-success" role="status">{{ message }}</p>
+}
+
 <section class="ep-card">
-  <h1>Потребители</h1>
-
-  @if (error(); as message) {
-    <p class="ep-alert is-error" role="alert">{{ message }}</p>
-  }
-  @if (notice(); as message) {
-    <p class="ep-alert is-success" role="status">{{ message }}</p>
-  }
-
   <form class="filters" [formGroup]="filters" (ngSubmit)="load()">
     <div class="ep-field">
       <label for="search">Търсене</label>
@@ -37,13 +46,13 @@
   </form>
 
   @if (loading()) {
-    <p class="ep-muted">Зареждане…</p>
+    <p class="ep-muted empty">Зареждане…</p>
   } @else if (result(); as page) {
     @if (page.items.length === 0) {
-      <p class="ep-muted">Няма потребители, отговарящи на филтъра.</p>
+      <p class="ep-muted empty">Няма потребители, отговарящи на филтъра.</p>
     } @else {
-      <div class="table-scroll">
-        <table>
+      <div class="ep-scroll">
+        <table class="ep-table">
           <caption class="sr-only">
             Списък с потребители
           </caption>
@@ -74,16 +83,16 @@
                 </td>
                 <td>
                   @if (user.isActive) {
-                    <span class="badge is-ok">активен</span>
+                    <span class="ep-chip is-ok is-small">активен</span>
                   } @else {
-                    <span class="badge">деактивиран</span>
+                    <span class="ep-chip is-bad is-small">деактивиран</span>
                   }
                   @if (!user.emailConfirmed) {
-                    <span class="badge is-warn">непотвърден</span>
+                    <span class="ep-chip is-wait is-small">непотвърден</span>
                   }
                 </td>
                 <td>{{ user.createdAt | date: 'shortDate' }}</td>
-                <td>
+                <td class="actions">
                   <button
                     class="ep-button ep-button-secondary"
                     type="button"
@@ -131,7 +140,7 @@
 </section>
 
 <section class="ep-card">
-  <h2>Нов акаунт</h2>
+  <p class="ep-eyebrow">Нов акаунт</p>
   <p class="ep-muted">Учителските и административните акаунти се създават само оттук.</p>
 
   <form [formGroup]="createForm" (ngSubmit)="createUser()" novalidate>
@@ -179,7 +188,7 @@
 
 @if (linkingParent(); as parent) {
   <section class="ep-card">
-    <h2>Деца на {{ parent.fullName }}</h2>
+    <p class="ep-eyebrow">Деца на {{ parent.fullName }}</p>
 
     @if (children().length === 0) {
       <p class="ep-muted">Този родител още не е свързан с дете.</p>
