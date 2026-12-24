@@ -162,9 +162,15 @@
                   <button class="ep-button ep-button-secondary" type="button" (click)="download(item)">
                     Сваляне
                   </button>
-                  <button class="ep-button summarise" type="button" (click)="summarise(item)">
-                    Обобщи
-                  </button>
+                  @if (canSummarise(item)) {
+                    <button class="ep-button summarise" type="button" (click)="summarise(item)">
+                      Обобщи
+                    </button>
+                  } @else if (indexHint(item); as hint) {
+                    <span class="index-hint" [class.is-failed]="indexStatus(item) === 'failed'">
+                      {{ hint }}
+                    </span>
+                  }
                 }
                 @if (canManage()) {
                   <button class="ep-button ep-button-secondary" type="button" (click)="remove(item)">

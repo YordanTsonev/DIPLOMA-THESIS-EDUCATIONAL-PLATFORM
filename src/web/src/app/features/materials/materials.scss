@@ -259,3 +259,20 @@ header {
   }
 }
 
+
+.index-hint {
+  align-self: center;
+  font-size: 0.8125rem;
+  color: var(--ep-muted);
+  background: var(--ep-surface-alt);
+  border: 1px solid var(--ep-line);
+  border-radius: 999px;
+  padding: 6px 12px;
+  white-space: nowrap;
+}
+
+.index-hint.is-failed {
+  color: var(--ep-fail);
+  background: var(--ep-fail-wash);
+  border-color: var(--ep-fail-wash);
+}

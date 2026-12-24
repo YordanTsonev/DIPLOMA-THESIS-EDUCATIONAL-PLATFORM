@@ -5,7 +5,11 @@ import { marked } from 'marked';
 import { AuthService } from '../../core/auth/auth.service';
 import { describeError } from '../../core/auth/problem-details';
 import { ContentService, Material, MaterialFolder } from '../../core/content/content.service';
-import { AssistantService, MaterialSummary } from '../../core/intelligence/assistant.service';
+import {
+  AssistantService,
+  MaterialIndexStatus,
+  MaterialSummary,
+} from '../../core/intelligence/assistant.service';
 import { TeachingAssignment } from '../../core/school/school.models';
 
 @Component({
@@ -33,6 +37,7 @@ export class MaterialsComponent implements OnInit {
   protected readonly summary = signal<MaterialSummary | null>(null);
   protected readonly summarising = signal<string | null>(null);
   protected readonly summaryError = signal<string | null>(null);
+  protected readonly indexStates = signal<ReadonlyMap<string, MaterialIndexStatus>>(new Map());
 
   protected readonly formOpen = signal(false);
 
@@ -86,10 +91,11 @@ export class MaterialsComponent implements OnInit {
     this.error.set(null);
 
     try {
-      const view = await this.content.list();
+      const [view, states] = await Promise.all([this.content.list(), this.assistant.states()]);
       this.assignments.set(view.assignments);
       this.folders.set(view.folders);
       this.materials.set(view.materials);
+      this.indexStates.set(new Map(states.map((state) => [state.materialId, state.status])));
 
       if (!this.selectedAssignmentId() && view.assignments.length > 0) {
         this.selectedAssignmentId.set(view.assignments[0].id);
@@ -122,6 +128,29 @@ export class MaterialsComponent implements OnInit {
   protected closeSummary(): void {
     this.summary.set(null);
     this.summaryError.set(null);
+  }
+
+  protected indexStatus(material: Material): MaterialIndexStatus {
+    return this.indexStates().get(material.id) ?? 'pending';
+  }
+
+  protected canSummarise(material: Material): boolean {
+    return this.indexStatus(material) === 'indexed';
+  }
+
+  protected indexHint(material: Material): string | null {
+    switch (this.indexStatus(material)) {
+      case 'pending':
+        return 'Подготвя се за ИИ';
+      case 'unsupported':
+        return 'Форматът не се разчита';
+      case 'empty':
+        return 'Няма разчетен текст';
+      case 'failed':
+        return 'Обработката не успя';
+      default:
+        return null;
+    }
   }
 
   protected async summarise(material: Material): Promise<void> {
