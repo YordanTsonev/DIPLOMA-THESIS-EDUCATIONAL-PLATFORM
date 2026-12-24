@@ -129,16 +129,26 @@ export class MaterialsComponent implements OnInit {
       return;
     }
 
+    const assignmentId = this.selectedAssignmentId();
+
     this.summarising.set(material.id);
     this.summary.set(null);
     this.summaryError.set(null);
 
     try {
-      this.summary.set(await this.assistant.summarise(material.id));
+      const result = await this.assistant.summarise(material.id);
+
+      if (this.selectedAssignmentId() === assignmentId) {
+        this.summary.set(result);
+      }
     } catch (error) {
-      this.summaryError.set(describeError(error));
+      if (this.selectedAssignmentId() === assignmentId) {
+        this.summaryError.set(describeError(error));
+      }
     } finally {
-      this.summarising.set(null);
+      if (this.summarising() === material.id) {
+        this.summarising.set(null);
+      }
     }
   }
 
