@@ -26,5 +26,9 @@ public interface IMaterialDirectory
 {
     Task<IReadOnlyList<StoredMaterialDto>> ListStoredAsync(CancellationToken cancellationToken = default);
 
+    Task<StoredMaterialDto?> FindStoredAsync(Guid materialId, CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<Guid>> ListStoredIdsAsync(CancellationToken cancellationToken = default);
+
     Task<Stream?> OpenAsync(Guid materialId, CancellationToken cancellationToken = default);
 }
