@@ -34,6 +34,25 @@ internal static class IntelligenceEndpoints
             .WithName("SummariseMaterial")
             .Produces<MaterialSummaryDto>();
 
+        group.MapGet("/materials/states", async (
+                ICurrentUser currentUser,
+                IDispatcher dispatcher,
+                CancellationToken cancellationToken) =>
+            {
+                if (currentUser.UserId is not { } userId)
+                {
+                    return Results.Unauthorized();
+                }
+
+                return Results.Ok(await dispatcher.QueryAsync(
+                    new GetMaterialIndexStatesQuery(
+                        userId,
+                        currentUser.Role?.ToString() ?? string.Empty),
+                    cancellationToken));
+            })
+            .WithName("ListMaterialIndexStates")
+            .Produces<IReadOnlyList<MaterialIndexStateDto>>();
+
         return endpoints;
     }
 }

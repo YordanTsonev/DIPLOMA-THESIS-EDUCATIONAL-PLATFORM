@@ -30,5 +30,9 @@ public interface IMaterialDirectory
 
     Task<IReadOnlyList<Guid>> ListStoredIdsAsync(CancellationToken cancellationToken = default);
 
+    Task<IReadOnlyList<StoredMaterialDto>> ListStoredForAssignmentsAsync(
+        IReadOnlyCollection<Guid> teachingAssignmentIds,
+        CancellationToken cancellationToken = default);
+
     Task<Stream?> OpenAsync(Guid materialId, CancellationToken cancellationToken = default);
 }
