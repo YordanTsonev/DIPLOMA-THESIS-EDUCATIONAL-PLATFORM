@@ -1,0 +1,109 @@
+<button class="ep-back" type="button" (click)="back()">← Към теста</button>
+
+@if (error(); as message) {
+  <p class="ep-flash is-error" role="alert">{{ message }}</p>
+}
+@if (notice(); as message) {
+  <p class="ep-flash is-success" role="status">{{ message }}</p>
+}
+
+@if (attempt(); as attempt) {
+  <section class="ep-card">
+    <div class="head">
+      <h2 class="detail-title">{{ attempt.studentName }}</h2>
+      @if (attempt.isFullyScored) {
+        @if (releaseForm.getRawValue().attemptId === attempt.id) {
+          <form class="inline-form" [formGroup]="releaseForm" (ngSubmit)="release()" novalidate>
+            <div class="ep-field narrow">
+              <label for="mark">Оценка</label>
+              <input id="mark" type="number" min="2" max="6" step="0.25" formControlName="mark" />
+            </div>
+            <button class="ep-button" type="submit" [disabled]="busy()">
+              {{ attempt.isReleased ? 'Промяна' : 'Публикуване' }}
+            </button>
+          </form>
+        } @else {
+          <button class="ep-button" type="button" (click)="startRelease(attempt)">
+            {{ attempt.isReleased ? 'Промяна на оценката' : 'Публикуване на резултата' }}
+          </button>
+        }
+      }
+    </div>
+
+    <p class="ep-muted">
+      {{ attempt.score ?? 0 }} / {{ attempt.maxScore }} точки
+      @if (attempt.isReleased) {
+        · оценка {{ attempt.mark | number: '1.0-2' }} · нанесена в дневника
+      } @else if (attempt.isFullyScored) {
+        · платформата предлага {{ attempt.suggestedMark | number: '1.0-2' }}
+      }
+    </p>
+
+    <ul class="answer-list">
+      @for (answer of attempt.answers; track answer.questionId) {
+        <li>
+          <div class="item-head">
+            <span class="ep-chip is-small">{{ kindLabels[answer.kind] ?? answer.kind }}</span>
+            <strong> {{ answer.awardedPoints ?? '—' }} / {{ answer.points }} т. </strong>
+            @if (answer.kind === 'OpenText') {
+              <button
+                class="ep-button ep-button-secondary"
+                type="button"
+                (click)="startReview(answer.questionId, answer.awardedPoints, answer.feedback)"
+              >
+                Оценяване
+              </button>
+            }
+          </div>
+          <p class="item-text">{{ answer.questionText }}</p>
+
+          @if (answer.kind === 'OpenText') {
+            <p class="given">{{ answer.givenText || '(без отговор)' }}</p>
+          } @else {
+            <ul class="answers">
+              @for (option of answer.options; track option.id) {
+                <li
+                  [class.is-correct]="option.isCorrect"
+                  [class.is-picked]="answer.selectedOptionIds.includes(option.id)"
+                >
+                  {{ option.text }}
+                  @if (answer.selectedOptionIds.includes(option.id)) {
+                    <span class="tick">избран</span>
+                  }
+                </li>
+              }
+            </ul>
+          }
+
+          @if (answer.feedback) {
+            <p class="feedback">{{ answer.feedback }}</p>
+          }
+
+          @if (reviewForm.getRawValue().questionId === answer.questionId) {
+            <form class="inline-form" [formGroup]="reviewForm" (ngSubmit)="review()" novalidate>
+              <div class="ep-field narrow">
+                <label [attr.for]="'pts-' + answer.questionId">Точки</label>
+                <input
+                  [id]="'pts-' + answer.questionId"
+                  type="number"
+                  min="0"
+                  [max]="answer.points"
+                  formControlName="points"
+                />
+              </div>
+              <div class="ep-field grow">
+                <label [attr.for]="'fb-' + answer.questionId">Коментар</label>
+                <input
+                  [id]="'fb-' + answer.questionId"
+                  formControlName="feedback"
+                  maxlength="1000"
+                />
+              </div>
+              <button class="ep-button" type="submit" [disabled]="busy()">Записване</button>
+            </form>
+          }
+        </li>
+      }
+    </ul>
+  </section>
+}

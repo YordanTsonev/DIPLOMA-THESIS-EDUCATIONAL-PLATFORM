@@ -162,6 +162,18 @@ export const routes: Routes = [
             title: 'Домашни — EduPlatform',
           },
           {
+            path: 'exams/:examId/attempts/:attemptId',
+            loadComponent: () =>
+              import('./features/assessment/exam-attempt').then((m) => m.ExamAttemptComponent),
+            title: 'Проверка — EduPlatform',
+          },
+          {
+            path: 'exams/:examId',
+            loadComponent: () =>
+              import('./features/assessment/exam-detail').then((m) => m.ExamDetailComponent),
+            title: 'Тест — EduPlatform',
+          },
+          {
             path: 'exams',
             loadComponent: () =>
               import('./features/assessment/exams').then((m) => m.ExamsComponent),

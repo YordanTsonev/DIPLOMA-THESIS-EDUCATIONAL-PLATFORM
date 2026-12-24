@@ -1,0 +1,188 @@
+<button class="ep-back" type="button" (click)="back()">← Всички тестове</button>
+
+@if (error(); as message) {
+  <p class="ep-flash is-error" role="alert">{{ message }}</p>
+}
+@if (notice(); as message) {
+  <p class="ep-flash is-success" role="status">{{ message }}</p>
+}
+
+@if (exam(); as exam) {
+  <section class="ep-card">
+    <div class="head">
+      <h2 class="detail-title">{{ exam.title }}</h2>
+      <div class="actions">
+        @if (!exam.isPublished) {
+          <button class="ep-button" type="button" [disabled]="busy()" (click)="publish()">
+            Публикуване
+          </button>
+        }
+        <button class="ep-button ep-button-secondary" type="button" (click)="removeExam()">
+          Премахване
+        </button>
+      </div>
+    </div>
+
+    @if (exam.description) {
+      <p class="description">{{ exam.description }}</p>
+    }
+
+    @if (!exam.isPublished) {
+      <form class="question-form" [formGroup]="questionForm" (ngSubmit)="addQuestion()" novalidate>
+        <div class="ep-field grow">
+          <label for="kind">Тип въпрос</label>
+          <select id="kind" formControlName="kind">
+            @for (kind of kinds; track kind.value) {
+              <option [value]="kind.value">{{ kind.label }}</option>
+            }
+          </select>
+        </div>
+        <div class="ep-field narrow">
+          <label for="points">Точки</label>
+          <input id="points" type="number" min="1" max="100" formControlName="points" />
+        </div>
+        <div class="ep-field full">
+          <label for="qtext">Въпрос</label>
+          <textarea id="qtext" rows="2" formControlName="text" maxlength="2000"></textarea>
+        </div>
+
+        @if (!isOpenKind) {
+          <div class="options full">
+            <span class="options-label">Отговори — отметнете верните</span>
+            @for (option of options(); track $index) {
+              <div class="option-row">
+                <input
+                  type="checkbox"
+                  [checked]="option.isCorrect"
+                  (change)="toggleCorrect($index)"
+                  [attr.aria-label]="'Верен отговор ' + ($index + 1)"
+                />
+                <input
+                  class="option-text"
+                  [value]="option.text"
+                  (input)="setOptionText($index, $event)"
+                  maxlength="500"
+                  [attr.placeholder]="'Отговор ' + ($index + 1)"
+                />
+                @if (options().length > 2) {
+                  <button
+                    class="ep-button ep-button-secondary"
+                    type="button"
+                    (click)="removeOption($index)"
+                  >
+                    ×
+                  </button>
+                }
+              </div>
+            }
+            @if (options().length < 10) {
+              <button class="ep-button ep-button-secondary" type="button" (click)="addOption()">
+                Още отговор
+              </button>
+            }
+          </div>
+        }
+
+        <div class="ep-field full">
+          <label for="qexplanation">Обяснение (по избор)</label>
+          <input id="qexplanation" formControlName="explanation" maxlength="1000" />
+        </div>
+        <button class="ep-button" type="submit" [disabled]="busy()">Добавяне на въпроса</button>
+      </form>
+    }
+
+    @if (exam.items.length === 0) {
+      <p class="ep-muted">Тестът още няма въпроси.</p>
+    } @else {
+      <ol class="item-list">
+        @for (item of exam.items; track item.questionId) {
+          <li>
+            <div class="item-head">
+              <span class="ep-chip is-small">{{ kindLabels[item.question.kind] ?? item.question.kind }}</span>
+              <strong>{{ item.points }} т.</strong>
+              @if (!exam.isPublished) {
+                <button
+                  class="ep-button ep-button-secondary"
+                  type="button"
+                  (click)="removeItem(item.questionId)"
+                >
+                  Премахване
+                </button>
+              }
+            </div>
+            <p class="item-text">{{ item.question.text }}</p>
+            @if (item.question.options.length > 0) {
+              <ul class="answers">
+                @for (option of item.question.options; track option.id) {
+                  <li [class.is-correct]="option.isCorrect">
+                    {{ option.text }}
+                    @if (option.isCorrect) {
+                      <span class="tick">верен</span>
+                    }
+                  </li>
+                }
+              </ul>
+            }
+          </li>
+        }
+      </ol>
+    }
+  </section>
+
+  @if (exam.isPublished) {
+    <section class="ep-card">
+      <p class="ep-eyebrow">Явили се</p>
+
+      @if (attempts().length === 0) {
+        <p class="ep-muted">Още никой не се е явил.</p>
+      } @else {
+        <div class="ep-scroll">
+        <table class="ep-table">
+          <thead>
+            <tr>
+              <th scope="col">Ученик</th>
+              <th scope="col">Предаден</th>
+              <th scope="col">Точки</th>
+              <th scope="col">Състояние</th>
+              <th scope="col">Оценка</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (attempt of attempts(); track attempt.id) {
+              <tr class="exam-row" (click)="showAttempt(attempt)">
+                <td>{{ attempt.studentName }}</td>
+                <td>
+                  @if (attempt.submittedAt) {
+                    {{ attempt.submittedAt | date: 'short' }}
+                  } @else {
+                    <span class="ep-muted">в процес</span>
+                  }
+                </td>
+                <td>{{ attempt.score ?? 0 }} / {{ attempt.maxScore }}</td>
+                <td>
+                  @if (attempt.isReleased) {
+                    <span class="status is-live">публикуван</span>
+                  } @else if (attempt.isFullyScored) {
+                    <span class="status">за публикуване</span>
+                  } @else {
+                    <span class="status is-warn">за проверка</span>
+                  }
+                </td>
+                <td>
+                  @if (attempt.mark !== null) {
+                    <span class="ep-mark" [attr.data-band]="band(attempt.mark)">{{ attempt.mark | number: '1.0-2' }}</span>
+                  } @else {
+                    <span class="ep-muted"
+                      >{{ attempt.suggestedMark | number: '1.0-2' }} предл.</span
+                    >
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+        </div>
+      }
+    </section>
+  }
+}
