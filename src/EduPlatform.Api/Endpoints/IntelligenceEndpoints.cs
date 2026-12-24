@@ -7,6 +7,9 @@ namespace EduPlatform.Api.Endpoints;
 
 internal static class IntelligenceEndpoints
 {
+    public const string RateLimitPolicy = "assistant";
+
+
     public static IEndpointRouteBuilder MapIntelligenceEndpoints(this IEndpointRouteBuilder endpoints)
     {
         var group = endpoints.MapGroup("/api/v1/assistant")
@@ -32,6 +35,7 @@ internal static class IntelligenceEndpoints
                     cancellationToken));
             })
             .WithName("SummariseMaterial")
+            .RequireRateLimiting(RateLimitPolicy)
             .Produces<MaterialSummaryDto>();
 
         group.MapGet("/materials/states", async (
