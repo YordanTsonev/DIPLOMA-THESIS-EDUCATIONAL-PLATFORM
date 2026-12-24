@@ -1,51 +1,53 @@
-<section class="ep-card">
-  <div class="head">
-    <div>
-      <h1>Моят клас</h1>
-      <p class="ep-muted">Отсъствия на учениците, на които сте класен ръководител.</p>
-    </div>
-    @if (absences().length > 0) {
+<header class="ep-head">
+  <div>
+    <h1 class="ep-page-title">Моят клас</h1>
+    <p class="ep-muted subtitle">Отсъствия на учениците, на които сте класен ръководител.</p>
+  </div>
+
+  @if (absences().length > 0) {
+    <div class="head-actions">
+      <span class="ep-chip" [class.is-bad]="pendingCount() > 0">
+        {{ pendingCount() }} за извиняване
+      </span>
       <button class="ep-button ep-button-secondary" type="button" (click)="toggleFilter()">
         {{ onlyPending() ? 'Всички' : 'Само неизвинени' }}
       </button>
-    }
-  </div>
-
-  @if (error(); as message) {
-    <p class="ep-alert is-error" role="alert">{{ message }}</p>
-  }
-  @if (notice(); as message) {
-    <p class="ep-alert is-success" role="status">{{ message }}</p>
-  }
-
-  @if (classes().length > 1) {
-    <div class="class-tabs">
-      @for (item of classes(); track item.id) {
-        <button
-          type="button"
-          class="ep-button ep-button-secondary"
-          [class.is-active]="selectedClassId() === item.id"
-          (click)="selectClass(item.id)"
-        >
-          {{ item.displayName }}
-        </button>
-      }
     </div>
   }
+</header>
 
+@if (error(); as message) {
+  <p class="ep-flash is-error" role="alert">{{ message }}</p>
+}
+@if (notice(); as message) {
+  <p class="ep-flash is-success" role="status">{{ message }}</p>
+}
+
+@if (classes().length > 1) {
+  <div class="ep-tabs">
+    @for (item of classes(); track item.id) {
+      <button
+        type="button"
+        class="ep-tab"
+        [class.is-active]="selectedClassId() === item.id"
+        (click)="selectClass(item.id)"
+      >
+        {{ item.displayName }}
+      </button>
+    }
+  </div>
+}
+
+<section class="ep-card">
   @if (loading()) {
-    <p class="ep-muted">Зареждане…</p>
+    <p class="ep-muted empty">Зареждане…</p>
   } @else if (classes().length === 0) {
-    <p class="ep-muted">Не сте класен ръководител на клас през текущата учебна година.</p>
+    <p class="ep-muted empty">Не сте класен ръководител на клас през текущата учебна година.</p>
   } @else if (absences().length === 0) {
-    <p class="ep-muted">Класът няма записани отсъствия.</p>
+    <p class="ep-muted empty">Класът няма записани отсъствия.</p>
   } @else {
-    <p class="summary">
-      За извиняване: <strong>{{ pendingCount() }}</strong> от {{ absences().length }}
-    </p>
-
     @if (visible().length === 0) {
-      <p class="ep-muted">Няма неизвинени отсъствия.</p>
+      <p class="ep-muted empty">Няма неизвинени отсъствия.</p>
     } @else {
       <ul class="absence-list">
         @for (absence of visible(); track absence.id) {
@@ -55,8 +57,10 @@
                 <strong>{{ absence.studentName }}</strong>
                 <span class="ep-muted">{{ absence.subjectName }} · {{ absence.period }} час</span>
               </div>
-              <span class="date">{{ absence.date }}</span>
-              <span class="kind" [attr.data-kind]="absence.kind">{{ label(absence.kind) }}</span>
+              <span class="date">{{ absence.date | date: 'shortDate' }}</span>
+              <span class="ep-chip is-small" [class.is-ok]="absence.kind === 'Excused'"
+                    [class.is-bad]="absence.kind === 'Unexcused'"
+                    [class.is-wait]="absence.kind === 'Late'">{{ label(absence.kind) }}</span>
 
               @if (absence.kind === 'Excused') {
                 <span class="ep-muted done">извинено</span>

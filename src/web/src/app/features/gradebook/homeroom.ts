@@ -1,3 +1,4 @@
+import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { describeError } from '../../core/auth/problem-details';
@@ -7,7 +8,7 @@ import { SchoolClass } from '../../core/school/school.models';
 @Component({
   selector: 'app-homeroom',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule],
+  imports: [DatePipe, ReactiveFormsModule],
   styleUrl: './homeroom.scss',
   templateUrl: './homeroom.html',
 })
