@@ -18,6 +18,8 @@ internal static class AuthorizationPolicies
     public const string StudentOnly = "student-only";
     public const string ParentOnly = "parent-only";
 
+    public const string McpAccess = "mcp-access";
+
     public static AuthorizationOptions AddEduPlatformPolicies(this AuthorizationOptions options)
     {
         ArgumentNullException.ThrowIfNull(options);
@@ -29,6 +31,10 @@ internal static class AuthorizationPolicies
 
         options.AddPolicy(StudentOnly, policy => policy.RequireRole(nameof(UserRole.Student)));
         options.AddPolicy(ParentOnly, policy => policy.RequireRole(nameof(UserRole.Parent)));
+
+        options.AddPolicy(McpAccess, policy => policy
+            .AddAuthenticationSchemes(Authentication.AccessKeyDefaults.Scheme)
+            .RequireAuthenticatedUser());
 
         // Anything not explicitly marked AllowAnonymous requires a signed-in user. Forgetting
         // an attribute then fails closed rather than exposing an endpoint.
