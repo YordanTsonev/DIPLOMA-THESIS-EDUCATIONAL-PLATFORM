@@ -34,6 +34,13 @@ export class AuthService {
   readonly isAuthenticated = computed(() => this.currentUser() !== null);
   readonly role = computed(() => this.currentUser()?.role ?? null);
 
+  /**
+   * The renewal currently running, if any. Every caller shares it: the start-up restore and a
+   * burst of parallel calls hitting a 401 must not each rotate the cookie, or all but the first
+   * would present a spent token and the server would treat it as theft and revoke the session.
+   */
+  private refreshInFlight: Promise<void> | null = null;
+
   /** Read by the HTTP interceptor on every outgoing request. */
   token(): string | null {
     return this.accessToken();
@@ -70,6 +77,14 @@ export class AuthService {
   }
 
   async refresh(): Promise<void> {
+    this.refreshInFlight ??= this.renew().finally(() => {
+      this.refreshInFlight = null;
+    });
+
+    return await this.refreshInFlight;
+  }
+
+  private async renew(): Promise<void> {
     const response = await firstValueFrom(
       this.http.post<AuthenticationResponse>(
         '/api/v1/auth/refresh',
