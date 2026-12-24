@@ -1,7 +1,7 @@
 <div class="calendar-layout" [class.is-open]="!!selected()">
 <section class="ep-card">
   <div class="toolbar">
-    <h1>Календар</h1>
+    <h1 class="ep-page-title">Календар</h1>
     <div class="nav">
       <button class="ep-button ep-button-secondary" type="button" (click)="shift(-1)">‹</button>
       <span class="month">{{ monthLabel() }}</span>
@@ -16,7 +16,7 @@
   </div>
 
   @if (error(); as message) {
-    <p class="ep-alert is-error" role="alert">{{ message }}</p>
+    <p class="ep-flash is-error" role="alert">{{ message }}</p>
   }
 
   @if (formOpen()) {
