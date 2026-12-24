@@ -6,16 +6,20 @@
 }
 
 @if (!selected()) {
-<section class="ep-card">
-  <div class="head">
-    <h1>Домашни работи</h1>
-    @if (subjects().length > 0) {
-      <button class="ep-button" type="button" (click)="toggleForm()">
-        {{ formOpen() ? 'Отказ' : 'Ново домашно' }}
-      </button>
-    }
+<header class="ep-head">
+  <div>
+    <h1 class="ep-page-title">Домашни работи</h1>
+    <p class="ep-muted subtitle">Заданията, които сте дали, и предадените работи по тях.</p>
   </div>
 
+  @if (subjects().length > 0) {
+    <button class="ep-button" type="button" (click)="toggleForm()">
+      {{ formOpen() ? 'Отказ' : 'Ново домашно' }}
+    </button>
+  }
+</header>
+
+<section class="ep-card">
   @if (formOpen()) {
     <form class="create-form" [formGroup]="createForm" (ngSubmit)="create()" novalidate>
       <div class="ep-field grow">
@@ -79,11 +83,11 @@
   }
 
   @if (loading()) {
-    <p class="ep-muted">Зареждане…</p>
+    <p class="ep-muted empty">Зареждане…</p>
   } @else if (subjects().length === 0) {
-    <p class="ep-muted">Нямате преподавани предмети.</p>
+    <p class="ep-muted empty">Нямате преподавани предмети.</p>
   } @else if (assignments().length === 0) {
-    <p class="ep-muted">Още не сте задали домашни.</p>
+    <p class="ep-muted empty">Още не сте задали домашни. Създайте първото с бутона горе.</p>
   } @else {
     @if (subjectNames().length > 0) {
       <div class="ep-filter">
@@ -98,7 +102,8 @@
       </div>
     }
 
-    <table>
+    <div class="ep-scroll">
+    <table class="ep-table">
       <thead>
         <tr>
           <th scope="col">Заглавие</th>
@@ -119,20 +124,20 @@
             <td>
               {{ item.title }}
               @if (item.isGraded) {
-                <span class="badge is-graded">с оценка</span>
+                <span class="ep-chip is-small is-wait">с оценка</span>
               }
               @if (item.fileName) {
-                <span class="badge">файл</span>
+                <span class="ep-chip is-small">файл</span>
               }
               @if (item.examId) {
-                <span class="badge is-graded">тест</span>
+                <span class="ep-chip is-small is-wait">тест</span>
               }
             </td>
             <td class="ep-muted">{{ item.subjectName }} — {{ item.schoolClassName }}</td>
-            <td [class.is-overdue]="item.isOverdue">{{ item.dueOn }}</td>
+            <td class="due" [class.is-overdue]="item.isOverdue">{{ item.dueOn | date: 'shortDate' }}</td>
             <td>{{ item.submissionCount }} / {{ item.studentCount }}</td>
             <td>{{ item.reviewedCount }}</td>
-            <td>
+            <td class="actions">
               <button
                 class="ep-button ep-button-secondary"
                 type="button"
@@ -145,6 +150,7 @@
         }
       </tbody>
     </table>
+    </div>
   }
 </section>
 }
@@ -153,7 +159,7 @@
   <section class="ep-card">
     <button class="ep-back" type="button" (click)="back()">← Всички домашни</button>
 
-    <h2>{{ assignment.title }}</h2>
+    <h2 class="detail-title">{{ assignment.title }}</h2>
     @if (assignment.description) {
       <p class="description">{{ assignment.description }}</p>
     }
@@ -179,15 +185,15 @@
               <strong>{{ submission.studentName }}</strong>
               <span class="ep-muted">{{ submission.submittedAt | date: 'short' }}</span>
               @if (submission.isLate) {
-                <span class="badge is-late">закъсняло</span>
+                <span class="ep-chip is-small is-bad">закъсняло</span>
               }
               @if (submission.mark !== null) {
-                <span class="mark" [attr.data-value]="submission.mark >= 3 ? 'pass' : 'fail'">
+                <span class="ep-mark" [attr.data-band]="band(submission.mark)">
                   {{ submission.mark | number: '1.0-2' }}
                 </span>
               }
               @if (submission.gradeId) {
-                <span class="badge is-graded">в дневника</span>
+                <span class="ep-chip is-small is-ok">в дневника</span>
               }
             </div>
             @if (submission.text) {
