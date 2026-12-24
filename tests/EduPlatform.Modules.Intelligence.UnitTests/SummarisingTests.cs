@@ -157,11 +157,11 @@ public sealed class SummarisingTests
         };
 
         var first = Run();
-        await started.Task.ConfigureAwait(false);
+        await started.Task;
         var second = Run();
 
         release.SetResult();
-        await Task.WhenAll(first, second).ConfigureAwait(false);
+        await Task.WhenAll(first, second);
 
         generator.SummariseCalls.ShouldBe(1);
         repository.Summaries.Count.ShouldBe(1);
