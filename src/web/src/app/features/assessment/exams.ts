@@ -144,6 +144,14 @@ export class ExamsComponent implements OnInit {
     });
   }
 
+  protected band(value: number): string {
+    if (value >= 4.5) {
+      return 'pass';
+    }
+
+    return value >= 3 ? 'mid' : 'low';
+  }
+
   protected back(): void {
     this.selected.set(null);
     this.attempts.set([]);

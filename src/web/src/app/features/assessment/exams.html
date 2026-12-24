@@ -6,16 +6,20 @@
 }
 
 @if (!selected()) {
-<section class="ep-card">
-  <div class="head">
-    <h1>Тестове</h1>
-    @if (assignments().length > 0) {
-      <button class="ep-button" type="button" (click)="toggleForm()">
-        {{ formOpen() ? 'Отказ' : 'Нов тест' }}
-      </button>
-    }
+<header class="ep-head">
+  <div>
+    <h1 class="ep-page-title">Тестове</h1>
+    <p class="ep-muted subtitle">Онлайн тестовете, които сте съставили, и явилите се на тях.</p>
   </div>
 
+  @if (assignments().length > 0) {
+    <button class="ep-button" type="button" (click)="toggleForm()">
+      {{ formOpen() ? 'Отказ' : 'Нов тест' }}
+    </button>
+  }
+</header>
+
+<section class="ep-card">
   @if (formOpen()) {
     <form class="create-form" [formGroup]="createForm" (ngSubmit)="create()" novalidate>
       <div class="ep-field grow">
@@ -67,7 +71,8 @@
       </div>
     }
 
-    <table>
+    <div class="ep-scroll">
+    <table class="ep-table">
       <thead>
         <tr>
           <th scope="col">Заглавие</th>
@@ -89,21 +94,22 @@
             <td>{{ exam.maxScore }}</td>
             <td>
               @if (exam.isPublished) {
-                <span class="status is-live">публикуван</span>
+                <span class="ep-chip is-ok is-small">публикуван</span>
               } @else {
-                <span class="status">чернова</span>
+                <span class="ep-chip is-small">чернова</span>
               }
             </td>
             <td>
               {{ exam.attemptCount }}
               @if (exam.awaitingReview > 0) {
-                <span class="badge is-warn">{{ exam.awaitingReview }} за проверка</span>
+                <span class="ep-chip is-wait is-small">{{ exam.awaitingReview }} за проверка</span>
               }
             </td>
           </tr>
         }
       </tbody>
     </table>
+    </div>
   }
 </section>
 }
@@ -113,7 +119,7 @@
     <button class="ep-back" type="button" (click)="back()">← Всички тестове</button>
 
     <div class="head">
-      <h2>{{ exam.title }}</h2>
+      <h2 class="detail-title">{{ exam.title }}</h2>
       <div class="actions">
         @if (!exam.isPublished) {
           <button class="ep-button" type="button" [disabled]="busy()" (click)="publish()">
@@ -201,7 +207,7 @@
         @for (item of exam.items; track item.questionId) {
           <li>
             <div class="item-head">
-              <span class="badge">{{ kindLabels[item.question.kind] ?? item.question.kind }}</span>
+              <span class="ep-chip is-small">{{ kindLabels[item.question.kind] ?? item.question.kind }}</span>
               <strong>{{ item.points }} т.</strong>
               @if (!exam.isPublished) {
                 <button
@@ -234,12 +240,13 @@
 
   @if (exam.isPublished) {
     <section class="ep-card">
-      <h2>Явили се</h2>
+      <p class="ep-eyebrow">Явили се</p>
 
       @if (attempts().length === 0) {
         <p class="ep-muted">Още никой не се е явил.</p>
       } @else {
-        <table>
+        <div class="ep-scroll">
+        <table class="ep-table">
           <thead>
             <tr>
               <th scope="col">Ученик</th>
@@ -276,7 +283,7 @@
                 </td>
                 <td>
                   @if (attempt.mark !== null) {
-                    <span class="mark">{{ attempt.mark | number: '1.0-2' }}</span>
+                    <span class="ep-mark" [attr.data-band]="band(attempt.mark)">{{ attempt.mark | number: '1.0-2' }}</span>
                   } @else {
                     <span class="ep-muted"
                       >{{ attempt.suggestedMark | number: '1.0-2' }} предл.</span
@@ -287,6 +294,7 @@
             }
           </tbody>
         </table>
+        </div>
       }
     </section>
   }
@@ -295,7 +303,7 @@
 @if (openAttempt(); as attempt) {
   <section class="ep-card">
     <div class="head">
-      <h2>{{ attempt.studentName }}</h2>
+      <h2 class="detail-title">{{ attempt.studentName }}</h2>
       @if (attempt.isFullyScored) {
         @if (releaseForm.getRawValue().attemptId === attempt.id) {
           <form class="inline-form" [formGroup]="releaseForm" (ngSubmit)="release()" novalidate>
@@ -328,7 +336,7 @@
       @for (answer of attempt.answers; track answer.questionId) {
         <li>
           <div class="item-head">
-            <span class="badge">{{ kindLabels[answer.kind] ?? answer.kind }}</span>
+            <span class="ep-chip is-small">{{ kindLabels[answer.kind] ?? answer.kind }}</span>
             <strong> {{ answer.awardedPoints ?? '—' }} / {{ answer.points }} т. </strong>
             @if (answer.kind === 'OpenText') {
               <button
