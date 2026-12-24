@@ -1,14 +1,25 @@
-<section class="ep-card">
-  <h1>Седмична програма</h1>
+<header class="ep-head">
+  <div>
+    <h1 class="ep-page-title">Седмична програма</h1>
+    <p class="ep-muted subtitle">
+      {{ isTeacher() ? 'Часовете, които водите през седмицата.' : 'Часовете на класа ви през седмицата.' }}
+    </p>
+  </div>
 
-  @if (error(); as message) {
-    <p class="ep-alert is-error" role="alert">{{ message }}</p>
+  @if (!loading() && !isEmpty()) {
+    <p class="ep-chip">{{ slots().length }} часа седмично</p>
   }
+</header>
 
+@if (error(); as message) {
+  <p class="ep-flash is-error" role="alert">{{ message }}</p>
+}
+
+<section class="ep-card board">
   @if (loading()) {
-    <p class="ep-muted">Зареждане…</p>
+    <p class="ep-muted empty">Зареждане…</p>
   } @else if (isEmpty()) {
-    <p class="ep-muted">
+    <p class="ep-muted empty">
       Още няма съставена програма. Администраторът я задава от екрана с класовете.
     </p>
   } @else {
@@ -16,7 +27,7 @@
       <div class="grid" [style.--columns]="columns().length">
         <div class="corner"></div>
         @for (column of columns(); track column.value) {
-          <div class="head">{{ column.label }}</div>
+          <div class="head" [class.is-today]="column.value === today()">{{ column.label }}</div>
         }
 
         @for (period of usedPeriods(); track period) {
@@ -26,15 +37,11 @@
           </div>
 
           @for (column of columns(); track column.value) {
-            <div class="cell">
+            <div class="cell" [class.is-today]="column.value === today()">
               @for (slot of column.cells[period - 1].slots; track slot.id) {
                 <div class="lesson">
                   <span class="subject">{{ slot.subjectName }}</span>
-                  @if (isTeacher()) {
-                    <span class="meta">{{ slot.schoolClassName }}</span>
-                  } @else {
-                    <span class="meta">{{ slot.teacherName }}</span>
-                  }
+                  <span class="meta">{{ isTeacher() ? slot.schoolClassName : slot.teacherName }}</span>
                   @if (slot.room) {
                     <span class="meta">{{ slot.room }}</span>
                   }
