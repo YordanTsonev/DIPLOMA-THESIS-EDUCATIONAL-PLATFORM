@@ -51,8 +51,28 @@ internal sealed class IntelligenceRepository(IntelligenceDbContext dbContext) : 
             .ToListAsync(cancellationToken)
             .ConfigureAwait(false);
 
-        return [.. chunked.Union(summarised)];
+        var tracked = await dbContext.MaterialIndexStates
+            .AsNoTracking()
+            .Select(state => state.MaterialId)
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+
+        return [.. chunked.Union(summarised).Union(tracked)];
     }
+
+    public async Task<IReadOnlyList<MaterialIndexState>> ListStatesAsync(
+        CancellationToken cancellationToken = default) =>
+        await dbContext.MaterialIndexStates
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+
+    public Task<MaterialIndexState?> FindStateAsync(
+        Guid materialId,
+        CancellationToken cancellationToken = default) =>
+        dbContext.MaterialIndexStates
+            .FirstOrDefaultAsync(state => state.MaterialId == materialId, cancellationToken);
+
+    public void AddState(MaterialIndexState state) => dbContext.MaterialIndexStates.Add(state);
 
     public async Task RemoveAllForMaterialAsync(
         Guid materialId,
@@ -65,6 +85,11 @@ internal sealed class IntelligenceRepository(IntelligenceDbContext dbContext) : 
 
         await dbContext.MaterialSummaries
             .Where(summary => summary.MaterialId == materialId)
+            .ExecuteDeleteAsync(cancellationToken)
+            .ConfigureAwait(false);
+
+        await dbContext.MaterialIndexStates
+            .Where(state => state.MaterialId == materialId)
             .ExecuteDeleteAsync(cancellationToken)
             .ConfigureAwait(false);
     }

@@ -13,5 +13,7 @@ public sealed class IntelligenceDbContext(DbContextOptions<IntelligenceDbContext
 
     public DbSet<MaterialSummary> MaterialSummaries => Set<MaterialSummary>();
 
+    public DbSet<MaterialIndexState> MaterialIndexStates => Set<MaterialIndexState>();
+
     protected override string Schema => SchemaName;
 }

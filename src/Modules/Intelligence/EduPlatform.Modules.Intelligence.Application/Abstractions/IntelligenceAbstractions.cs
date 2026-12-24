@@ -35,6 +35,12 @@ public interface IIntelligenceRepository
 
     Task<IReadOnlyList<Guid>> ListKnownMaterialIdsAsync(CancellationToken cancellationToken = default);
 
+    Task<IReadOnlyList<MaterialIndexState>> ListStatesAsync(CancellationToken cancellationToken = default);
+
+    Task<MaterialIndexState?> FindStateAsync(Guid materialId, CancellationToken cancellationToken = default);
+
+    void AddState(MaterialIndexState state);
+
     Task<MaterialSummary?> FindSummaryAsync(
         Guid materialId,
         CancellationToken cancellationToken = default);

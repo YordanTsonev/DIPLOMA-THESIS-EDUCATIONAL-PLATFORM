@@ -73,6 +73,49 @@ namespace EduPlatform.Modules.Intelligence.Infrastructure.Persistence.Migrations
                     b.ToTable("material_chunks", "intelligence");
                 });
 
+            modelBuilder.Entity("EduPlatform.Modules.Intelligence.Domain.MaterialIndexState", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<int>("Attempts")
+                        .HasColumnType("integer")
+                        .HasColumnName("attempts");
+
+                    b.Property<int>("ChunkCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("chunk_count");
+
+                    b.Property<string>("Error")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("error");
+
+                    b.Property<Guid>("MaterialId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("material_id");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("status");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_material_index_states");
+
+                    b.HasIndex("MaterialId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_material_index_states_material_id");
+
+                    b.ToTable("material_index_states", "intelligence");
+                });
+
             modelBuilder.Entity("EduPlatform.Modules.Intelligence.Domain.MaterialSummary", b =>
                 {
                     b.Property<Guid>("Id")
