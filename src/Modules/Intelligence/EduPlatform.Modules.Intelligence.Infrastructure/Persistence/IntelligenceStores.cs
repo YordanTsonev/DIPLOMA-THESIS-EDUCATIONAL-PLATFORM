@@ -35,6 +35,40 @@ internal sealed class IntelligenceRepository(IntelligenceDbContext dbContext) : 
             .ToListAsync(cancellationToken)
             .ConfigureAwait(false);
 
+    public async Task<IReadOnlyList<Guid>> ListKnownMaterialIdsAsync(
+        CancellationToken cancellationToken = default)
+    {
+        var chunked = await dbContext.MaterialChunks
+            .AsNoTracking()
+            .Select(chunk => chunk.MaterialId)
+            .Distinct()
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+
+        var summarised = await dbContext.MaterialSummaries
+            .AsNoTracking()
+            .Select(summary => summary.MaterialId)
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+
+        return [.. chunked.Union(summarised)];
+    }
+
+    public async Task RemoveAllForMaterialAsync(
+        Guid materialId,
+        CancellationToken cancellationToken = default)
+    {
+        await dbContext.MaterialChunks
+            .Where(chunk => chunk.MaterialId == materialId)
+            .ExecuteDeleteAsync(cancellationToken)
+            .ConfigureAwait(false);
+
+        await dbContext.MaterialSummaries
+            .Where(summary => summary.MaterialId == materialId)
+            .ExecuteDeleteAsync(cancellationToken)
+            .ConfigureAwait(false);
+    }
+
     public Task<MaterialSummary?> FindSummaryAsync(
         Guid materialId,
         CancellationToken cancellationToken = default) =>

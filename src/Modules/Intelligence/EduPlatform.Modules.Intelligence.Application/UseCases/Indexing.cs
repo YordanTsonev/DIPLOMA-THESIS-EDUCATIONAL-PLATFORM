@@ -113,6 +113,35 @@ internal sealed partial class IndexNewMaterialsHandler(
     private static partial void IndexingFailed(ILogger logger, Guid materialId, Exception exception);
 }
 
+public sealed record PruneDeletedMaterialsCommand : ICommand<int>;
+
+internal sealed class PruneDeletedMaterialsHandler(
+    IIntelligenceRepository repository,
+    IMaterialDirectory materials) : ICommandHandler<PruneDeletedMaterialsCommand, int>
+{
+    public async Task<int> HandleAsync(PruneDeletedMaterialsCommand command, CancellationToken cancellationToken)
+    {
+        var known = await repository.ListKnownMaterialIdsAsync(cancellationToken).ConfigureAwait(false);
+
+        if (known.Count == 0)
+        {
+            return 0;
+        }
+
+        var stored = await materials.ListStoredIdsAsync(cancellationToken).ConfigureAwait(false);
+        var alive = stored.ToHashSet();
+        var removed = 0;
+
+        foreach (var materialId in known.Where(id => !alive.Contains(id)))
+        {
+            await repository.RemoveAllForMaterialAsync(materialId, cancellationToken).ConfigureAwait(false);
+            removed++;
+        }
+
+        return removed;
+    }
+}
+
 public sealed record EmbedPendingChunksCommand(int Limit) : ICommand<int>;
 
 internal sealed class EmbedPendingChunksHandler(
