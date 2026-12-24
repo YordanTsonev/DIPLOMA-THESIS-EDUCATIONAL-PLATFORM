@@ -79,13 +79,15 @@ namespace EduPlatform.Modules.Intelligence.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
-                    b.Property<int>("ChunkCount")
-                        .HasColumnType("integer")
-                        .HasColumnName("chunk_count");
-
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
+
+                    b.Property<string>("Fingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("fingerprint");
 
                     b.Property<Guid>("MaterialId")
                         .HasColumnType("uuid")

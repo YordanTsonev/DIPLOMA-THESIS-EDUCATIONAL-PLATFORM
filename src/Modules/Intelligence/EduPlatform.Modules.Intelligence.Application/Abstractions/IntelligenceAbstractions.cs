@@ -52,9 +52,16 @@ public interface IIntelligenceRepository
     Task SaveChangesAsync(CancellationToken cancellationToken = default);
 }
 
+public sealed record SummaryResult(bool Succeeded, string Text, string? FailureReason)
+{
+    public static SummaryResult Success(string text) => new(true, text, null);
+
+    public static SummaryResult Failure(string reason) => new(false, string.Empty, reason);
+}
+
 public interface ISummaryGenerator
 {
-    Task<string> SummariseAsync(
+    Task<SummaryResult> SummariseAsync(
         string title,
         IReadOnlyList<string> sections,
         CancellationToken cancellationToken = default);

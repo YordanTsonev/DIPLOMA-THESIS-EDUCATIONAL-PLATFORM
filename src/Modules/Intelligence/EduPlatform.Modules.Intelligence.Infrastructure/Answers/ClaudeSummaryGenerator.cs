@@ -30,7 +30,7 @@ internal sealed class ClaudeSummaryGenerator(IOptions<AnthropicOptions> options)
         Ако някой раздел няма какво да съдържа, пропусни го.
         """;
 
-    public async Task<string> SummariseAsync(
+    public async Task<SummaryResult> SummariseAsync(
         string title,
         IReadOnlyList<string> sections,
         CancellationToken cancellationToken = default)
@@ -46,7 +46,7 @@ internal sealed class ClaudeSummaryGenerator(IOptions<AnthropicOptions> options)
 
         if (sections.Count == 0)
         {
-            return "Материалът няма разчетен текст, който да се обобщи.";
+            return SummaryResult.Failure("no-text");
         }
 
         var client = new AnthropicClient { ApiKey = settings.ApiKey };
@@ -70,7 +70,12 @@ internal sealed class ClaudeSummaryGenerator(IOptions<AnthropicOptions> options)
 
         if (response.StopReason == "refusal")
         {
-            return "Не мога да обобщя този материал.";
+            return SummaryResult.Failure("refusal");
+        }
+
+        if (response.StopReason == "max_tokens")
+        {
+            return SummaryResult.Failure("max-tokens");
         }
 
         var text = string.Join(
@@ -78,7 +83,7 @@ internal sealed class ClaudeSummaryGenerator(IOptions<AnthropicOptions> options)
             response.Content.Select(block => block.Value).OfType<TextBlock>().Select(block => block.Text));
 
         return string.IsNullOrWhiteSpace(text)
-            ? "Не успях да направя обобщение на този материал."
-            : text.Trim();
+            ? SummaryResult.Failure("empty")
+            : SummaryResult.Success(text.Trim());
     }
 }
