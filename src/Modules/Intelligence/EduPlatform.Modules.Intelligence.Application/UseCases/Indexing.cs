@@ -3,6 +3,7 @@ using EduPlatform.BuildingBlocks.Domain;
 using EduPlatform.Modules.Content.Contracts;
 using EduPlatform.Modules.Intelligence.Application.Abstractions;
 using EduPlatform.Modules.Intelligence.Domain;
+using Microsoft.Extensions.Logging;
 
 namespace EduPlatform.Modules.Intelligence.Application.UseCases;
 
@@ -17,8 +18,9 @@ internal sealed class IndexMaterialHandler(
     {
         ArgumentNullException.ThrowIfNull(command);
 
-        var stored = await materials.ListStoredAsync(cancellationToken).ConfigureAwait(false);
-        var material = stored.SingleOrDefault(item => item.Id == command.MaterialId)
+        var material = await materials
+            .FindStoredAsync(command.MaterialId, cancellationToken)
+            .ConfigureAwait(false)
             ?? throw new DomainException("Material not found or it has no file.");
 
         var extractor = extractors.FirstOrDefault(
@@ -65,10 +67,11 @@ internal sealed class IndexMaterialHandler(
 
 public sealed record IndexNewMaterialsCommand : ICommand<int>;
 
-internal sealed class IndexNewMaterialsHandler(
+internal sealed partial class IndexNewMaterialsHandler(
     IIntelligenceRepository repository,
     IMaterialDirectory materials,
-    IDispatcher dispatcher) : ICommandHandler<IndexNewMaterialsCommand, int>
+    IDispatcher dispatcher,
+    ILogger<IndexNewMaterialsHandler> logger) : ICommandHandler<IndexNewMaterialsCommand, int>
 {
     public async Task<int> HandleAsync(IndexNewMaterialsCommand command, CancellationToken cancellationToken)
     {
@@ -85,13 +88,29 @@ internal sealed class IndexNewMaterialsHandler(
 
         foreach (var material in stored.Where(item => !known.Contains(item.Id)))
         {
-            added += await dispatcher
-                .SendAsync(new IndexMaterialCommand(material.Id), cancellationToken)
-                .ConfigureAwait(false);
+            cancellationToken.ThrowIfCancellationRequested();
+
+            try
+            {
+                added += await dispatcher
+                    .SendAsync(new IndexMaterialCommand(material.Id), cancellationToken)
+                    .ConfigureAwait(false);
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                throw;
+            }
+            catch (Exception exception)
+            {
+                IndexingFailed(logger, material.Id, exception);
+            }
         }
 
         return added;
     }
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "Indexing material {MaterialId} failed")]
+    private static partial void IndexingFailed(ILogger logger, Guid materialId, Exception exception);
 }
 
 public sealed record EmbedPendingChunksCommand(int Limit) : ICommand<int>;
