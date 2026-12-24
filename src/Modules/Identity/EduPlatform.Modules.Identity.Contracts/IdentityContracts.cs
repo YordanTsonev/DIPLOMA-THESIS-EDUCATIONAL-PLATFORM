@@ -28,6 +28,16 @@ public sealed record PagedResult<T>(IReadOnlyList<T> Items, int Page, int PageSi
 /// The result of a successful sign-in or refresh. The refresh token is returned separately so
 /// the API can place it in a cookie the browser's JavaScript cannot read.
 /// </summary>
+public sealed record AccessKeyDto(
+    Guid Id,
+    string Name,
+    DateTimeOffset CreatedAt,
+    DateTimeOffset ExpiresAt,
+    DateTimeOffset? LastUsedAt,
+    bool IsRevoked);
+
+public sealed record IssuedAccessKeyDto(Guid Id, string Name, string Key, DateTimeOffset ExpiresAt);
+
 public sealed record AuthenticationResult(
     string AccessToken,
     DateTimeOffset AccessTokenExpiresAt,
