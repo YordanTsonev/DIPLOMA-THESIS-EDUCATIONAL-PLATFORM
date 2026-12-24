@@ -130,6 +130,12 @@ export const routes: Routes = [
             title: 'Класове — EduPlatform',
           },
           {
+            path: 'classes/:classId',
+            loadComponent: () =>
+              import('./features/school/class-detail').then((m) => m.SchoolClassDetailComponent),
+            title: 'Клас — EduPlatform',
+          },
+          {
             path: 'timetable',
             loadComponent: () =>
               import('./features/school/timetable').then((m) => m.TimetableComponent),
@@ -228,6 +234,12 @@ export const routes: Routes = [
             loadComponent: () =>
               import('./features/school/classes').then((m) => m.SchoolClassesComponent),
             title: 'Класове — EduPlatform',
+          },
+          {
+            path: 'classes/:classId',
+            loadComponent: () =>
+              import('./features/school/class-detail').then((m) => m.SchoolClassDetailComponent),
+            title: 'Клас — EduPlatform',
           },
           {
             path: 'calendar',

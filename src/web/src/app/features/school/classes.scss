@@ -48,11 +48,6 @@
     border-color: var(--ep-accent);
     transform: translateY(-1px);
   }
-
-  &.is-selected {
-    border-color: var(--ep-accent);
-    box-shadow: inset 0 0 0 1px var(--ep-accent);
-  }
 }
 
 .class-name {
@@ -65,45 +60,4 @@
 .class-meta {
   font-size: 0.8125rem;
   color: var(--ep-muted);
-}
-
-.subject-list {
-  list-style: none;
-  margin: 0 0 20px;
-  padding: 0;
-  display: grid;
-  gap: 6px;
-
-  li {
-    display: flex;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 8px 12px;
-    border: 1px solid var(--ep-line);
-    border-radius: 8px;
-    font-size: 0.9375rem;
-  }
-}
-
-.inline-form {
-  display: flex;
-  gap: 12px;
-  align-items: flex-end;
-  flex-wrap: wrap;
-  margin-bottom: 16px;
-  padding-bottom: 16px;
-  border-bottom: 1px solid var(--ep-line);
-
-  .ep-field {
-    margin-bottom: 0;
-  }
-
-  .grow {
-    flex: 1;
-    min-width: 180px;
-  }
-
-  .narrow {
-    width: 90px;
-  }
 }
