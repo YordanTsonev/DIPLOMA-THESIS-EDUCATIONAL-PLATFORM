@@ -1,7 +1,9 @@
 using System.Globalization;
+using EduPlatform.Api.Authentication;
 using EduPlatform.Api.Authorization;
 using EduPlatform.Api.Configuration;
 using EduPlatform.Api.Endpoints;
+using EduPlatform.Api.Mcp;
 using EduPlatform.Api.Hosting;
 using EduPlatform.Api.Hubs;
 using EduPlatform.Api.Middleware;
@@ -88,7 +90,13 @@ try
         ?? throw new InvalidOperationException("The 'Jwt' configuration section is missing.");
 
     builder.Services
+        .AddMcpServer()
+        .WithHttpTransport()
+        .WithTools<EduPlatformTools>();
+
+    builder.Services
         .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+        .AddScheme<AccessKeyOptions, AccessKeyAuthenticationHandler>(AccessKeyDefaults.Scheme, null)
         .AddJwtBearer(options =>
         {
             options.TokenValidationParameters = new TokenValidationParameters
@@ -138,6 +146,17 @@ try
             _ => new FixedWindowRateLimiterOptions
             {
                 PermitLimit = 5,
+                Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 0,
+            }));
+
+        options.AddPolicy(McpEndpoint.RateLimitPolicy, context => RateLimitPartition.GetFixedWindowLimiter(
+            context.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value
+                ?? context.Connection.RemoteIpAddress?.ToString()
+                ?? "anonymous",
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 120,
                 Window = TimeSpan.FromMinutes(1),
                 QueueLimit = 0,
             }));
@@ -241,6 +260,10 @@ try
         Predicate = check => check.Tags.Contains("ready"),
         ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse,
     }).AllowAnonymous();
+
+    app.MapMcp("/mcp")
+        .RequireAuthorization(AuthorizationPolicies.McpAccess)
+        .RequireRateLimiting(McpEndpoint.RateLimitPolicy);
 
     app.MapSystemEndpoints();
     app.MapAuthEndpoints();
