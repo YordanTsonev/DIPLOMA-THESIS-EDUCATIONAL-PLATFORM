@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Text;
@@ -112,6 +113,26 @@ public sealed class McpEndpointTests(McpFactory factory) : IClassFixture<McpFact
 
         key.LastUsedAt.ShouldNotBeNull();
         repository.Saved.ShouldBeTrue();
+    }
+
+    /// <summary>
+    /// The transport runs with sessions, so the handshake hands back an identifier the client
+    /// quotes on every later call. Without one the server would answer each request on its own
+    /// and refuse the event stream a client opens for messages the server starts.
+    /// </summary>
+    [Fact]
+    public async Task The_handshake_opens_a_session()
+    {
+        var (user, key) = Owner();
+
+        using var client = factory.With(new FakeUserRepository(user, key));
+
+        var response = await client.SendAsync(Handshake(Secret));
+
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        response.Headers.TryGetValues("Mcp-Session-Id", out var session).ShouldBeTrue();
+        session.ShouldNotBeNull();
+        session.First().ShouldNotBeNullOrWhiteSpace();
     }
 
     [Fact]
