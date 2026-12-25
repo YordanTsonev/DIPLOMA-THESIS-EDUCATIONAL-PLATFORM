@@ -13,7 +13,14 @@ internal sealed class SchoolStructureReadStore(SchoolStructureDbContext dbContex
         await dbContext.AcademicYears
             .AsNoTracking()
             .OrderByDescending(year => year.StartsOn)
-            .Select(year => new AcademicYearDto(year.Id, year.Name, year.StartsOn, year.EndsOn, year.IsCurrent))
+            .Select(year => new AcademicYearDto(
+                year.Id,
+                year.Name,
+                year.StartsOn,
+                year.EndsOn,
+                year.IsCurrent,
+                year.FirstTermEndsOn,
+                year.SecondTermStartsOn))
             .ToListAsync(cancellationToken)
             .ConfigureAwait(false);
 
@@ -559,4 +566,30 @@ internal sealed class SchoolStructureReadStore(SchoolStructureDbContext dbContex
 
 
 
+
+    public async Task<AcademicYearDto?> FindCurrentAcademicYearAsync(
+        CancellationToken cancellationToken = default) =>
+        await dbContext.AcademicYears
+            .AsNoTracking()
+            .Where(year => year.IsCurrent)
+            .Select(year => new AcademicYearDto(
+                year.Id,
+                year.Name,
+                year.StartsOn,
+                year.EndsOn,
+                year.IsCurrent,
+                year.FirstTermEndsOn,
+                year.SecondTermStartsOn))
+            .FirstOrDefaultAsync(cancellationToken)
+            .ConfigureAwait(false);
+
+    public async Task<int?> ResolveTermAsync(DateOnly day, CancellationToken cancellationToken = default)
+    {
+        var year = await dbContext.AcademicYears
+            .AsNoTracking()
+            .FirstOrDefaultAsync(item => item.StartsOn <= day && item.EndsOn >= day, cancellationToken)
+            .ConfigureAwait(false);
+
+        return year?.TermFor(day);
+    }
 }

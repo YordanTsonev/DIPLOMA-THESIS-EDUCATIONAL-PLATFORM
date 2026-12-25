@@ -5,7 +5,9 @@ public sealed record AcademicYearDto(
     string Name,
     DateOnly StartsOn,
     DateOnly EndsOn,
-    bool IsCurrent);
+    bool IsCurrent,
+    DateOnly? FirstTermEndsOn = null,
+    DateOnly? SecondTermStartsOn = null);
 
 public sealed record SubjectDto(Guid Id, string Name, string Code, bool IsActive);
 
@@ -110,4 +112,8 @@ public interface ISchoolDirectory
     Task<IReadOnlyList<ClassStudentDto>> ListClassStudentsAsync(
         Guid schoolClassId,
         CancellationToken cancellationToken = default);
+
+    Task<AcademicYearDto?> FindCurrentAcademicYearAsync(CancellationToken cancellationToken = default);
+
+    Task<int?> ResolveTermAsync(DateOnly day, CancellationToken cancellationToken = default);
 }
