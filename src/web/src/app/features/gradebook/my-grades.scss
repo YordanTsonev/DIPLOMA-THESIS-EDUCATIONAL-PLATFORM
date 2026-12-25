@@ -35,10 +35,6 @@
   background: var(--ep-surface-alt);
 }
 
-.subject-row.is-active {
-  background: var(--ep-head);
-}
-
 .subject-row .name {
   font-weight: 500;
 }
@@ -47,50 +43,5 @@
   font-family: var(--ep-serif);
   font-size: 1.125rem;
   font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-
-.detail-title {
-  margin: 0 0 16px;
-  font-size: 1.3rem;
-}
-
-.grade-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 10px;
-}
-
-.grade-list li {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 12px 14px;
-  border: 1px solid var(--ep-line);
-  border-radius: 10px;
-}
-
-.grade-body {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.grade-reason {
-  font-size: 0.9375rem;
-  font-weight: 500;
-}
-
-.grade-comment {
-  font-size: 0.8125rem;
-}
-
-.grade-date {
-  flex: 0 0 auto;
-  font-size: 0.8125rem;
   font-variant-numeric: tabular-nums;
 }

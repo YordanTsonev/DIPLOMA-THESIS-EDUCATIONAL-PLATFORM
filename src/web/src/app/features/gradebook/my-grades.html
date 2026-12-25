@@ -37,11 +37,7 @@
           </thead>
           <tbody>
             @for (subject of data.subjects; track subject.teachingAssignmentId) {
-              <tr
-                class="subject-row"
-                [class.is-active]="selected()?.teachingAssignmentId === subject.teachingAssignmentId"
-                (click)="select(subject)"
-              >
+              <tr class="subject-row" (click)="open(subject)">
                 <td class="name">{{ subject.subjectName }}</td>
                 <td>
                   @if (current(subject.grades).length === 0) {
@@ -102,39 +98,4 @@
       </div>
     </section>
   }
-}
-
-@if (selected(); as subject) {
-  <section class="ep-card">
-    <h2 class="detail-title">{{ subject.subjectName }}</h2>
-
-    @if (subject.grades.length === 0) {
-      <p class="ep-muted">По този предмет още нямате оценки.</p>
-    } @else {
-      <ul class="grade-list">
-        @for (grade of subject.grades; track grade.id) {
-          <li>
-            <span class="ep-mark ep-mark-big" [attr.data-band]="band(grade.value)">
-              {{ grade.value | number: '1.0-2' }}
-            </span>
-            <div class="grade-body">
-              <span class="grade-reason">
-                @if (grade.kind === 'Current') {
-                  {{ reasonLabels[grade.reason] ?? grade.reason }}
-                } @else {
-                  <span class="ep-chip is-wait is-small">{{ kindLabels[grade.kind] }}</span>
-                }
-              </span>
-              @if (grade.comment) {
-                <span class="grade-comment ep-muted">{{ grade.comment }}</span>
-              } @else {
-                <span class="ep-muted">без коментар</span>
-              }
-            </div>
-            <span class="grade-date ep-muted">{{ grade.givenAt | date: 'dd.MM.yyyy' }}</span>
-          </li>
-        }
-      </ul>
-    }
-  </section>
 }
