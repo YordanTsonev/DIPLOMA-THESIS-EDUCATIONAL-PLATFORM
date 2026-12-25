@@ -19,7 +19,7 @@ export class CountComponent {
 
   readonly value = input.required<number | null>();
   readonly decimals = input(0);
-  readonly duration = input(900);
+  readonly duration = input(650);
 
   private readonly current = signal(0);
   private frame = 0;

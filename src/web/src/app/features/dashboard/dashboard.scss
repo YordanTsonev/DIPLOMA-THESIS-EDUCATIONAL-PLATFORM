@@ -491,69 +491,11 @@
   z-index: 2;
 }
 
-@keyframes dash-bar {
-  from {
-    transform: scaleY(0);
-  }
-
-  to {
-    transform: scaleY(1);
-  }
-}
-
-@keyframes dash-drop {
-  0% {
-    opacity: 0;
-    transform: translateY(-14px);
-  }
-
-  70% {
-    opacity: 1;
-    transform: translateY(3px);
-  }
-
-  100% {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@keyframes dash-slide {
-  from {
-    opacity: 0;
-    transform: translateX(-8px);
-  }
-
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-.stat::before {
-  transform-origin: bottom;
-  animation: dash-bar 320ms cubic-bezier(0.22, 0.61, 0.36, 1) 160ms backwards;
-}
-
-.stat-value {
-  animation: dash-drop 420ms cubic-bezier(0.34, 1.3, 0.64, 1) 240ms backwards;
-}
-
-.stat-label {
-  animation: dash-slide 300ms ease-out 400ms backwards;
-}
-
 .fill {
   transition: width 520ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .stat::before,
-  .stat-value,
-  .stat-label {
-    animation: none;
-  }
-
   .is-link:hover {
     transform: none;
   }
