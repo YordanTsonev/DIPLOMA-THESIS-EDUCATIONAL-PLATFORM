@@ -205,6 +205,124 @@
     }
   </section>
 
+} @else if (isParent()) {
+  <section class="stats">
+    <article class="stat is-link" data-tone="ink">
+      <a class="stretch" routerLink="/parent/children" aria-label="Моите деца"></a>
+      <p class="stat-value">{{ childRows().length }}</p>
+      <p class="stat-label">{{ childRows().length === 1 ? 'дете' : 'деца' }}</p>
+    </article>
+
+    <article class="stat is-link" [attr.data-tone]="childrenDue() > 0 ? 'brass' : 'pass'">
+      <a class="stretch" routerLink="/parent/children" aria-label="Непредадени домашни"></a>
+      <p class="stat-value">{{ childrenDue() }}</p>
+      <p class="stat-label">непредадени домашни</p>
+    </article>
+
+    <article class="stat is-link" [attr.data-tone]="childrenUnexcused() > 0 ? 'fail' : 'plain'">
+      <a class="stretch" routerLink="/parent/children" aria-label="Неизвинени отсъствия"></a>
+      <p class="stat-value">{{ childrenUnexcused() }}</p>
+      <p class="stat-label">неизвинени отсъствия</p>
+    </article>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <p class="eyebrow">Моите деца</p>
+      <a class="see-all" routerLink="/parent/children">Подробно →</a>
+    </div>
+
+    @if (loading()) {
+      <div class="ep-card empty-tile"><p class="ep-muted">Зареждане…</p></div>
+    } @else if (childRows().length === 0) {
+      <div class="ep-card empty-tile">
+        <p class="ep-muted">Още нямате свързани деца. Обърнете се към училището.</p>
+      </div>
+    } @else {
+      <div class="cards">
+        @for (row of childRows(); track row.child.studentUserId) {
+          <article class="ep-card tile is-link">
+            <a class="stretch" routerLink="/parent/children" [attr.aria-label]="row.child.fullName"></a>
+            <p class="when">{{ row.child.schoolClassName ?? 'без клас' }}</p>
+            <h2>{{ row.child.fullName }}</h2>
+
+            <div class="child-facts">
+              <span class="mark" [attr.data-band]="row.average === null ? 'none' : band(row.average)">
+                {{ row.average === null ? '—' : (row.average | number: '1.2-2') }}
+              </span>
+              <span class="meta ep-muted">
+                {{ row.due }} непредадени · {{ row.unexcused }} неизвинени
+              </span>
+            </div>
+          </article>
+        }
+      </div>
+    }
+  </section>
+} @else if (isAdmin()) {
+  <section class="stats">
+    <article class="stat is-link" data-tone="ink">
+      <a class="stretch" routerLink="/admin/users" aria-label="Потребители"></a>
+      <p class="stat-value">{{ userCount() ?? '—' }}</p>
+      <p class="stat-label">потребители</p>
+    </article>
+
+    <article class="stat is-link" data-tone="plain">
+      <a class="stretch" routerLink="/admin/classes" aria-label="Класове"></a>
+      <p class="stat-value">{{ classCount() ?? '—' }}</p>
+      <p class="stat-label">класа</p>
+    </article>
+
+    <article class="stat is-link" data-tone="plain">
+      <a class="stretch" routerLink="/admin/subjects" aria-label="Предмети"></a>
+      <p class="stat-value">{{ subjectCount() ?? '—' }}</p>
+      <p class="stat-label">предмета</p>
+    </article>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <p class="eyebrow">Състояние</p>
+      <a class="see-all" routerLink="/admin/system">Подробно →</a>
+    </div>
+
+    @if (loading()) {
+      <div class="ep-card empty-tile"><p class="ep-muted">Зареждане…</p></div>
+    } @else if (health() === null) {
+      <div class="ep-card empty-tile"><p class="ep-muted">Състоянието не можа да се прочете.</p></div>
+    } @else {
+      <div class="ep-card rows is-link">
+        <a class="stretch" routerLink="/admin/system" aria-label="Състояние на системата"></a>
+        <div class="row">
+          <span class="chip" [class.is-ok]="healthy()" [class.is-bad]="!healthy()">
+            {{ healthy() ? 'Всичко работи' : 'Има проблем' }}
+          </span>
+          <div class="grow"></div>
+        </div>
+
+        @for (entry of healthRows(); track entry[0]) {
+          <div class="row">
+            <div class="grow">
+              <p class="t">{{ entry[0] }}</p>
+            </div>
+            <span class="when-small ep-muted">{{ entry[1].status }}</span>
+          </div>
+        }
+      </div>
+    }
+  </section>
+
+  <section>
+    <div class="section-head">
+      <p class="eyebrow">Бързи действия</p>
+    </div>
+    <div class="quick">
+      <a class="ep-card quick-tile" routerLink="/admin/users">Потребители</a>
+      <a class="ep-card quick-tile" routerLink="/admin/classes">Класове</a>
+      <a class="ep-card quick-tile" routerLink="/admin/subjects">Предмети</a>
+      <a class="ep-card quick-tile" routerLink="/admin/calendar">Календар</a>
+    </div>
+  </section>
 } @else {
   <section class="ep-card">
     @if (user(); as current) {

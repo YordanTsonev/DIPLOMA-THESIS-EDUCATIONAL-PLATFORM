@@ -575,3 +575,37 @@
     position: static;
   }
 }
+
+.child-facts {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.child-facts .mark[data-band='none'] {
+  background: var(--ep-surface-alt);
+  color: var(--ep-muted);
+}
+
+.quick {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+}
+
+.quick-tile {
+  display: block;
+  padding: 18px 16px;
+  text-decoration: none;
+  font-weight: 600;
+  color: var(--ep-ink);
+  transition:
+    transform 160ms ease,
+    border-color 160ms ease;
+}
+
+.quick-tile:hover {
+  transform: translateY(-2px);
+  border-color: var(--ep-brass);
+}
