@@ -55,6 +55,22 @@ export interface PagedResult<T> {
   readonly totalPages: number;
 }
 
+export interface AccessKey {
+  readonly id: string;
+  readonly name: string;
+  readonly createdAt: string;
+  readonly expiresAt: string;
+  readonly lastUsedAt: string | null;
+  readonly isRevoked: boolean;
+}
+
+export interface IssuedAccessKey {
+  readonly id: string;
+  readonly name: string;
+  readonly key: string;
+  readonly expiresAt: string;
+}
+
 /** Where each role lands after signing in. */
 export const HOME_ROUTE: Readonly<Record<UserRole, string>> = {
   [UserRole.Student]: '/student',

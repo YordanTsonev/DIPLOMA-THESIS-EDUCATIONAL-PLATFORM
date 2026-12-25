@@ -25,3 +25,92 @@
     }
   </div>
 </section>
+
+<section class="ep-card">
+  <p class="ep-eyebrow">Достъп за приложения</p>
+  <h2>Ключове</h2>
+  <p class="ep-muted lead">
+    С ключ свързвате външно приложение — например асистент — с данните си тук. То вижда точно
+    това, което виждате и вие, и нищо повече.
+  </p>
+
+  @if (keyError(); as message) {
+    <p class="ep-alert is-error" role="alert">{{ message }}</p>
+  }
+
+  @if (issued(); as fresh) {
+    <div class="fresh">
+      <p class="fresh-title">Копирайте ключа сега — после няма да се покаже отново.</p>
+      <div class="secret">
+        <code>{{ fresh.key }}</code>
+        <button class="ep-button" type="button" (click)="copy(fresh.key)">
+          {{ copied() ? 'Копиран' : 'Копиране' }}
+        </button>
+      </div>
+    </div>
+  }
+
+  <form class="new-key" [formGroup]="keyForm" (ngSubmit)="issue()" novalidate>
+    <div class="ep-field grow">
+      <label for="keyname">Име на ключа</label>
+      <input id="keyname" formControlName="name" maxlength="60" placeholder="Асистент на лаптопа" />
+    </div>
+    <button class="ep-button" type="submit" [disabled]="busy()">Създаване</button>
+  </form>
+
+  @if (keysLoading()) {
+    <p class="ep-muted empty">Зареждане…</p>
+  } @else if (keys().length === 0) {
+    <p class="ep-muted empty">Още нямате ключове.</p>
+  } @else {
+    <div class="ep-scroll">
+      <table class="ep-table">
+        <thead>
+          <tr>
+            <th scope="col">Име</th>
+            <th scope="col">Създаден</th>
+            <th scope="col">Последно ползван</th>
+            <th scope="col">Валиден до</th>
+            <th scope="col">Състояние</th>
+            <th scope="col"></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (key of keys(); track key.id) {
+            <tr>
+              <td>{{ key.name }}</td>
+              <td>{{ key.createdAt | date: 'shortDate' }}</td>
+              <td>
+                @if (key.lastUsedAt) {
+                  {{ key.lastUsedAt | date: 'short' }}
+                } @else {
+                  <span class="ep-muted">не е ползван</span>
+                }
+              </td>
+              <td>{{ key.expiresAt | date: 'shortDate' }}</td>
+              <td>
+                @if (state(key) === 'активен') {
+                  <span class="ep-chip is-ok is-small">активен</span>
+                } @else {
+                  <span class="ep-chip is-bad is-small">{{ state(key) }}</span>
+                }
+              </td>
+              <td>
+                @if (!key.isRevoked) {
+                  <button
+                    class="ep-button ep-button-secondary"
+                    type="button"
+                    [disabled]="busy()"
+                    (click)="revoke(key)"
+                  >
+                    Отнемане
+                  </button>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>

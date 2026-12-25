@@ -3,8 +3,10 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import {
+  AccessKey,
   AuthenticationResponse,
   HOME_ROUTE,
+  IssuedAccessKey,
   LoginRequest,
   RegisterRequest,
   User,
@@ -94,6 +96,18 @@ export class AuthService {
     );
 
     this.apply(response);
+  }
+
+  accessKeys(): Promise<AccessKey[]> {
+    return firstValueFrom(this.http.get<AccessKey[]>('/api/v1/auth/keys'));
+  }
+
+  issueAccessKey(name: string): Promise<IssuedAccessKey> {
+    return firstValueFrom(this.http.post<IssuedAccessKey>('/api/v1/auth/keys', { name }));
+  }
+
+  revokeAccessKey(keyId: string): Promise<void> {
+    return firstValueFrom(this.http.delete<void>(`/api/v1/auth/keys/${keyId}`));
   }
 
   async logout(): Promise<void> {
