@@ -142,7 +142,8 @@ internal sealed class GradebookReadStore(
             grade.Kind.ToString(),
             grade.Reason.ToString(),
             grade.Comment,
-            grade.GivenAt)).ToList();
+            grade.GivenAt,
+            grade.TermNumber)).ToList();
     }
 
     private async Task<IReadOnlyList<AbsenceDto>> MapAbsencesAsync(

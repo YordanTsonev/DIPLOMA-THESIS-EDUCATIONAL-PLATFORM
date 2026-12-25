@@ -10,7 +10,8 @@ public sealed record GradeDto(
     string Kind,
     string Reason,
     string? Comment,
-    DateTimeOffset GivenAt);
+    DateTimeOffset GivenAt,
+    int? TermNumber = null);
 
 public sealed record AbsenceDto(
     Guid Id,
@@ -23,6 +24,12 @@ public sealed record AbsenceDto(
     string Kind,
     string? Note);
 
+public sealed record TermPerformanceDto(
+    int Number,
+    IReadOnlyList<GradeDto> CurrentGrades,
+    GradeDto? TermGrade,
+    decimal? Average);
+
 public sealed record SubjectPerformanceDto(
     Guid TeachingAssignmentId,
     string SubjectName,
@@ -30,7 +37,9 @@ public sealed record SubjectPerformanceDto(
     decimal? Average,
     int UnexcusedAbsences,
     int ExcusedAbsences,
-    int LateArrivals);
+    int LateArrivals,
+    IReadOnlyList<TermPerformanceDto> Terms,
+    GradeDto? AnnualGrade);
 
 public sealed record StudentReportDto(
     Guid StudentUserId,
