@@ -595,3 +595,87 @@ app-shell router-outlet {
 app-shell main > * {
   display: contents;
 }
+
+@keyframes ep-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ep-card,
+  .stat {
+    animation: ep-rise 280ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  }
+
+  .stats > *:nth-child(2),
+  .cards > *:nth-child(2),
+  .quick > *:nth-child(2) {
+    animation-delay: 60ms;
+  }
+
+  .stats > *:nth-child(3),
+  .cards > *:nth-child(3),
+  .quick > *:nth-child(3) {
+    animation-delay: 120ms;
+  }
+
+  .cards > *:nth-child(n + 4),
+  .quick > *:nth-child(n + 4) {
+    animation-delay: 180ms;
+  }
+
+  .ep-card.is-link,
+  .stat.is-link {
+    transition:
+      transform 180ms cubic-bezier(0.22, 0.61, 0.36, 1),
+      border-color 180ms ease,
+      box-shadow 180ms ease;
+  }
+
+  .ep-card.is-link:hover,
+  .stat.is-link:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 22px rgb(28 31 38 / 0.1);
+  }
+
+  .ep-button,
+  .ep-button-secondary,
+  .ep-button-danger {
+    transition:
+      transform 120ms ease,
+      background 140ms ease,
+      border-color 140ms ease;
+  }
+
+  .ep-button:active,
+  .ep-button-secondary:active,
+  .ep-button-danger:active {
+    transform: scale(0.97);
+  }
+
+  .ep-tab,
+  .ep-chip {
+    transition:
+      background 160ms ease,
+      color 160ms ease,
+      border-color 160ms ease;
+  }
+
+  .ep-table tbody tr {
+    transition: background 140ms ease;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ep-card,
+  .stat {
+    animation: none;
+  }
+}
