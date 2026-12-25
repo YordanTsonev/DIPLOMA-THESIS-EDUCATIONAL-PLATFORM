@@ -139,3 +139,44 @@ h2 {
     min-width: 200px;
   }
 }
+
+.value {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 14px;
+  border: 1px solid var(--ep-line);
+  border-radius: var(--ep-radius-control);
+  background: var(--ep-surface-alt);
+  margin-bottom: 16px;
+}
+
+.value-label {
+  font-size: 0.8125rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ep-muted);
+}
+
+.value code {
+  flex: 1 1 220px;
+  font-family: var(--ep-sans);
+  font-size: 0.9375rem;
+  word-break: break-all;
+  color: var(--ep-text);
+}
+
+.steps {
+  margin: 0 0 16px;
+  padding-left: 22px;
+  display: grid;
+  gap: 8px;
+  color: var(--ep-text);
+  line-height: 1.55;
+}
+
+.footnote {
+  margin: 0;
+  font-size: 0.875rem;
+}

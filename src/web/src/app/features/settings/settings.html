@@ -43,8 +43,8 @@
       <p class="fresh-title">Копирайте ключа сега — после няма да се покаже отново.</p>
       <div class="secret">
         <code>{{ fresh.key }}</code>
-        <button class="ep-button" type="button" (click)="copy(fresh.key)">
-          {{ copied() ? 'Копиран' : 'Копиране' }}
+        <button class="ep-button" type="button" (click)="copy(fresh.key, 'secret')">
+          {{ copied() === 'secret' ? 'Копиран' : 'Копиране' }}
         </button>
       </div>
     </div>
@@ -113,4 +113,44 @@
       </table>
     </div>
   }
+</section>
+
+<section class="ep-card">
+  <p class="ep-eyebrow">Достъп за приложения</p>
+  <h2>Свързване с Claude</h2>
+  <p class="ep-muted lead">
+    Създайте ключ отгоре, след това го въведете в Claude веднъж. Оттам нататък питате на
+    български — „какви оценки имам по математика“ — и отговорът идва от вашите данни тук.
+  </p>
+
+  <div class="value">
+    <span class="value-label">Адрес на платформата</span>
+    <code>{{ mcpUrl }}</code>
+    <button class="ep-button-secondary" type="button" (click)="copy(mcpUrl, 'url')">
+      {{ copied() === 'url' ? 'Копиран' : 'Копиране' }}
+    </button>
+  </div>
+
+  @if (isLocal) {
+    <p class="ep-alert is-warning" role="note">
+      Това е локален адрес. Claude се свързва от своите сървъри, а не от този компютър, затова
+      локален адрес не може да бъде достигнат. Свързването работи, след като платформата е
+      публикувана на свой адрес с HTTPS.
+    </p>
+  }
+
+  <ol class="steps">
+    <li>В Claude отворете <strong>Настройки</strong> и след това <strong>Конектори</strong>.</li>
+    <li>Натиснете <strong>Добавяне на собствен конектор</strong>.</li>
+    <li>Поставете адреса отгоре и продължете.</li>
+    <li>
+      За начин на влизане изберете <strong>API ключ</strong>, а за изпращане —
+      <strong>Authorization: Bearer</strong>. Поставете ключа и запишете.
+    </li>
+  </ol>
+
+  <p class="ep-muted footnote">
+    Ключът носи вашите права. Ако го дадете на друг, той вижда вашите данни — затова го
+    отнемете отгоре, ако сте го споделили или изгубили.
+  </p>
 </section>

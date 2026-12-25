@@ -30,8 +30,14 @@ export class SettingsComponent implements OnInit {
   protected readonly issued = signal<IssuedAccessKey | null>(null);
   protected readonly keysLoading = signal(false);
   protected readonly busy = signal(false);
-  protected readonly copied = signal(false);
+  protected readonly copied = signal<string | null>(null);
   protected readonly keyError = signal<string | null>(null);
+
+  protected readonly mcpUrl = `${window.location.origin}/mcp`;
+
+  protected readonly isLocal = ['localhost', '127.0.0.1', '[::1]'].includes(
+    window.location.hostname,
+  );
 
   protected readonly keyForm = this.formBuilder.nonNullable.group({
     name: ['', [Validators.required, Validators.maxLength(60)]],
@@ -74,7 +80,7 @@ export class SettingsComponent implements OnInit {
     this.busy.set(true);
     this.keyError.set(null);
     this.issued.set(null);
-    this.copied.set(false);
+    this.copied.set(null);
 
     try {
       this.issued.set(await this.auth.issueAccessKey(this.keyForm.getRawValue().name.trim()));
@@ -106,12 +112,12 @@ export class SettingsComponent implements OnInit {
     }
   }
 
-  protected async copy(secret: string): Promise<void> {
+  protected async copy(value: string, slot: string): Promise<void> {
     try {
-      await navigator.clipboard.writeText(secret);
-      this.copied.set(true);
+      await navigator.clipboard.writeText(value);
+      this.copied.set(slot);
     } catch {
-      this.copied.set(false);
+      this.copied.set(null);
     }
   }
 }
