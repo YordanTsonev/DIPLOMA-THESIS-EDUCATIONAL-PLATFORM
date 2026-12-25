@@ -228,6 +228,10 @@ An access token from the browser lives fifteen minutes, which is useless to a de
 an MCP client authenticates with a long-lived access key instead. Keys are issued per user, named,
 valid for a year, and stored only as a SHA-256 hash — the secret is shown once, at creation.
 
+Every signed-in user manages their own keys under **Settings → Достъп за приложения**: the screen
+names a key, shows the secret once with a copy button, lists what each key was last used for, and
+revokes one immediately. The same thing over HTTP:
+
 ```bash
 # sign in first, then issue a key with the access token
 curl -X POST http://localhost:5000/api/v1/auth/keys \
