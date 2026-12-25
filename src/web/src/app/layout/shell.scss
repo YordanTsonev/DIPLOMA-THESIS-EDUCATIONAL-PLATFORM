@@ -81,11 +81,83 @@
   border-top: 1px solid rgb(255 255 255 / 0.1);
 }
 
+.sidebar-account {
+  position: relative;
+}
+
 .who-block {
   display: flex;
   align-items: center;
   gap: 10px;
   min-width: 0;
+  width: 100%;
+  font: inherit;
+  text-align: left;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  color: inherit;
+  padding: 6px 8px;
+  margin: 0 -8px;
+  border-radius: var(--ep-radius-control);
+  transition: background 160ms ease;
+}
+
+.who-block:hover {
+  background: rgb(255 255 255 / 0.06);
+}
+
+.caret {
+  margin-left: auto;
+  font-size: 0.75rem;
+  color: var(--ep-nav-soft);
+  transition: transform 200ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.who-block[aria-expanded='true'] .caret {
+  transform: rotate(180deg);
+}
+
+.account-menu {
+  left: 0;
+  right: 0;
+  bottom: calc(100% + 8px);
+  display: grid;
+  overflow: hidden;
+}
+
+.menu-mail {
+  margin: 0;
+  padding: 11px 14px;
+  font-size: 0.75rem;
+  color: var(--ep-muted);
+  border-bottom: 1px solid var(--ep-line-soft);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.account-menu a,
+.account-menu .menu-out {
+  font: inherit;
+  font-size: 0.9375rem;
+  text-align: left;
+  text-decoration: none;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  padding: 11px 14px;
+  color: var(--ep-text);
+  transition: background 140ms ease;
+}
+
+.account-menu a:hover,
+.account-menu .menu-out:hover {
+  background: var(--ep-surface-alt);
+}
+
+.account-menu .menu-out {
+  color: var(--ep-fail);
+  border-top: 1px solid var(--ep-line-soft);
 }
 
 .who-text {
@@ -106,33 +178,6 @@
 .who-role {
   font-size: 0.75rem;
   color: var(--ep-nav-soft);
-}
-
-.who-actions {
-  display: flex;
-  gap: 14px;
-  margin-top: 10px;
-}
-
-.who-link {
-  font: inherit;
-  font-size: 0.8125rem;
-  padding: 0;
-  background: none;
-  border: 0;
-  cursor: pointer;
-  text-decoration: none;
-  color: var(--ep-nav-soft);
-  border-bottom: 1px solid transparent;
-  transition:
-    color 140ms ease,
-    border-color 140ms ease;
-}
-
-.who-link:hover,
-.who-link.is-active {
-  color: var(--ep-nav-ink);
-  border-bottom-color: var(--ep-brass);
 }
 
 .where {
@@ -188,11 +233,6 @@
   align-items: center;
   gap: 12px;
   margin-left: auto;
-}
-
-.account .who {
-  font-size: 0.875rem;
-  font-weight: 500;
 }
 
 .avatar {
@@ -253,18 +293,11 @@ main {
 }
 
 .panel {
-  animation: ep-pop 180ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
-  position: absolute;
   right: 0;
   top: calc(100% + 8px);
   width: min(340px, calc(100vw - 32px));
   max-height: 60vh;
   overflow-y: auto;
-  background: var(--ep-surface);
-  border: 1px solid var(--ep-line);
-  border-radius: var(--ep-radius);
-  box-shadow: 0 12px 28px rgb(28 31 38 / 0.14);
-  z-index: 30;
 }
 
 .panel-head {
@@ -473,43 +506,6 @@ main {
   }
 }
 
-.icon-button {
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  flex: none;
-  border: 1px solid var(--ep-line-strong);
-  border-radius: var(--ep-radius-control);
-  background: var(--ep-surface);
-  color: var(--ep-ink);
-  font-size: 1rem;
-  line-height: 1;
-  text-decoration: none;
-  transition:
-    border-color 140ms ease,
-    background 140ms ease;
-
-  &:hover,
-  &.is-active {
-    border-color: var(--ep-brass);
-    background: var(--ep-head);
-    color: var(--ep-ink);
-  }
-}
-
-@keyframes ep-pop {
-  from {
-    opacity: 0;
-    transform: translateY(-6px) scale(0.98);
-  }
-
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
 @keyframes ep-slide-up {
   from {
     opacity: 0;
@@ -523,7 +519,7 @@ main {
 }
 
 .badge {
-  animation: ep-pop 200ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  animation: ep-slide-up 200ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
 }
 
 .avatar {
@@ -540,12 +536,11 @@ main {
   }
 
   .tabbar .is-active::after {
-    animation: ep-pop 220ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+    animation: ep-slide-up 220ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .panel,
   .badge,
   .more-sheet,
   .tabbar .is-active::after {

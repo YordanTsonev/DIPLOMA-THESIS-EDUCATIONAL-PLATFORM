@@ -25,6 +25,10 @@ interface NavItem {
   imports: [RouterOutlet, RouterLink, RouterLinkActive, DatePipe],
   styleUrl: './shell.scss',
   templateUrl: './shell.html',
+  host: {
+    '(document:click)': 'closeAccount()',
+    '(document:keydown.escape)': 'closeAccount()',
+  },
 })
 export class ShellComponent implements OnInit {
   private readonly auth = inject(AuthService);
@@ -51,6 +55,7 @@ export class ShellComponent implements OnInit {
   protected readonly secondary = computed(() => this.navigation().slice(TAB_COUNT));
 
   protected readonly moreOpen = signal(false);
+  protected readonly accountOpen = signal(false);
 
   private readonly url = toSignal(
     this.router.events.pipe(
@@ -85,6 +90,15 @@ export class ShellComponent implements OnInit {
       .map((part) => part[0].toUpperCase())
       .join('');
   });
+
+  protected toggleAccount(event: Event): void {
+    event.stopPropagation();
+    this.accountOpen.set(!this.accountOpen());
+  }
+
+  protected closeAccount(): void {
+    this.accountOpen.set(false);
+  }
 
   protected toggleMore(): void {
     this.moreOpen.set(!this.moreOpen());
