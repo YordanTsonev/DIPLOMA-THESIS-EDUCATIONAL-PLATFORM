@@ -32,6 +32,9 @@ export class SettingsComponent implements OnInit {
   protected readonly busy = signal(false);
   protected readonly copied = signal<string | null>(null);
   protected readonly keyError = signal<string | null>(null);
+  protected readonly checking = signal(false);
+  protected readonly checkResult = signal<string | null>(null);
+  protected readonly checkOk = signal(false);
 
   protected readonly mcpUrl = `${window.location.origin}/mcp`;
 
@@ -81,6 +84,7 @@ export class SettingsComponent implements OnInit {
     this.keyError.set(null);
     this.issued.set(null);
     this.copied.set(null);
+    this.checkResult.set(null);
 
     try {
       this.issued.set(await this.auth.issueAccessKey(this.keyForm.getRawValue().name.trim()));
@@ -110,6 +114,98 @@ export class SettingsComponent implements OnInit {
     } finally {
       this.busy.set(false);
     }
+  }
+
+  protected async check(secret: string): Promise<void> {
+    this.checking.set(true);
+    this.checkResult.set(null);
+
+    try {
+      const tools = await this.askServer(secret);
+      this.checkOk.set(true);
+      this.checkResult.set(`Връзката работи. Claude вижда ${tools} инструмента.`);
+    } catch (error) {
+      this.checkOk.set(false);
+      this.checkResult.set(error instanceof Error ? error.message : 'Връзката не се осъществи.');
+    } finally {
+      this.checking.set(false);
+    }
+  }
+
+  private async askServer(secret: string): Promise<number> {
+    const session = await this.openSession(secret);
+    const response = await this.post(secret, { jsonrpc: '2.0', id: 2, method: 'tools/list' }, session);
+
+    if (!response.ok) {
+      throw new Error(`Сървърът отговори с ${response.status}.`);
+    }
+
+    const tools = this.readTools(await response.text());
+
+    if (tools === null) {
+      throw new Error('Отговорът на сървъра не можа да бъде разчетен.');
+    }
+
+    return tools;
+  }
+
+  private async openSession(secret: string): Promise<string> {
+    const response = await this.post(secret, {
+      jsonrpc: '2.0',
+      id: 1,
+      method: 'initialize',
+      params: {
+        protocolVersion: '2025-06-18',
+        capabilities: {},
+        clientInfo: { name: 'EduPlatform', version: '1' },
+      },
+    });
+
+    if (response.status === 401) {
+      throw new Error('Ключът не беше приет.');
+    }
+
+    if (!response.ok) {
+      throw new Error(`Сървърът отговори с ${response.status}.`);
+    }
+
+    const session = response.headers.get('Mcp-Session-Id');
+
+    if (session === null) {
+      throw new Error('Сървърът не откри сесия.');
+    }
+
+    return session;
+  }
+
+  private post(secret: string, body: unknown, session?: string): Promise<Response> {
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+      Accept: 'application/json, text/event-stream',
+      Authorization: `Bearer ${secret}`,
+    };
+
+    if (session !== undefined) {
+      headers['Mcp-Session-Id'] = session;
+    }
+
+    return fetch('/mcp', { method: 'POST', headers, body: JSON.stringify(body) });
+  }
+
+  private readTools(body: string): number | null {
+    for (const line of body.split('\n')) {
+      if (!line.startsWith('data: ')) {
+        continue;
+      }
+
+      const list = JSON.parse(line.slice(6))?.result?.tools;
+
+      if (Array.isArray(list)) {
+        return list.length;
+      }
+    }
+
+    return null;
   }
 
   protected async copy(value: string, slot: string): Promise<void> {

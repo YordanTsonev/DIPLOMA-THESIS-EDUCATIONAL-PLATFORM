@@ -46,7 +46,21 @@
         <button class="ep-button" type="button" (click)="copy(fresh.key, 'secret')">
           {{ copied() === 'secret' ? 'Копиран' : 'Копиране' }}
         </button>
+        <button
+          class="ep-button-secondary"
+          type="button"
+          [disabled]="checking()"
+          (click)="check(fresh.key)"
+        >
+          {{ checking() ? 'Проверява се…' : 'Проверка' }}
+        </button>
       </div>
+
+      @if (checkResult(); as result) {
+        <p class="ep-alert" [class.is-success]="checkOk()" [class.is-error]="!checkOk()" role="status">
+          {{ result }}
+        </p>
+      }
     </div>
   }
 
