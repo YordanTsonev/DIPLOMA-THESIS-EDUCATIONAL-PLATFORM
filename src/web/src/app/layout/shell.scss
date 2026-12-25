@@ -19,7 +19,8 @@
   top: 0;
   align-self: flex-start;
   height: 100dvh;
-  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
 }
 
 .sidebar-brand {
@@ -38,6 +39,12 @@
   margin: 0;
   font-size: 0.75rem;
   color: var(--ep-nav-soft);
+}
+
+.sidebar-links {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
 }
 
 .sidebar-links a {
@@ -59,6 +66,89 @@
   font-weight: 600;
   background: var(--ep-nav-deep);
   border-left-color: var(--ep-brass);
+}
+
+.sidebar-account {
+  flex: none;
+  margin-top: 12px;
+  padding: 14px 20px 0;
+  border-top: 1px solid rgb(255 255 255 / 0.1);
+}
+
+.who-block {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.who-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.who-name {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--ep-nav-ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.who-role {
+  font-size: 0.75rem;
+  color: var(--ep-nav-soft);
+}
+
+.who-actions {
+  display: flex;
+  gap: 14px;
+  margin-top: 10px;
+}
+
+.who-link {
+  font: inherit;
+  font-size: 0.8125rem;
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  text-decoration: none;
+  color: var(--ep-nav-soft);
+  border-bottom: 1px solid transparent;
+  transition:
+    color 140ms ease,
+    border-color 140ms ease;
+}
+
+.who-link:hover,
+.who-link.is-active {
+  color: var(--ep-nav-ink);
+  border-bottom-color: var(--ep-brass);
+}
+
+.where {
+  min-width: 0;
+}
+
+.where-section {
+  margin: 0;
+  font-family: var(--ep-serif);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  color: var(--ep-ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.where-date {
+  margin: 1px 0 0;
+  font-size: 0.8125rem;
+  color: var(--ep-muted);
+  text-transform: capitalize;
 }
 
 .content {
@@ -260,11 +350,7 @@ main {
     display: block;
   }
 
-  .account .who {
-    display: none;
-  }
-
-  .sign-out {
+  .where {
     display: none;
   }
 
@@ -359,6 +445,18 @@ main {
     text-decoration: none;
     color: var(--ep-text);
     border-left: 3px solid transparent;
+  }
+
+  .more-sheet .sheet-out {
+    font: inherit;
+    font-size: 0.9375rem;
+    text-align: left;
+    background: none;
+    border: 0;
+    border-left: 3px solid transparent;
+    cursor: pointer;
+    color: var(--ep-fail);
+    padding: 12px max(16px, env(safe-area-inset-left, 0px));
   }
 
   .more-sheet a.is-active {

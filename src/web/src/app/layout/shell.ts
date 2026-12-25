@@ -1,5 +1,8 @@
+import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
-import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { filter, map } from 'rxjs';
 import { AuthService } from '../core/auth/auth.service';
 import { UserRole } from '../core/auth/auth.models';
 import { Notification, NotificationsService } from '../core/notifications/notifications.service';
@@ -19,7 +22,7 @@ interface NavItem {
 @Component({
   selector: 'app-shell',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, DatePipe],
   styleUrl: './shell.scss',
   templateUrl: './shell.html',
 })
@@ -48,6 +51,29 @@ export class ShellComponent implements OnInit {
   protected readonly secondary = computed(() => this.navigation().slice(TAB_COUNT));
 
   protected readonly moreOpen = signal(false);
+
+  private readonly url = toSignal(
+    this.router.events.pipe(
+      filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+      map((event) => event.urlAfterRedirects),
+    ),
+    { initialValue: this.router.url },
+  );
+
+  protected readonly section = computed(() => {
+    const current = this.url().split('?')[0];
+    const match = [...this.navigation()]
+      .filter((item) => current === item.route || current.startsWith(`${item.route}/`))
+      .sort((left, right) => right.route.length - left.route.length)[0];
+
+    if (match !== undefined) {
+      return match.label;
+    }
+
+    return current.startsWith('/settings') ? 'Настройки' : '';
+  });
+
+  protected readonly today = new Date();
 
   protected readonly initials = computed(() => {
     const name = this.user()?.fullName ?? '';

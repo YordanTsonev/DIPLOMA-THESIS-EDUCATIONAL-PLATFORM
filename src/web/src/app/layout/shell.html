@@ -2,7 +2,6 @@
   <nav class="sidebar" aria-label="Основна навигация">
     <div class="sidebar-brand">
       <p class="name">EduPlatform</p>
-      <p class="role">{{ roleLabel() }}</p>
     </div>
 
     <div class="sidebar-links">
@@ -15,11 +14,35 @@
         >
       }
     </div>
+
+    @if (user(); as current) {
+      <div class="sidebar-account">
+        <div class="who-block">
+          <span class="avatar">{{ initials() }}</span>
+          <span class="who-text">
+            <span class="who-name">{{ current.fullName }}</span>
+            <span class="who-role">{{ roleLabel() }}</span>
+          </span>
+        </div>
+
+        <div class="who-actions">
+          <a class="who-link" routerLink="/settings" routerLinkActive="is-active">Настройки</a>
+          <button class="who-link" type="button" (click)="signOut()">Изход</button>
+        </div>
+      </div>
+    }
   </nav>
 
   <div class="content">
     <header class="page-head">
       <p class="compact-brand">EduPlatform</p>
+
+      <div class="where">
+        @if (section(); as label) {
+          <p class="where-section">{{ label }}</p>
+        }
+        <p class="where-date">{{ today | date: 'EEEE, d MMMM' }}</p>
+      </div>
 
       <div class="account">
         <div class="bell-wrap">
@@ -65,24 +88,6 @@
           }
         </div>
 
-        @if (user(); as current) {
-          <span class="who">{{ current.fullName }}</span>
-          <span class="avatar">{{ initials() }}</span>
-        }
-
-        <a
-          class="icon-button"
-          routerLink="/settings"
-          routerLinkActive="is-active"
-          title="Настройки"
-          aria-label="Настройки"
-        >
-          ⚙
-        </a>
-
-        <button class="ep-button ep-button-secondary sign-out" type="button" (click)="signOut()">
-          Изход
-        </button>
       </div>
     </header>
 
@@ -123,6 +128,9 @@
           >{{ item.label }}</a
         >
       }
+
+      <a routerLink="/settings" routerLinkActive="is-active" (click)="closeMore()">Настройки</a>
+      <button class="sheet-out" type="button" (click)="signOut()">Изход</button>
     </div>
   }
 </div>
