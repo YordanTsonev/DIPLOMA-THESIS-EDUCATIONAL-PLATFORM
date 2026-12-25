@@ -17,6 +17,9 @@ internal sealed class AcademicYearConfiguration : IEntityTypeConfiguration<Acade
         builder.Property(year => year.StartsOn).IsRequired();
         builder.Property(year => year.EndsOn).IsRequired();
         builder.Property(year => year.IsCurrent).IsRequired();
+        builder.Property(year => year.FirstTermEndsOn);
+        builder.Property(year => year.SecondTermStartsOn);
+        builder.Ignore(year => year.HasTerms);
 
         builder.HasIndex(year => year.Name).IsUnique();
         builder.Ignore(year => year.DomainEvents);

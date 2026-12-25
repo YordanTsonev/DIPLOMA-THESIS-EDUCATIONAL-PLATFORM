@@ -33,6 +33,10 @@ namespace EduPlatform.Modules.SchoolStructure.Infrastructure.Persistence.Migrati
                         .HasColumnType("date")
                         .HasColumnName("ends_on");
 
+                    b.Property<DateOnly?>("FirstTermEndsOn")
+                        .HasColumnType("date")
+                        .HasColumnName("first_term_ends_on");
+
                     b.Property<bool>("IsCurrent")
                         .HasColumnType("boolean")
                         .HasColumnName("is_current");
@@ -42,6 +46,10 @@ namespace EduPlatform.Modules.SchoolStructure.Infrastructure.Persistence.Migrati
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)")
                         .HasColumnName("name");
+
+                    b.Property<DateOnly?>("SecondTermStartsOn")
+                        .HasColumnType("date")
+                        .HasColumnName("second_term_starts_on");
 
                     b.Property<DateOnly>("StartsOn")
                         .HasColumnType("date")
