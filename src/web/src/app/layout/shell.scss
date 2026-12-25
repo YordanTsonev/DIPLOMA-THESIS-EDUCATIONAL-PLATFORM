@@ -24,10 +24,6 @@
 }
 
 .sidebar-brand {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
   padding: 0 20px;
   margin-bottom: 22px;
 }
@@ -39,37 +35,6 @@
   font-weight: 600;
 }
 
-.brand-out {
-  flex: 0 0 auto;
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  background: none;
-  border: 0;
-  border-radius: var(--ep-radius-control);
-  cursor: pointer;
-  color: var(--ep-nav-soft);
-  transition:
-    color 160ms ease,
-    background 160ms ease;
-}
-
-.brand-out:hover {
-  color: var(--ep-nav-ink);
-  background: rgb(255 255 255 / 0.08);
-}
-
-.brand-out svg {
-  width: 19px;
-  height: 19px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
 
 .sidebar-links {
   flex: 1;
@@ -308,6 +273,40 @@ main {
 
 .bell:hover {
   background: var(--ep-head);
+}
+
+.top-out {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  cursor: pointer;
+  background: var(--ep-surface);
+  border: 1px solid var(--ep-line);
+  border-radius: var(--ep-radius-control);
+  color: var(--ep-muted);
+  transition:
+    color 160ms ease,
+    background 160ms ease,
+    border-color 160ms ease;
+}
+
+.top-out:hover {
+  color: var(--ep-fail);
+  background: var(--ep-head);
+  border-color: var(--ep-fail);
+}
+
+.top-out svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .badge {

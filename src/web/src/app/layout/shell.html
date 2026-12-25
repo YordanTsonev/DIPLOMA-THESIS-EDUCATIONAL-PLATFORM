@@ -2,16 +2,6 @@
   <nav class="sidebar" aria-label="Основна навигация">
     <div class="sidebar-brand">
       <p class="name">EduPlatform</p>
-
-      @if (user()) {
-        <button class="brand-out" type="button" aria-label="Изход" title="Изход" (click)="signOut()">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3" />
-            <path d="M16 17l5-5-5-5" />
-            <path d="M21 12H9" />
-          </svg>
-        </button>
-      }
     </div>
 
     <div class="sidebar-links">
@@ -113,6 +103,15 @@
           }
         </div>
 
+        @if (user()) {
+          <button class="top-out" type="button" aria-label="Изход" title="Изход" (click)="signOut()">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3" />
+              <path d="M16 17l5-5-5-5" />
+              <path d="M21 12H9" />
+            </svg>
+          </button>
+        }
       </div>
     </header>
 
