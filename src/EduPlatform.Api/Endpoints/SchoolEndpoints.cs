@@ -47,6 +47,21 @@ internal static class SchoolEndpoints
             .RequireAuthorization(AuthorizationPolicies.AdminOnly)
             .WithName("CreateAcademicYear")
             .Produces<AcademicYearDto>(StatusCodes.Status201Created);
+
+        group.MapPut("/{academicYearId:guid}/terms", async (
+                Guid academicYearId,
+                SetAcademicTermsRequest request,
+                IDispatcher dispatcher,
+                CancellationToken cancellationToken) =>
+                Results.Ok(await dispatcher.SendAsync(
+                    new SetAcademicTermsCommand(
+                        academicYearId,
+                        request.FirstTermEndsOn,
+                        request.SecondTermStartsOn),
+                    cancellationToken)))
+            .RequireAuthorization(AuthorizationPolicies.AdminOnly)
+            .WithName("SetAcademicTerms")
+            .Produces<AcademicYearDto>();
     }
 
     private static void MapSubjects(IEndpointRouteBuilder endpoints)
@@ -510,6 +525,8 @@ internal sealed record AddScheduleSlotRequest(
     string? Room);
 
 internal sealed record CreateAcademicYearRequest(string Name, DateOnly StartsOn, DateOnly EndsOn, bool MakeCurrent);
+
+internal sealed record SetAcademicTermsRequest(DateOnly FirstTermEndsOn, DateOnly SecondTermStartsOn);
 
 internal sealed record CreateSubjectRequest(string Name, string Code);
 
