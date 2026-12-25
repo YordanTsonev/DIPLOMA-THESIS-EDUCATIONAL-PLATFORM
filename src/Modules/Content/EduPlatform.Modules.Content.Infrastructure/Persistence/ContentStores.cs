@@ -1,3 +1,4 @@
+using EduPlatform.BuildingBlocks.Application.Abstractions;
 using EduPlatform.Modules.Content.Application.Abstractions;
 using EduPlatform.Modules.Content.Contracts;
 using EduPlatform.Modules.Content.Domain;
@@ -21,6 +22,38 @@ internal sealed class ContentRepository(ContentDbContext dbContext) : IContentRe
 
     public Task SaveChangesAsync(CancellationToken cancellationToken = default) =>
         dbContext.SaveChangesAsync(cancellationToken);
+}
+
+internal sealed class MaterialDirectory(ContentDbContext dbContext, IFileStorage storage) : IMaterialDirectory
+{
+    public async Task<IReadOnlyList<StoredMaterialDto>> ListStoredAsync(
+        CancellationToken cancellationToken = default) =>
+        await dbContext.Materials
+            .AsNoTracking()
+            .Where(material => material.StorageKey != null && material.FileName != null)
+            .OrderBy(material => material.CreatedAt)
+            .Select(material => new StoredMaterialDto(
+                material.Id,
+                material.TeachingAssignmentId,
+                material.Title,
+                material.FileName!,
+                material.ContentType ?? string.Empty))
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+
+    public async Task<Stream?> OpenAsync(Guid materialId, CancellationToken cancellationToken = default)
+    {
+        var key = await dbContext.Materials
+            .AsNoTracking()
+            .Where(material => material.Id == materialId)
+            .Select(material => material.StorageKey)
+            .SingleOrDefaultAsync(cancellationToken)
+            .ConfigureAwait(false);
+
+        return key is null
+            ? null
+            : await storage.OpenAsync(StorageBuckets.Materials, key, cancellationToken).ConfigureAwait(false);
+    }
 }
 
 internal sealed class ContentReadStore(ContentDbContext dbContext) : IContentReadStore

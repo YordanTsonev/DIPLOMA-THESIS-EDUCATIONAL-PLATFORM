@@ -39,6 +39,12 @@
     <Project Path="src/Modules/Identity/EduPlatform.Modules.Identity.Domain/EduPlatform.Modules.Identity.Domain.csproj" />
     <Project Path="src/Modules/Identity/EduPlatform.Modules.Identity.Infrastructure/EduPlatform.Modules.Identity.Infrastructure.csproj" />
   </Folder>
+  <Folder Name="/src/Modules/Intelligence/">
+    <Project Path="src/Modules/Intelligence/EduPlatform.Modules.Intelligence.Application/EduPlatform.Modules.Intelligence.Application.csproj" />
+    <Project Path="src/Modules/Intelligence/EduPlatform.Modules.Intelligence.Contracts/EduPlatform.Modules.Intelligence.Contracts.csproj" />
+    <Project Path="src/Modules/Intelligence/EduPlatform.Modules.Intelligence.Domain/EduPlatform.Modules.Intelligence.Domain.csproj" />
+    <Project Path="src/Modules/Intelligence/EduPlatform.Modules.Intelligence.Infrastructure/EduPlatform.Modules.Intelligence.Infrastructure.csproj" />
+  </Folder>
   <Folder Name="/src/Modules/Notifications/">
     <Project Path="src/Modules/Notifications/EduPlatform.Modules.Notifications.Application/EduPlatform.Modules.Notifications.Application.csproj" />
     <Project Path="src/Modules/Notifications/EduPlatform.Modules.Notifications.Contracts/EduPlatform.Modules.Notifications.Contracts.csproj" />

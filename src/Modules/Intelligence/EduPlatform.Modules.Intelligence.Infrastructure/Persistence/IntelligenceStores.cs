@@ -1,0 +1,91 @@
+using EduPlatform.Modules.Intelligence.Application.Abstractions;
+using EduPlatform.Modules.Intelligence.Domain;
+using Microsoft.EntityFrameworkCore;
+using Pgvector;
+
+namespace EduPlatform.Modules.Intelligence.Infrastructure.Persistence;
+
+internal sealed class IntelligenceRepository(IntelligenceDbContext dbContext) : IIntelligenceRepository
+{
+    public async Task<IReadOnlyList<MaterialChunk>> ListChunksAsync(
+        Guid materialId,
+        CancellationToken cancellationToken = default) =>
+        await dbContext.MaterialChunks
+            .Where(chunk => chunk.MaterialId == materialId)
+            .OrderBy(chunk => chunk.Index)
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+
+    public async Task<IReadOnlyList<MaterialChunk>> ListPendingEmbeddingAsync(
+        int limit,
+        CancellationToken cancellationToken = default) =>
+        await dbContext.MaterialChunks
+            .Where(chunk => chunk.Embedding == null)
+            .OrderBy(chunk => chunk.CreatedAt)
+            .Take(limit)
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+
+    public async Task<IReadOnlyList<Guid>> ListIndexedMaterialIdsAsync(
+        CancellationToken cancellationToken = default) =>
+        await dbContext.MaterialChunks
+            .AsNoTracking()
+            .Select(chunk => chunk.MaterialId)
+            .Distinct()
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+
+    public Task<MaterialSummary?> FindSummaryAsync(
+        Guid materialId,
+        CancellationToken cancellationToken = default) =>
+        dbContext.MaterialSummaries
+            .FirstOrDefaultAsync(summary => summary.MaterialId == materialId, cancellationToken);
+
+    public void AddSummary(MaterialSummary summary) =>
+        dbContext.MaterialSummaries.Add(summary);
+
+    public void RemoveSummary(MaterialSummary summary) =>
+        dbContext.MaterialSummaries.Remove(summary);
+
+    public void AddRange(IReadOnlyCollection<MaterialChunk> chunks) =>
+        dbContext.MaterialChunks.AddRange(chunks);
+
+    public void RemoveForMaterial(Guid materialId) =>
+        dbContext.MaterialChunks.RemoveRange(
+            dbContext.MaterialChunks.Where(chunk => chunk.MaterialId == materialId));
+
+    public Task SaveChangesAsync(CancellationToken cancellationToken = default) =>
+        dbContext.SaveChangesAsync(cancellationToken);
+}
+
+internal sealed class ChunkSearch(IntelligenceDbContext dbContext) : IChunkSearch
+{
+    public async Task<IReadOnlyList<MaterialChunk>> SearchAsync(
+        float[] query,
+        IReadOnlyCollection<Guid> teachingAssignmentIds,
+        int limit,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(query);
+        ArgumentNullException.ThrowIfNull(teachingAssignmentIds);
+
+        if (teachingAssignmentIds.Count == 0)
+        {
+            return [];
+        }
+
+        var target = new Vector(query);
+        var owners = teachingAssignmentIds.ToArray();
+
+        const string sql =
+            "SELECT * FROM intelligence.material_chunks "
+            + "WHERE embedding IS NOT NULL AND teaching_assignment_id = ANY({0}) "
+            + "ORDER BY embedding <=> {1} LIMIT {2}";
+
+        return await dbContext.MaterialChunks
+            .FromSqlRaw(sql, owners, target, limit)
+            .AsNoTracking()
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+    }
+}
