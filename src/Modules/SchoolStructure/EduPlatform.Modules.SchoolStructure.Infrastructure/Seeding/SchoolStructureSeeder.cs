@@ -153,6 +153,7 @@ internal sealed class SchoolStructureSeeder(SchoolStructureDbContext dbContext, 
             "2026/2027", new DateOnly(2026, 9, 15), new DateOnly(2027, 6, 30));
 
         academicYear.MarkCurrent();
+        academicYear.SetTerms(new DateOnly(2027, 2, 3), new DateOnly(2027, 2, 4));
         dbContext.AcademicYears.Add(academicYear);
         await dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
 
