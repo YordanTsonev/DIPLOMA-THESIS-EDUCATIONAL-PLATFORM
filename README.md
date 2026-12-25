@@ -263,6 +263,9 @@ so the address must be public, HTTPS, and on port 443 — a local address cannot
 the client. In Claude: Settings → Connectors → Add custom connector, paste the address, choose
 sign-in method "API key" and send it as `Authorization: Bearer`.
 
+Claude Code reads `.mcp.json` in the repository root, which already points at the local server
+and takes the key from an `EDUPLATFORM_KEY` environment variable, so no secret is committed.
+
 For a local instance, or a client that speaks stdio only, bridge it with `mcp-remote`. `--allow-http`
 is required for a plain-HTTP address; without it the bridge refuses to connect:
 
