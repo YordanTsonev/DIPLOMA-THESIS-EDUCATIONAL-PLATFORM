@@ -251,8 +251,20 @@ abandoned one is easy to spot and revoke.
 
 ### Connecting a client
 
-The key travels in an `X-Api-Key` header, or as `Authorization: Bearer ep_…`. For a client that
-speaks stdio only, bridge it with `mcp-remote`:
+The key travels in an `X-Api-Key` header, or as `Authorization: Bearer ep_…`. The settings screen
+issues a key and checks it against `/mcp` on the spot, reporting how many tools the key opens.
+
+The transport keeps a session: `initialize` answers with an `Mcp-Session-Id` that later calls
+quote. Running it without sessions also serves tool calls, but `GET /mcp` is then unmapped and a
+client that opens the event stream logs a 404 it cannot act on.
+
+A deployed instance is reached without any bridge. Claude connects from Anthropic's own servers,
+so the address must be public, HTTPS, and on port 443 — a local address cannot be reached, whatever
+the client. In Claude: Settings → Connectors → Add custom connector, paste the address, choose
+sign-in method "API key" and send it as `Authorization: Bearer`.
+
+For a local instance, or a client that speaks stdio only, bridge it with `mcp-remote`. `--allow-http`
+is required for a plain-HTTP address; without it the bridge refuses to connect:
 
 ```json
 {
@@ -261,7 +273,8 @@ speaks stdio only, bridge it with `mcp-remote`:
       "command": "npx",
       "args": [
         "-y", "mcp-remote", "http://localhost:5000/mcp",
-        "--header", "X-Api-Key:${EDUPLATFORM_KEY}"
+        "--header", "X-Api-Key:${EDUPLATFORM_KEY}",
+        "--allow-http", "--transport", "http-only"
       ],
       "env": { "EDUPLATFORM_KEY": "ep_…" }
     }
