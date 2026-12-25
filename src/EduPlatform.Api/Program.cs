@@ -91,7 +91,7 @@ try
 
     builder.Services
         .AddMcpServer()
-        .WithHttpTransport()
+        .WithHttpTransport(options => options.Stateless = false)
         .WithTools<EduPlatformTools>();
 
     builder.Services
