@@ -609,7 +609,7 @@ app-shell main > * {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .ep-card,
+  .ep-card:not(.is-busy),
   .stat {
     animation: ep-rise 240ms ease-out both;
   }

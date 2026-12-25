@@ -5,7 +5,7 @@
 }
 
 @if (loading()) {
-  <section class="ep-card"><p class="ep-muted">Зареждане…</p></section>
+  <section class="ep-card is-busy"><p class="ep-muted">Зареждане…</p></section>
 } @else if (subject(); as data) {
   <header class="ep-head">
     <div>

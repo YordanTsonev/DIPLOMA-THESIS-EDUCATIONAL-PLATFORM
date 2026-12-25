@@ -148,7 +148,7 @@
       <a class="see-all" routerLink="/teacher/homework">Всички домашни →</a>
     </div>
     @if (loading()) {
-      <div class="ep-card empty-tile"><p class="ep-muted">Зареждане…</p></div>
+      <div class="ep-card empty-tile is-busy"><p class="ep-muted">Зареждане…</p></div>
     } @else if (toReview().length === 0) {
       <div class="ep-card all-clear">
         <span class="tick" aria-hidden="true">✓</span>
@@ -233,7 +233,7 @@
     </div>
 
     @if (loading()) {
-      <div class="ep-card empty-tile"><p class="ep-muted">Зареждане…</p></div>
+      <div class="ep-card empty-tile is-busy"><p class="ep-muted">Зареждане…</p></div>
     } @else if (childRows().length === 0) {
       <div class="ep-card empty-tile">
         <p class="ep-muted">Още нямате свързани деца. Обърнете се към училището.</p>
@@ -287,7 +287,7 @@
     </div>
 
     @if (loading()) {
-      <div class="ep-card empty-tile"><p class="ep-muted">Зареждане…</p></div>
+      <div class="ep-card empty-tile is-busy"><p class="ep-muted">Зареждане…</p></div>
     } @else if (health() === null) {
       <div class="ep-card empty-tile"><p class="ep-muted">Състоянието не можа да се прочете.</p></div>
     } @else {

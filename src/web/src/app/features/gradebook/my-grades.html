@@ -17,7 +17,7 @@
 }
 
 @if (loading()) {
-  <section class="ep-card"><p class="ep-muted">Зареждане…</p></section>
+  <section class="ep-card is-busy"><p class="ep-muted">Зареждане…</p></section>
 } @else if (report(); as data) {
   @if (data.subjects.length === 0) {
     <section class="ep-card"><p class="ep-muted">Още нямате предмети.</p></section>

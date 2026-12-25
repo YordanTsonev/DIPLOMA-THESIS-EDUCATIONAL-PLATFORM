@@ -42,7 +42,7 @@
   </header>
 
   @if (loading()) {
-    <section class="ep-card"><p class="ep-muted">Зареждане…</p></section>
+    <section class="ep-card is-busy"><p class="ep-muted">Зареждане…</p></section>
   } @else if (assignments().length === 0) {
     <section class="ep-card">
       <p class="ep-muted">Нямате предмети, към които да има материали.</p>

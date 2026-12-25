@@ -30,7 +30,7 @@
 }
 
 @if (loading()) {
-  <section class="ep-card"><p class="ep-muted">Зареждане…</p></section>
+  <section class="ep-card is-busy"><p class="ep-muted">Зареждане…</p></section>
 } @else if (view(); as gradebook) {
   @if (gradebook.students.length === 0) {
     <section class="ep-card"><p class="ep-muted">В този клас няма записани ученици.</p></section>
