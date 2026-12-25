@@ -266,6 +266,11 @@ a.ep-button-secondary:focus {
     background: var(--ep-pass-wash);
     color: var(--ep-pass);
   }
+
+  &.is-warning {
+    background: var(--ep-brass-wash);
+    color: var(--ep-brass-text);
+  }
 }
 
 .file-field {
