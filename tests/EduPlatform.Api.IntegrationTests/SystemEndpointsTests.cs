@@ -9,6 +9,7 @@ namespace EduPlatform.Api.IntegrationTests;
 /// Drives the real request pipeline through <see cref="WebApplicationFactory{TEntryPoint}"/>,
 /// so middleware ordering, routing and serialisation are all exercised — not mocked.
 /// </summary>
+[Collection(WebHostCollection.Name)]
 public sealed class SystemEndpointsTests(WebApplicationFactory<Program> factory)
     : IClassFixture<WebApplicationFactory<Program>>
 {
