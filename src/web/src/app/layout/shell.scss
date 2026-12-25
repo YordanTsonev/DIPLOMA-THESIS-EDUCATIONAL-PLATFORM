@@ -24,21 +24,51 @@
 }
 
 .sidebar-brand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
   padding: 0 20px;
   margin-bottom: 22px;
 }
 
 .sidebar-brand .name {
-  margin: 0 0 2px;
+  margin: 0;
   font-family: var(--ep-serif);
   font-size: 1.25rem;
   font-weight: 600;
 }
 
-.sidebar-brand .role {
-  margin: 0;
-  font-size: 0.75rem;
+.brand-out {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: var(--ep-radius-control);
+  cursor: pointer;
   color: var(--ep-nav-soft);
+  transition:
+    color 160ms ease,
+    background 160ms ease;
+}
+
+.brand-out:hover {
+  color: var(--ep-nav-ink);
+  background: rgb(255 255 255 / 0.08);
+}
+
+.brand-out svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .sidebar-links {
