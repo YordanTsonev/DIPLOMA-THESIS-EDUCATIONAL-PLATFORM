@@ -16,6 +16,7 @@ import {
   StudentAssignment,
 } from '../../core/homework/homework.service';
 import { Child, GuardiansService } from '../../core/school/guardians.service';
+import { CountComponent } from '../../shared/count';
 import { SchoolService } from '../../core/school/school.service';
 import { HealthReport, SystemService } from '../../core/system.service';
 import { PagedResult } from '../../core/auth/auth.models';
@@ -42,7 +43,7 @@ interface Upcoming {
 @Component({
   selector: 'app-dashboard',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DatePipe, DecimalPipe, RouterLink],
+  imports: [DatePipe, DecimalPipe, RouterLink, CountComponent],
   styleUrl: './dashboard.scss',
   templateUrl: './dashboard.html',
 })

@@ -8,19 +8,19 @@
   <section class="stats">
     <article class="stat is-link" data-tone="ink">
       <a class="stretch" routerLink="/student/grades" aria-label="Оценки"></a>
-      <p class="stat-value">{{ overallAverage() === null ? '—' : (overallAverage() | number: '1.2-2') }}</p>
+      <p class="stat-value"><ep-count [value]="overallAverage()" [decimals]="2" /></p>
       <p class="stat-label">общ успех</p>
     </article>
 
     <article class="stat is-link" [attr.data-tone]="dueHomework() > 0 ? 'brass' : 'pass'">
       <a class="stretch" routerLink="/student/homework" aria-label="Домашни"></a>
-      <p class="stat-value">{{ dueHomework() }}</p>
+      <p class="stat-value"><ep-count [value]="dueHomework()" /></p>
       <p class="stat-label">{{ dueHomework() === 1 ? 'домашно за предаване' : 'домашни за предаване' }}</p>
     </article>
 
     <article class="stat is-link" [attr.data-tone]="openExams() > 0 ? 'brass' : 'plain'">
       <a class="stretch" routerLink="/student/exams" aria-label="Тестове"></a>
-      <p class="stat-value">{{ openExams() }}</p>
+      <p class="stat-value"><ep-count [value]="openExams()" /></p>
       <p class="stat-label">{{ openExams() === 1 ? 'отворен тест' : 'отворени теста' }}</p>
     </article>
   </section>
@@ -94,7 +94,7 @@
         <a class="stretch" routerLink="/student/grades" aria-label="Подробен успех"></a>
         @if (report(); as data) {
           <div class="average">
-            <b>{{ data.overallAverage === null ? '—' : (data.overallAverage | number: '1.2-2') }}</b>
+            <b><ep-count [value]="data.overallAverage" [decimals]="2" /></b>
             <span class="ep-muted">общ успех</span>
           </div>
 
@@ -125,19 +125,19 @@
   <section class="stats">
     <article class="stat is-link" [attr.data-tone]="pendingTotal() > 0 ? 'brass' : 'pass'">
       <a class="stretch" routerLink="/teacher/homework" aria-label="Работи за проверка"></a>
-      <p class="stat-value">{{ pendingTotal() }}</p>
+      <p class="stat-value"><ep-count [value]="pendingTotal()" /></p>
       <p class="stat-label">{{ pendingTotal() === 1 ? 'работа чака проверка' : 'работи чакат проверка' }}</p>
     </article>
 
     <article class="stat is-link" [attr.data-tone]="overdueHomework().length > 0 ? 'fail' : 'plain'">
       <a class="stretch" routerLink="/teacher/homework" aria-label="Домашни с изтекъл срок"></a>
-      <p class="stat-value">{{ overdueHomework().length }}</p>
+      <p class="stat-value"><ep-count [value]="overdueHomework().length" /></p>
       <p class="stat-label">домашни с изтекъл срок</p>
     </article>
 
     <article class="stat is-link" data-tone="ink">
       <a class="stretch" routerLink="/teacher/classes" aria-label="Преподавани предмети"></a>
-      <p class="stat-value">{{ lessons().length }}</p>
+      <p class="stat-value"><ep-count [value]="lessons().length" /></p>
       <p class="stat-label">преподавани предмета</p>
     </article>
   </section>
@@ -209,19 +209,19 @@
   <section class="stats">
     <article class="stat is-link" data-tone="ink">
       <a class="stretch" routerLink="/parent/children" aria-label="Моите деца"></a>
-      <p class="stat-value">{{ childRows().length }}</p>
+      <p class="stat-value"><ep-count [value]="childRows().length" /></p>
       <p class="stat-label">{{ childRows().length === 1 ? 'дете' : 'деца' }}</p>
     </article>
 
     <article class="stat is-link" [attr.data-tone]="childrenDue() > 0 ? 'brass' : 'pass'">
       <a class="stretch" routerLink="/parent/children" aria-label="Непредадени домашни"></a>
-      <p class="stat-value">{{ childrenDue() }}</p>
+      <p class="stat-value"><ep-count [value]="childrenDue()" /></p>
       <p class="stat-label">непредадени домашни</p>
     </article>
 
     <article class="stat is-link" [attr.data-tone]="childrenUnexcused() > 0 ? 'fail' : 'plain'">
       <a class="stretch" routerLink="/parent/children" aria-label="Неизвинени отсъствия"></a>
-      <p class="stat-value">{{ childrenUnexcused() }}</p>
+      <p class="stat-value"><ep-count [value]="childrenUnexcused()" /></p>
       <p class="stat-label">неизвинени отсъствия</p>
     </article>
   </section>
@@ -263,19 +263,19 @@
   <section class="stats">
     <article class="stat is-link" data-tone="ink">
       <a class="stretch" routerLink="/admin/users" aria-label="Потребители"></a>
-      <p class="stat-value">{{ userCount() ?? '—' }}</p>
+      <p class="stat-value"><ep-count [value]="userCount()" /></p>
       <p class="stat-label">потребители</p>
     </article>
 
     <article class="stat is-link" data-tone="plain">
       <a class="stretch" routerLink="/admin/classes" aria-label="Класове"></a>
-      <p class="stat-value">{{ classCount() ?? '—' }}</p>
+      <p class="stat-value"><ep-count [value]="classCount()" /></p>
       <p class="stat-label">класа</p>
     </article>
 
     <article class="stat is-link" data-tone="plain">
       <a class="stretch" routerLink="/admin/subjects" aria-label="Предмети"></a>
-      <p class="stat-value">{{ subjectCount() ?? '—' }}</p>
+      <p class="stat-value"><ep-count [value]="subjectCount()" /></p>
       <p class="stat-label">предмета</p>
     </article>
   </section>
