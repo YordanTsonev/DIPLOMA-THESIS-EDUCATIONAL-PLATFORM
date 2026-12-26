@@ -4,6 +4,8 @@ export interface AcademicYear {
   readonly startsOn: string;
   readonly endsOn: string;
   readonly isCurrent: boolean;
+  readonly firstTermEndsOn: string | null;
+  readonly secondTermStartsOn: string | null;
 }
 
 export interface SubjectItem {

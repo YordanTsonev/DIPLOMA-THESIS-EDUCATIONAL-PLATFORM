@@ -21,6 +21,19 @@ export class SchoolService {
     return firstValueFrom(this.http.get<AcademicYear[]>('/api/v1/academic-years'));
   }
 
+  setTerms(
+    academicYearId: string,
+    firstTermEndsOn: string,
+    secondTermStartsOn: string,
+  ): Promise<AcademicYear> {
+    return firstValueFrom(
+      this.http.put<AcademicYear>(`/api/v1/academic-years/${academicYearId}/terms`, {
+        firstTermEndsOn,
+        secondTermStartsOn,
+      }),
+    );
+  }
+
   subjects(includeInactive = false): Promise<SubjectItem[]> {
     const params = new HttpParams().set('includeInactive', includeInactive);
     return firstValueFrom(this.http.get<SubjectItem[]>('/api/v1/subjects', { params }));
