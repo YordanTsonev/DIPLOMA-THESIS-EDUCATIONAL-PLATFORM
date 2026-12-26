@@ -24,7 +24,9 @@ public sealed record StudentRowDto(
     decimal? Average,
     int UnexcusedAbsences,
     int ExcusedAbsences,
-    int LateArrivals);
+    int LateArrivals,
+    IReadOnlyList<TermPerformanceDto> Terms,
+    GradeDto? AnnualGrade);
 
 internal sealed class GetClassGradebookHandler(
     IGradebookReadStore store,
@@ -57,6 +59,8 @@ internal sealed class GetClassGradebookHandler(
             .ListAbsencesAsync(query.TeachingAssignmentId, cancellationToken)
             .ConfigureAwait(false);
 
+        var year = await school.FindCurrentAcademicYearAsync(cancellationToken).ConfigureAwait(false);
+
         var rows = students.Select(student =>
         {
             var own = grades.Where(grade => grade.StudentUserId == student.StudentUserId).ToList();
@@ -69,7 +73,9 @@ internal sealed class GetClassGradebookHandler(
                 Average(own),
                 missed.Count(item => item.Kind == nameof(AbsenceKind.Unexcused)),
                 missed.Count(item => item.Kind == nameof(AbsenceKind.Excused)),
-                missed.Count(item => item.Kind == nameof(AbsenceKind.Late)));
+                missed.Count(item => item.Kind == nameof(AbsenceKind.Late)),
+                GetStudentReportHandler.BuildTerms(own, year),
+                own.LastOrDefault(grade => grade.Kind == nameof(GradeKind.Annual)));
         }).ToList();
 
         return new ClassGradebookDto(
