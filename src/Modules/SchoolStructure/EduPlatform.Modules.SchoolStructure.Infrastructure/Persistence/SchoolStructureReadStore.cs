@@ -1,6 +1,8 @@
+using System.Linq.Expressions;
 using EduPlatform.Modules.Identity.Contracts;
 using EduPlatform.Modules.SchoolStructure.Application.Abstractions;
 using EduPlatform.Modules.SchoolStructure.Contracts;
+using EduPlatform.Modules.SchoolStructure.Domain;
 using Microsoft.EntityFrameworkCore;
 
 namespace EduPlatform.Modules.SchoolStructure.Infrastructure.Persistence;
@@ -564,8 +566,53 @@ internal sealed class SchoolStructureReadStore(SchoolStructureDbContext dbContex
         return found.ToDictionary(user => user.Id, user => user.FullName);
     }
 
+    public Task<IReadOnlyList<Guid>> ListStudentIdsOfGradeAsync(
+        int grade,
+        CancellationToken cancellationToken = default) =>
+        ListEnrolledStudentIdsAsync(schoolClass => schoolClass.Grade == grade, cancellationToken);
 
+    public Task<IReadOnlyList<Guid>> ListStudentIdsOfSchoolAsync(
+        int fromGrade,
+        CancellationToken cancellationToken = default) =>
+        ListEnrolledStudentIdsAsync(schoolClass => schoolClass.Grade >= fromGrade, cancellationToken);
 
+    private async Task<IReadOnlyList<Guid>> ListEnrolledStudentIdsAsync(
+        Expression<Func<SchoolClass, bool>> matches,
+        CancellationToken cancellationToken)
+    {
+        var currentYearId = await dbContext.AcademicYears
+            .AsNoTracking()
+            .Where(year => year.IsCurrent)
+            .Select(year => year.Id)
+            .FirstOrDefaultAsync(cancellationToken)
+            .ConfigureAwait(false);
+
+        if (currentYearId == Guid.Empty)
+        {
+            return [];
+        }
+
+        var classIds = await dbContext.SchoolClasses
+            .AsNoTracking()
+            .Where(schoolClass => schoolClass.AcademicYearId == currentYearId)
+            .Where(matches)
+            .Select(schoolClass => schoolClass.Id)
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+
+        if (classIds.Count == 0)
+        {
+            return [];
+        }
+
+        return await dbContext.ClassEnrollments
+            .AsNoTracking()
+            .Where(enrollment => enrollment.WithdrawnAt == null && classIds.Contains(enrollment.SchoolClassId))
+            .Select(enrollment => enrollment.StudentUserId)
+            .Distinct()
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+    }
 
     public async Task<AcademicYearDto?> FindCurrentAcademicYearAsync(
         CancellationToken cancellationToken = default) =>
