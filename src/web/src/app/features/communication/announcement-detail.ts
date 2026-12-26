@@ -20,6 +20,12 @@ import {
   CommunicationService,
 } from '../../core/communication/communication.service';
 
+interface Thread {
+  readonly studentUserId: string;
+  readonly studentName: string;
+  readonly replies: readonly AnnouncementReply[];
+}
+
 @Component({
   selector: 'app-announcement-detail',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -42,6 +48,32 @@ export class AnnouncementDetailComponent implements OnInit, OnDestroy {
   protected readonly now = signal(Date.now());
   protected readonly replies = signal<readonly AnnouncementReply[]>([]);
   protected readonly replying = signal(false);
+  protected readonly answering = signal<string | null>(null);
+
+  protected readonly threads = computed<readonly Thread[]>(() => {
+    const groups = new Map<string, AnnouncementReply[]>();
+
+    for (const reply of this.replies()) {
+      const group = groups.get(reply.studentUserId);
+
+      if (group === undefined) {
+        groups.set(reply.studentUserId, [reply]);
+      } else {
+        group.push(reply);
+      }
+    }
+
+    return [...groups].map(([studentUserId, replies]) => ({
+      studentUserId,
+      studentName:
+        replies.find((reply) => reply.authorUserId === studentUserId)?.authorName ?? 'Ученик',
+      replies,
+    }));
+  });
+
+  protected readonly mayAnswer = computed(
+    () => this.auth.user()?.id === this.announcement()?.authorUserId,
+  );
 
   private ticker: ReturnType<typeof setInterval> | null = null;
 
@@ -166,6 +198,32 @@ export class AnnouncementDetailComponent implements OnInit, OnDestroy {
       this.error.set(describeError(failure));
     } finally {
       this.replying.set(false);
+    }
+  }
+
+  protected async send(thread: Thread, field: HTMLTextAreaElement): Promise<void> {
+    const body = field.value.trim();
+
+    if (body.length === 0 || this.answering() !== null) {
+      return;
+    }
+
+    this.answering.set(thread.studentUserId);
+    this.error.set(null);
+
+    try {
+      const answer = await this.communication.answer(
+        this.announcementId(),
+        thread.studentUserId,
+        body,
+      );
+
+      this.replies.update((items) => [...items, answer]);
+      field.value = '';
+    } catch (failure) {
+      this.error.set(describeError(failure));
+    } finally {
+      this.answering.set(null);
     }
   }
 

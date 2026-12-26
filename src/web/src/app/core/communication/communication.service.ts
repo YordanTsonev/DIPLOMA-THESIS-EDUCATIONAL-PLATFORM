@@ -20,6 +20,7 @@ export interface Announcement {
 export interface AnnouncementReply {
   readonly id: string;
   readonly announcementId: string;
+  readonly studentUserId: string;
   readonly authorUserId: string;
   readonly authorName: string;
   readonly body: string;
@@ -60,6 +61,15 @@ export class CommunicationService {
   reply(announcementId: string, body: string): Promise<AnnouncementReply> {
     return firstValueFrom(
       this.http.post<AnnouncementReply>(`/api/v1/announcements/${announcementId}/replies`, { body }),
+    );
+  }
+
+  answer(announcementId: string, studentUserId: string, body: string): Promise<AnnouncementReply> {
+    return firstValueFrom(
+      this.http.post<AnnouncementReply>(`/api/v1/announcements/${announcementId}/answers`, {
+        studentUserId,
+        body,
+      }),
     );
   }
 

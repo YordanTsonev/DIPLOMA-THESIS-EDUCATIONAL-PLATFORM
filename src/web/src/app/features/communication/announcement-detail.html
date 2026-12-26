@@ -77,47 +77,87 @@
     </dl>
   </article>
 
-  <section class="ep-card thread">
-    <h2 class="ep-eyebrow">
-      @if (mayReply()) {
-        Моите отговори
-      } @else {
-        Отговори
-      }
-    </h2>
+  @if (mayAnswer()) {
+    @for (thread of threads(); track thread.studentUserId) {
+      <section class="ep-card thread">
+        <h2 class="ep-eyebrow">{{ thread.studentName }}</h2>
 
-    @if (replies().length === 0) {
-      <p class="ep-muted no-replies">
+        <ul class="replies">
+          @for (reply of thread.replies; track reply.id) {
+            <li class="reply" [class.is-mine]="mine(reply)">
+              <p class="reply-body">{{ reply.body }}</p>
+              <p class="ep-muted reply-by">
+                {{ reply.authorName }} · {{ reply.postedAt | date: 'd MMMM, HH:mm' }}
+              </p>
+            </li>
+          }
+        </ul>
+
+        <div class="reply-form">
+          <label class="ep-field">
+            <span>Вашият отговор</span>
+            <textarea #field rows="3" maxlength="2000"></textarea>
+          </label>
+
+          <button
+            class="ep-button"
+            type="button"
+            [disabled]="answering() !== null"
+            (click)="send(thread, field)"
+          >
+            {{ answering() === thread.studentUserId ? 'Изпраща се…' : 'Изпращане' }}
+          </button>
+        </div>
+      </section>
+    } @empty {
+      <section class="ep-card thread">
+        <h2 class="ep-eyebrow">Отговори</h2>
+        <p class="ep-muted no-replies">Още няма отговори.</p>
+      </section>
+    }
+  } @else {
+    <section class="ep-card thread">
+      <h2 class="ep-eyebrow">
         @if (mayReply()) {
-          Още не сте отговаряли.
+          Разговор с подателя
         } @else {
-          Още няма отговори.
+          Отговори
         }
-      </p>
-    } @else {
-      <ul class="replies">
-        @for (reply of replies(); track reply.id) {
-          <li class="reply" [class.is-mine]="mine(reply)">
-            <p class="reply-body">{{ reply.body }}</p>
-            <p class="ep-muted reply-by">
-              {{ reply.authorName }} · {{ reply.postedAt | date: 'd MMMM, HH:mm' }}
-            </p>
-          </li>
-        }
-      </ul>
-    }
+      </h2>
 
-    @if (mayReply()) {
-      <form class="reply-form" [formGroup]="replyForm" (ngSubmit)="post()">
-        <label class="ep-field">
-          <span>Вашият отговор</span>
-          <textarea formControlName="body" rows="3" maxlength="2000"></textarea>
-        </label>
+      @if (replies().length === 0) {
+        <p class="ep-muted no-replies">
+          @if (mayReply()) {
+            Още не сте писали на подателя.
+          } @else {
+            Още няма отговори.
+          }
+        </p>
+      } @else {
+        <ul class="replies">
+          @for (reply of replies(); track reply.id) {
+            <li class="reply" [class.is-mine]="mine(reply)">
+              <p class="reply-body">{{ reply.body }}</p>
+              <p class="ep-muted reply-by">
+                {{ reply.authorName }} · {{ reply.postedAt | date: 'd MMMM, HH:mm' }}
+              </p>
+            </li>
+          }
+        </ul>
+      }
 
-        <button class="ep-button" type="submit" [disabled]="replying()">
-          {{ replying() ? 'Изпраща се…' : 'Изпращане' }}
-        </button>
-      </form>
-    }
-  </section>
+      @if (mayReply()) {
+        <form class="reply-form" [formGroup]="replyForm" (ngSubmit)="post()">
+          <label class="ep-field">
+            <span>Вашият отговор</span>
+            <textarea formControlName="body" rows="3" maxlength="2000"></textarea>
+          </label>
+
+          <button class="ep-button" type="submit" [disabled]="replying()">
+            {{ replying() ? 'Изпраща се…' : 'Изпращане' }}
+          </button>
+        </form>
+      }
+    </section>
+  }
 }
