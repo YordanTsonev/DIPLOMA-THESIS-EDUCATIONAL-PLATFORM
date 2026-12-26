@@ -27,6 +27,12 @@ public sealed record ReplyToAnnouncementCommand(
     string AuthorRole,
     string Body) : ICommand<AnnouncementReplyDto>;
 
+public sealed record AnswerReplyCommand(
+    Guid AnnouncementId,
+    Guid AuthorUserId,
+    Guid StudentUserId,
+    string Body) : ICommand<AnnouncementReplyDto>;
+
 public sealed record ListRepliesQuery(Guid AnnouncementId, Guid CallerUserId, string CallerRole)
     : IQuery<IReadOnlyList<AnnouncementReplyDto>>;
 
@@ -177,6 +183,48 @@ public sealed class ReplyToAnnouncementHandler(
             .ConfigureAwait(false);
 
         return replies.First(item => item.Id == reply.Id);
+    }
+}
+
+public sealed class AnswerReplyHandler(
+    IAnnouncementRepository repository,
+    IAnnouncementReadStore readStore,
+    IUserDirectory users) : ICommandHandler<AnswerReplyCommand, AnnouncementReplyDto>
+{
+    public async Task<AnnouncementReplyDto> HandleAsync(
+        AnswerReplyCommand command,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(command);
+
+        var announcement = await repository
+            .FindAsync(command.AnnouncementId, cancellationToken)
+            .ConfigureAwait(false)
+            ?? throw new DomainException("The announcement was not found.");
+
+        var author = await users.FindByIdAsync(command.AuthorUserId, cancellationToken).ConfigureAwait(false)
+            ?? throw new DomainException("The author was not found.");
+
+        var answer = announcement.Answer(
+            command.AuthorUserId,
+            author.FullName,
+            command.StudentUserId,
+            command.Body);
+
+        repository.EnqueueNotification(
+            command.StudentUserId,
+            "Announcement",
+            $"Отговор от {author.FullName}",
+            announcement.Title,
+            $"/announcements/{announcement.Id}");
+
+        await repository.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+
+        var replies = await readStore
+            .ListRepliesAsync(announcement.Id, command.StudentUserId, cancellationToken)
+            .ConfigureAwait(false);
+
+        return replies.First(item => item.Id == answer.Id);
     }
 }
 

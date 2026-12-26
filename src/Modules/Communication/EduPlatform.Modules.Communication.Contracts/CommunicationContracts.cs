@@ -19,6 +19,7 @@ public sealed record AnnouncementTargetDto(Guid SchoolClassId, string DisplayNam
 public sealed record AnnouncementReplyDto(
     Guid Id,
     Guid AnnouncementId,
+    Guid StudentUserId,
     Guid AuthorUserId,
     string AuthorName,
     string Body,
