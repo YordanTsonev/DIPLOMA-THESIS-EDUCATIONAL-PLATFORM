@@ -17,6 +17,13 @@ export interface Grade {
   readonly termNumber: number | null;
 }
 
+export interface TermPerformance {
+  readonly number: number;
+  readonly currentGrades: readonly Grade[];
+  readonly termGrade: Grade | null;
+  readonly average: number | null;
+}
+
 export interface StudentRow {
   readonly studentUserId: string;
   readonly studentName: string;
@@ -25,6 +32,8 @@ export interface StudentRow {
   readonly unexcusedAbsences: number;
   readonly excusedAbsences: number;
   readonly lateArrivals: number;
+  readonly terms: readonly TermPerformance[];
+  readonly annualGrade: Grade | null;
 }
 
 export interface ClassGradebook {
@@ -44,13 +53,6 @@ export interface Absence {
   readonly period: number;
   readonly kind: string;
   readonly note: string | null;
-}
-
-export interface TermPerformance {
-  readonly number: number;
-  readonly currentGrades: readonly Grade[];
-  readonly termGrade: Grade | null;
-  readonly average: number | null;
 }
 
 export interface SubjectPerformance {
