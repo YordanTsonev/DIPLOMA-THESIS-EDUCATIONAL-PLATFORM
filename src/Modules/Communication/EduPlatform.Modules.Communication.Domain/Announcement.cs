@@ -38,6 +38,10 @@ public sealed class Announcement : AggregateRoot
 
     private Announcement() { }
 
+    private readonly List<AnnouncementReply> _replies = [];
+
+    public IReadOnlyCollection<AnnouncementReply> Replies => _replies.AsReadOnly();
+
     public Guid AuthorUserId { get; private set; }
 
     public string AuthorName { get; private set; } = string.Empty;
@@ -120,6 +124,20 @@ public sealed class Announcement : AggregateRoot
             null,
             Require(title, MaxTitleLength, "A title"),
             Require(body, MaxBodyLength, "A message"));
+
+    public AnnouncementReply Reply(Guid authorUserId, string authorName, string body)
+    {
+        var reply = new AnnouncementReply(
+            Guid.CreateVersion7(),
+            Id,
+            RequireAuthor(authorUserId),
+            Require(authorName, MaxNameLength, "An author name"),
+            Require(body, AnnouncementReply.MaxBodyLength, "A reply"));
+
+        _replies.Add(reply);
+
+        return reply;
+    }
 
     private static Guid RequireAuthor(Guid authorUserId) =>
         authorUserId == Guid.Empty ? throw new DomainException("An author is required.") : authorUserId;
