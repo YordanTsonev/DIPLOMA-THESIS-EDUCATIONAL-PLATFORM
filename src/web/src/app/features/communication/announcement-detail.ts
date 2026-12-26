@@ -14,7 +14,11 @@ import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
 import { UserRole } from '../../core/auth/auth.models';
 import { describeError } from '../../core/auth/problem-details';
-import { Announcement, CommunicationService } from '../../core/communication/communication.service';
+import {
+  Announcement,
+  AnnouncementReply,
+  CommunicationService,
+} from '../../core/communication/communication.service';
 
 @Component({
   selector: 'app-announcement-detail',
@@ -36,6 +40,8 @@ export class AnnouncementDetailComponent implements OnInit, OnDestroy {
   protected readonly editing = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly now = signal(Date.now());
+  protected readonly replies = signal<readonly AnnouncementReply[]>([]);
+  protected readonly replying = signal(false);
 
   private ticker: ReturnType<typeof setInterval> | null = null;
 
@@ -43,6 +49,8 @@ export class AnnouncementDetailComponent implements OnInit, OnDestroy {
     const role = this.auth.role();
     return role === UserRole.Teacher || role === UserRole.Admin;
   });
+
+  protected readonly mayReply = computed(() => this.auth.role() === UserRole.Student);
 
   protected readonly mayEdit = computed(() => {
     const item = this.announcement();
@@ -69,12 +77,17 @@ export class AnnouncementDetailComponent implements OnInit, OnDestroy {
     body: ['', [Validators.required, Validators.maxLength(4000)]],
   });
 
+  protected readonly replyForm = this.formBuilder.nonNullable.group({
+    body: ['', [Validators.required, Validators.maxLength(2000)]],
+  });
+
   async ngOnInit(): Promise<void> {
     this.loading.set(true);
     this.error.set(null);
 
     try {
       this.announcement.set(await this.communication.find(this.announcementId()));
+      this.replies.set(await this.communication.replies(this.announcementId()));
     } catch (failure) {
       this.error.set(describeError(failure));
     } finally {
@@ -131,6 +144,33 @@ export class AnnouncementDetailComponent implements OnInit, OnDestroy {
     } finally {
       this.saving.set(false);
     }
+  }
+
+  protected async post(): Promise<void> {
+    if (this.replyForm.invalid || this.replying()) {
+      this.replyForm.markAllAsTouched();
+      return;
+    }
+
+    const { body } = this.replyForm.getRawValue();
+
+    this.replying.set(true);
+    this.error.set(null);
+
+    try {
+      const posted = await this.communication.reply(this.announcementId(), body);
+
+      this.replies.update((items) => [...items, posted]);
+      this.replyForm.reset({ body: '' });
+    } catch (failure) {
+      this.error.set(describeError(failure));
+    } finally {
+      this.replying.set(false);
+    }
+  }
+
+  protected mine(reply: AnnouncementReply): boolean {
+    return this.auth.user()?.id === reply.authorUserId;
   }
 
   protected audience(announcement: Announcement): string {

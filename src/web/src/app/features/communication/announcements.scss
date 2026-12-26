@@ -136,3 +136,61 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.thread {
+  display: grid;
+  gap: 14px;
+  padding: 20px;
+}
+
+.no-replies {
+  margin: 0;
+}
+
+.replies {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reply {
+  padding: 12px 14px;
+  border: 1px solid var(--ep-line);
+  border-radius: var(--ep-radius-control);
+  background: var(--ep-surface-alt);
+}
+
+.reply.is-mine {
+  border-color: var(--ep-accent);
+  background: var(--ep-accent-wash);
+}
+
+.reply-body {
+  margin: 0;
+  white-space: pre-wrap;
+  line-height: 1.55;
+}
+
+.reply-by {
+  margin: 6px 0 0;
+  font-size: 0.75rem;
+}
+
+.reply-form {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+  padding-top: 14px;
+  border-top: 1px solid var(--ep-line);
+}
+
+.reply-form .ep-field {
+  width: 100%;
+}
+
+.reply-form textarea {
+  resize: vertical;
+  font: inherit;
+}

@@ -17,6 +17,15 @@ export interface Announcement {
   readonly recipientCount: number;
 }
 
+export interface AnnouncementReply {
+  readonly id: string;
+  readonly announcementId: string;
+  readonly authorUserId: string;
+  readonly authorName: string;
+  readonly body: string;
+  readonly postedAt: string;
+}
+
 export interface AnnouncementTarget {
   readonly schoolClassId: string;
   readonly displayName: string;
@@ -39,6 +48,18 @@ export class CommunicationService {
   edit(announcementId: string, title: string, body: string): Promise<Announcement> {
     return firstValueFrom(
       this.http.put<Announcement>(`/api/v1/announcements/${announcementId}`, { title, body }),
+    );
+  }
+
+  replies(announcementId: string): Promise<AnnouncementReply[]> {
+    return firstValueFrom(
+      this.http.get<AnnouncementReply[]>(`/api/v1/announcements/${announcementId}/replies`),
+    );
+  }
+
+  reply(announcementId: string, body: string): Promise<AnnouncementReply> {
+    return firstValueFrom(
+      this.http.post<AnnouncementReply>(`/api/v1/announcements/${announcementId}/replies`, { body }),
     );
   }
 

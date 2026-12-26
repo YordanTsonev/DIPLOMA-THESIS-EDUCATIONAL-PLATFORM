@@ -76,4 +76,48 @@
       }
     </dl>
   </article>
+
+  <section class="ep-card thread">
+    <h2 class="ep-eyebrow">
+      @if (mayReply()) {
+        Моите отговори
+      } @else {
+        Отговори
+      }
+    </h2>
+
+    @if (replies().length === 0) {
+      <p class="ep-muted no-replies">
+        @if (mayReply()) {
+          Още не сте отговаряли.
+        } @else {
+          Още няма отговори.
+        }
+      </p>
+    } @else {
+      <ul class="replies">
+        @for (reply of replies(); track reply.id) {
+          <li class="reply" [class.is-mine]="mine(reply)">
+            <p class="reply-body">{{ reply.body }}</p>
+            <p class="ep-muted reply-by">
+              {{ reply.authorName }} · {{ reply.postedAt | date: 'd MMMM, HH:mm' }}
+            </p>
+          </li>
+        }
+      </ul>
+    }
+
+    @if (mayReply()) {
+      <form class="reply-form" [formGroup]="replyForm" (ngSubmit)="post()">
+        <label class="ep-field">
+          <span>Вашият отговор</span>
+          <textarea formControlName="body" rows="3" maxlength="2000"></textarea>
+        </label>
+
+        <button class="ep-button" type="submit" [disabled]="replying()">
+          {{ replying() ? 'Изпраща се…' : 'Изпращане' }}
+        </button>
+      </form>
+    }
+  </section>
 }
