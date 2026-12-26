@@ -121,6 +121,47 @@ internal static class CommunicationEndpoints
             .WithName("EditAnnouncement")
             .Produces<AnnouncementDto>();
 
+        group.MapGet("/{announcementId:guid}/replies", async (
+                Guid announcementId,
+                ICurrentUser currentUser,
+                IDispatcher dispatcher,
+                CancellationToken cancellationToken) =>
+            {
+                if (currentUser.UserId is not { } userId || currentUser.Role is not { } role)
+                {
+                    return Results.Unauthorized();
+                }
+
+                var replies = await dispatcher.QueryAsync(
+                    new ListRepliesQuery(announcementId, userId, role.ToString()),
+                    cancellationToken);
+
+                return Results.Ok(replies);
+            })
+            .WithName("ListAnnouncementReplies")
+            .Produces<IReadOnlyList<AnnouncementReplyDto>>();
+
+        group.MapPost("/{announcementId:guid}/replies", async (
+                Guid announcementId,
+                ReplyToAnnouncementRequest request,
+                ICurrentUser currentUser,
+                IDispatcher dispatcher,
+                CancellationToken cancellationToken) =>
+            {
+                if (currentUser.UserId is not { } userId || currentUser.Role is not { } role)
+                {
+                    return Results.Unauthorized();
+                }
+
+                var reply = await dispatcher.SendAsync(
+                    new ReplyToAnnouncementCommand(announcementId, userId, role.ToString(), request.Body),
+                    cancellationToken);
+
+                return Results.Created($"/api/v1/announcements/{announcementId}/replies/{reply.Id}", reply);
+            })
+            .WithName("ReplyToAnnouncement")
+            .Produces<AnnouncementReplyDto>(StatusCodes.Status201Created);
+
         return endpoints;
     }
 }
@@ -128,3 +169,5 @@ internal static class CommunicationEndpoints
 internal sealed record PublishAnnouncementRequest(Guid? SchoolClassId, string Title, string Body);
 
 internal sealed record EditAnnouncementRequest(string Title, string Body);
+
+internal sealed record ReplyToAnnouncementRequest(string Body);
