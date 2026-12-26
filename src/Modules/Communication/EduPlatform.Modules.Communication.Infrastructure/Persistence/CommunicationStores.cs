@@ -25,6 +25,12 @@ internal sealed class AnnouncementRepository(CommunicationDbContext dbContext) :
 
 internal sealed class AnnouncementReadStore(CommunicationDbContext dbContext) : IAnnouncementReadStore
 {
+    public Task<AnnouncementDto?> FindAsync(
+        Guid announcementId,
+        CancellationToken cancellationToken = default) =>
+        Project(dbContext.Announcements.AsNoTracking().Where(item => item.Id == announcementId))
+            .FirstOrDefaultAsync(cancellationToken);
+
     public async Task<IReadOnlyList<AnnouncementDto>> ListAsync(
         IReadOnlyCollection<Guid> schoolClassIds,
         bool everything,
@@ -43,20 +49,21 @@ internal sealed class AnnouncementReadStore(CommunicationDbContext dbContext) : 
                 || classes.Contains(announcement.SchoolClassId.Value));
         }
 
-        return await query
-            .OrderByDescending(announcement => announcement.PublishedAt)
-            .Select(announcement => new AnnouncementDto(
-                announcement.Id,
-                announcement.AuthorUserId,
-                announcement.AuthorName,
-                announcement.Audience == AnnouncementAudience.School ? "School" : "SchoolClass",
-                announcement.SchoolClassId,
-                announcement.SchoolClassName,
-                announcement.Title,
-                announcement.Body,
-                announcement.PublishedAt,
-                announcement.RecipientCount))
+        return await Project(query.OrderByDescending(announcement => announcement.PublishedAt))
             .ToListAsync(cancellationToken)
             .ConfigureAwait(false);
     }
+
+    private static IQueryable<AnnouncementDto> Project(IQueryable<Announcement> announcements) =>
+        announcements.Select(announcement => new AnnouncementDto(
+            announcement.Id,
+            announcement.AuthorUserId,
+            announcement.AuthorName,
+            announcement.Audience == AnnouncementAudience.School ? "School" : "SchoolClass",
+            announcement.SchoolClassId,
+            announcement.SchoolClassName,
+            announcement.Title,
+            announcement.Body,
+            announcement.PublishedAt,
+            announcement.RecipientCount));
 }

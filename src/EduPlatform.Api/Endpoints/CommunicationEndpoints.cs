@@ -33,6 +33,26 @@ internal static class CommunicationEndpoints
             .WithName("ListAnnouncements")
             .Produces<IReadOnlyList<AnnouncementDto>>();
 
+        group.MapGet("/{announcementId:guid}", async (
+                Guid announcementId,
+                ICurrentUser currentUser,
+                IDispatcher dispatcher,
+                CancellationToken cancellationToken) =>
+            {
+                if (currentUser.UserId is not { } userId || currentUser.Role is not { } role)
+                {
+                    return Results.Unauthorized();
+                }
+
+                var announcement = await dispatcher.QueryAsync(
+                    new GetAnnouncementQuery(announcementId, userId, role.ToString()),
+                    cancellationToken);
+
+                return Results.Ok(announcement);
+            })
+            .WithName("GetAnnouncement")
+            .Produces<AnnouncementDto>();
+
         group.MapGet("/targets", async (
                 ICurrentUser currentUser,
                 IDispatcher dispatcher,
