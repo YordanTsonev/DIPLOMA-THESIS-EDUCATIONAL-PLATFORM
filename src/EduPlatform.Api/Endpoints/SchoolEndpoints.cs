@@ -295,6 +295,27 @@ internal static class SchoolEndpoints
             .WithName("AddScheduleSlot")
             .Produces<ScheduleSlotDto>(StatusCodes.Status201Created);
 
+        group.MapPost("/fill", async (
+                FillScheduleRequest request,
+                IDispatcher dispatcher,
+                CancellationToken cancellationToken) =>
+                Results.Ok(await dispatcher.SendAsync(
+                    new FillScheduleCommand(request.SchoolClassId), cancellationToken)))
+            .RequireAuthorization(AuthorizationPolicies.AdminOnly)
+            .WithName("FillSchedule")
+            .Produces<IReadOnlyList<ScheduleSlotDto>>();
+
+        group.MapPut("/{id:guid}", async (
+                Guid id,
+                MoveScheduleSlotRequest request,
+                IDispatcher dispatcher,
+                CancellationToken cancellationToken) =>
+                Results.Ok(await dispatcher.SendAsync(
+                    new MoveScheduleSlotCommand(id, request.DayOfWeek, request.Period), cancellationToken)))
+            .RequireAuthorization(AuthorizationPolicies.AdminOnly)
+            .WithName("MoveScheduleSlot")
+            .Produces<IReadOnlyList<ScheduleSlotDto>>();
+
         group.MapDelete("/{id:guid}", async (
                 Guid id,
                 IDispatcher dispatcher,
@@ -541,3 +562,6 @@ internal sealed record CreateAssignmentRequest(
     Guid SubjectId,
     Guid SchoolClassId,
     int WeeklyHours);
+internal sealed record FillScheduleRequest(Guid SchoolClassId);
+
+internal sealed record MoveScheduleSlotRequest(DayOfWeek DayOfWeek, int Period);
