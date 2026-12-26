@@ -13,6 +13,7 @@ public sealed class Announcement : AggregateRoot
     public const int MaxTitleLength = 160;
     public const int MaxBodyLength = 4000;
     public const int MaxNameLength = 200;
+    public const int EditWindowMinutes = 15;
 
     private Announcement(
         Guid id,
@@ -54,6 +55,26 @@ public sealed class Announcement : AggregateRoot
     public DateTimeOffset PublishedAt { get; private set; }
 
     public int RecipientCount { get; private set; }
+
+    public DateTimeOffset? EditedAt { get; private set; }
+
+    public void Edit(Guid editorUserId, string title, string body, DateTimeOffset now)
+    {
+        if (editorUserId != AuthorUserId)
+        {
+            throw new ForbiddenException("Only the author may edit an announcement.");
+        }
+
+        if (now > PublishedAt.AddMinutes(EditWindowMinutes))
+        {
+            throw new DomainException(
+                $"An announcement may only be edited within {EditWindowMinutes} minutes of publishing.");
+        }
+
+        Title = Require(title, MaxTitleLength, "A title");
+        Body = Require(body, MaxBodyLength, "A message");
+        EditedAt = now;
+    }
 
     public void RecordDelivery(int recipientCount)
     {
