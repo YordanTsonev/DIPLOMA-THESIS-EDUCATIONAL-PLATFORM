@@ -64,31 +64,20 @@ internal sealed class AnnouncementReadStore(CommunicationDbContext dbContext) : 
 
     public async Task<IReadOnlyList<AnnouncementReplyDto>> ListRepliesAsync(
         Guid announcementId,
-        Guid? onlyFromUserId,
-        CancellationToken cancellationToken = default)
-    {
-        var query = dbContext.Replies
+        CancellationToken cancellationToken = default) =>
+        await dbContext.Replies
             .AsNoTracking()
-            .Where(reply => reply.AnnouncementId == announcementId);
-
-        if (onlyFromUserId is { } authorUserId)
-        {
-            query = query.Where(reply => reply.StudentUserId == authorUserId);
-        }
-
-        return await query
+            .Where(reply => reply.AnnouncementId == announcementId)
             .OrderBy(reply => reply.PostedAt)
             .Select(reply => new AnnouncementReplyDto(
                 reply.Id,
                 reply.AnnouncementId,
-                reply.StudentUserId,
                 reply.AuthorUserId,
                 reply.AuthorName,
                 reply.Body,
                 reply.PostedAt))
             .ToListAsync(cancellationToken)
             .ConfigureAwait(false);
-    }
 
     private static IQueryable<AnnouncementDto> Project(IQueryable<Announcement> announcements) =>
         announcements.Select(announcement => new AnnouncementDto(

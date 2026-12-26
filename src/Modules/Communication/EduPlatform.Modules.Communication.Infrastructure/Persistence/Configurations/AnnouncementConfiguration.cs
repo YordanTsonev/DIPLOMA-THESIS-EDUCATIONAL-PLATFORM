@@ -54,13 +54,12 @@ internal sealed class AnnouncementReplyConfiguration : IEntityTypeConfiguration<
         builder.HasKey(reply => reply.Id);
 
         builder.Property(reply => reply.AnnouncementId).IsRequired();
-        builder.Property(reply => reply.StudentUserId).IsRequired();
         builder.Property(reply => reply.AuthorUserId).IsRequired();
         builder.Property(reply => reply.AuthorName).HasMaxLength(Announcement.MaxNameLength).IsRequired();
         builder.Property(reply => reply.Body).HasMaxLength(AnnouncementReply.MaxBodyLength).IsRequired();
         builder.Property(reply => reply.PostedAt).IsRequired();
 
         builder.HasIndex(reply => new { reply.AnnouncementId, reply.PostedAt });
-        builder.HasIndex(reply => new { reply.AnnouncementId, reply.StudentUserId });
+        builder.HasIndex(reply => reply.AuthorUserId);
     }
 }
