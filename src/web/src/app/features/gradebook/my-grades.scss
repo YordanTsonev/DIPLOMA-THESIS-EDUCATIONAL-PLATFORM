@@ -45,3 +45,31 @@
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
+
+.terms-table .term-head {
+  text-align: center;
+  border-left: 1px solid var(--ep-line);
+}
+
+.terms-table thead tr:last-child th {
+  font-weight: 500;
+  font-size: 0.75rem;
+}
+
+.terms-table .marks {
+  border-left: 1px solid var(--ep-line);
+  min-width: 128px;
+}
+
+.terms-table .summary {
+  text-align: center;
+  white-space: nowrap;
+}
+
+.terms-table thead th[rowspan] {
+  vertical-align: bottom;
+}
+
+.terms-table .year-head {
+  border-left: 1px solid var(--ep-line);
+}
