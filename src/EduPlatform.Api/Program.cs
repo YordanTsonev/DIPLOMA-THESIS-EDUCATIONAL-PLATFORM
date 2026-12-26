@@ -273,6 +273,7 @@ try
     app.MapSchoolEndpoints();
     app.MapMaterialEndpoints();
     app.MapGradebookEndpoints();
+    app.MapCommunicationEndpoints();
     app.MapHomeworkEndpoints();
     app.MapAssessmentEndpoints();
     app.MapNotificationEndpoints();

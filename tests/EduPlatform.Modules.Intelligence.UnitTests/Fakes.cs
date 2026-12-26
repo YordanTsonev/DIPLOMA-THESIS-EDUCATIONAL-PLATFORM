@@ -212,6 +212,11 @@ internal sealed class FakeSchoolDirectory(params Guid[] assignmentIds) : ISchool
         CancellationToken cancellationToken = default) =>
         Task.FromResult<IReadOnlyList<Guid>>([]);
 
+    public Task<IReadOnlyList<Guid>> ListParentIdsOfStudentsAsync(
+        IReadOnlyCollection<Guid> studentUserIds,
+        CancellationToken cancellationToken = default) =>
+        Task.FromResult<IReadOnlyList<Guid>>([]);
+
     public Task<AcademicYearDto?> FindCurrentAcademicYearAsync(CancellationToken cancellationToken = default) =>
         Task.FromResult<AcademicYearDto?>(null);
 
