@@ -43,6 +43,29 @@ export interface ClassGradebook {
   readonly students: readonly StudentRow[];
 }
 
+export interface StandingRank {
+  readonly label: string;
+  readonly position: number | null;
+  readonly total: number;
+}
+
+export interface TrendPoint {
+  readonly week: string;
+  readonly student: number | null;
+  readonly classAverage: number | null;
+  readonly schoolAverage: number | null;
+}
+
+export interface StudentStanding {
+  readonly average: number | null;
+  readonly gradeCount: number;
+  readonly classRank: StandingRank;
+  readonly gradeRank: StandingRank;
+  readonly schoolRank: StandingRank;
+  readonly averageTrend: readonly TrendPoint[];
+  readonly countTrend: readonly TrendPoint[];
+}
+
 export interface Absence {
   readonly id: string;
   readonly studentUserId: string;
@@ -110,6 +133,14 @@ export class GradebookService {
   classGradebook(teachingAssignmentId: string): Promise<ClassGradebook> {
     return firstValueFrom(
       this.http.get<ClassGradebook>(`/api/v1/gradebook/class/${teachingAssignmentId}`),
+    );
+  }
+
+  standing(studentUserId: string, months: number): Promise<StudentStanding> {
+    return firstValueFrom(
+      this.http.get<StudentStanding>(
+        `/api/v1/gradebook/standing/${studentUserId}?months=${months}`,
+      ),
     );
   }
 
