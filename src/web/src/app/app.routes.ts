@@ -111,6 +111,12 @@ export const routes: Routes = [
             title: 'Оценки — EduPlatform',
           },
           {
+            path: 'standing',
+            loadComponent: () =>
+              import('./features/gradebook/standing').then((m) => m.StandingComponent),
+            title: 'Моето място — EduPlatform',
+          },
+          {
             path: 'grades/:assignmentId',
             loadComponent: () =>
               import('./features/gradebook/subject-grades').then((m) => m.SubjectGradesComponent),

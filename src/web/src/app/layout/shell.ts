@@ -182,6 +182,7 @@ const NAVIGATION: Readonly<Record<UserRole, readonly NavItem[]>> = {
     { label: 'Домашни', route: '/student/homework', icon: '✎' },
     { label: 'Тестове', route: '/student/exams', icon: '◷' },
     { label: 'Оценки', route: '/student/grades', icon: '★' },
+    { label: 'Моето място', route: '/student/standing', icon: '◮' },
   ],
   [UserRole.Teacher]: [
     { label: 'Начало', route: '/teacher', icon: '◆' },
