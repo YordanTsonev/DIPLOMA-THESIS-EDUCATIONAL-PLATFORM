@@ -60,6 +60,32 @@ internal static class GradebookEndpoints
             .WithName("GetMyGrades")
             .Produces<StudentReportDto>();
 
+        group.MapGet("/standing/{studentUserId:guid}", async (
+                Guid studentUserId,
+                int? months,
+                ICurrentUser currentUser,
+                IDispatcher dispatcher,
+                CancellationToken cancellationToken) =>
+            {
+                if (currentUser.UserId is not { } userId)
+                {
+                    return Results.Unauthorized();
+                }
+
+                if (currentUser.Role is not { } role)
+                {
+                    return Results.Unauthorized();
+                }
+
+                var standing = await dispatcher.QueryAsync(
+                    new GetStudentStandingQuery(studentUserId, userId, role.ToString(), months ?? 3),
+                    cancellationToken);
+
+                return Results.Ok(standing);
+            })
+            .WithName("GetStudentStanding")
+            .Produces<StudentStandingDto>();
+
         group.MapGet("/students/{studentUserId:guid}", async (
                 Guid studentUserId,
                 ICurrentUser currentUser,
