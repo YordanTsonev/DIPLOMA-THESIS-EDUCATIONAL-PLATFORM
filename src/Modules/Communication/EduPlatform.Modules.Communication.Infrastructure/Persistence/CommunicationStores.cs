@@ -10,6 +10,11 @@ internal sealed class AnnouncementRepository(CommunicationDbContext dbContext) :
 {
     public void Add(Announcement announcement) => dbContext.Announcements.Add(announcement);
 
+    public void Remove(Announcement announcement) => dbContext.Announcements.Remove(announcement);
+
+    public Task DiscardPendingNotificationsAsync(string link, CancellationToken cancellationToken = default) =>
+        OutboxDrain.DiscardNotificationsAsync(dbContext, link, cancellationToken);
+
     public async Task<Announcement?> FindAsync(
         Guid announcementId,
         CancellationToken cancellationToken = default) =>

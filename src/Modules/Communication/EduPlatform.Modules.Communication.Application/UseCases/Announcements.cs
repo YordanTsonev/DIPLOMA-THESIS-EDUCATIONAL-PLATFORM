@@ -27,6 +27,10 @@ public sealed record ReplyToAnnouncementCommand(
     string AuthorRole,
     string Body) : ICommand<AnnouncementReplyDto>;
 
+public sealed record DeleteAnnouncementCommand(Guid AnnouncementId, Guid RequesterUserId) : ICommand;
+
+public sealed record DeleteReplyCommand(Guid AnnouncementId, Guid ReplyId, Guid RequesterUserId) : ICommand;
+
 public sealed record ListRepliesQuery(Guid AnnouncementId, Guid CallerUserId, string CallerRole)
     : IQuery<IReadOnlyList<AnnouncementReplyDto>>;
 
@@ -180,6 +184,52 @@ public sealed class ReplyToAnnouncementHandler(
             .ConfigureAwait(false);
 
         return replies.First(item => item.Id == reply.Id);
+    }
+}
+
+public sealed class DeleteAnnouncementHandler(
+    IAnnouncementRepository repository) : CommandHandler<DeleteAnnouncementCommand>
+{
+    protected override async Task HandleCoreAsync(
+        DeleteAnnouncementCommand command,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(command);
+
+        var announcement = await repository
+            .FindAsync(command.AnnouncementId, cancellationToken)
+            .ConfigureAwait(false)
+            ?? throw new DomainException("The announcement was not found.");
+
+        announcement.EnsureMayDelete(command.RequesterUserId);
+
+        repository.Remove(announcement);
+
+        await repository
+            .DiscardPendingNotificationsAsync($"/announcements/{announcement.Id}", cancellationToken)
+            .ConfigureAwait(false);
+
+        await repository.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+    }
+}
+
+public sealed class DeleteReplyHandler(
+    IAnnouncementRepository repository) : CommandHandler<DeleteReplyCommand>
+{
+    protected override async Task HandleCoreAsync(
+        DeleteReplyCommand command,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(command);
+
+        var announcement = await repository
+            .FindAsync(command.AnnouncementId, cancellationToken)
+            .ConfigureAwait(false)
+            ?? throw new DomainException("The announcement was not found.");
+
+        announcement.RemoveReply(command.ReplyId, command.RequesterUserId);
+
+        await repository.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
     }
 }
 
