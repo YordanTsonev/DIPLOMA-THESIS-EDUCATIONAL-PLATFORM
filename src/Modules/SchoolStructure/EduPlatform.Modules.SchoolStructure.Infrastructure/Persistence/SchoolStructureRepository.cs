@@ -51,6 +51,14 @@ internal sealed class SchoolStructureRepository(SchoolStructureDbContext dbConte
     public Task<TeachingAssignment?> FindAssignmentAsync(Guid id, CancellationToken cancellationToken = default) =>
         dbContext.TeachingAssignments.SingleOrDefaultAsync(assignment => assignment.Id == id, cancellationToken);
 
+    public async Task<IReadOnlyList<TeachingAssignment>> ListAssignmentsForClassAsync(
+        Guid schoolClassId,
+        CancellationToken cancellationToken = default) =>
+        await dbContext.TeachingAssignments
+            .Where(assignment => assignment.SchoolClassId == schoolClassId)
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+
     public async Task<IReadOnlyList<ScheduleSlot>> ListSlotsForClassAsync(
         Guid schoolClassId,
         CancellationToken cancellationToken = default) =>

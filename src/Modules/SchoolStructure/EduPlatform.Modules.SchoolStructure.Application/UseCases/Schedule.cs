@@ -131,3 +131,164 @@ internal sealed class RemoveScheduleSlotHandler(ISchoolStructureRepository repos
         await repository.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
     }
 }
+
+public sealed record FillScheduleCommand(Guid SchoolClassId) : ICommand<IReadOnlyList<ScheduleSlotDto>>;
+
+internal sealed class FillScheduleHandler(
+    ISchoolStructureRepository repository,
+    ISchoolStructureReadStore store) : ICommandHandler<FillScheduleCommand, IReadOnlyList<ScheduleSlotDto>>
+{
+    public async Task<IReadOnlyList<ScheduleSlotDto>> HandleAsync(
+        FillScheduleCommand command,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(command);
+
+        var assignments = await repository
+            .ListAssignmentsForClassAsync(command.SchoolClassId, cancellationToken)
+            .ConfigureAwait(false);
+
+        if (assignments.Count == 0)
+        {
+            throw new DomainException("This class has no subjects to place.");
+        }
+
+        var classSlots = await repository
+            .ListSlotsForClassAsync(command.SchoolClassId, cancellationToken)
+            .ConfigureAwait(false);
+
+        var taken = classSlots
+            .Select(slot => new Placement(slot.TeachingAssignmentId, slot.DayOfWeek, slot.Period))
+            .ToList();
+
+        var placedPerAssignment = taken
+            .GroupBy(placement => placement.AssignmentId)
+            .ToDictionary(group => group.Key, group => group.Count());
+
+        var needs = assignments
+            .Select(assignment => new LessonNeed(
+                assignment.Id,
+                assignment.TeacherUserId,
+                assignment.WeeklyHours - placedPerAssignment.GetValueOrDefault(assignment.Id)))
+            .ToList();
+
+        var teacherBusy = new List<BusyCell>();
+
+        foreach (var teacherUserId in assignments.Select(assignment => assignment.TeacherUserId).Distinct())
+        {
+            var slots = await repository
+                .ListSlotsForTeacherAsync(teacherUserId, cancellationToken)
+                .ConfigureAwait(false);
+
+            teacherBusy.AddRange(slots
+                .Select(slot => new BusyCell(teacherUserId, slot.DayOfWeek, slot.Period)));
+        }
+
+        foreach (var placement in SchedulePlanner.Fill(needs, taken, teacherBusy))
+        {
+            var (startsAt, endsAt) = SchoolPeriods.For(placement.Period);
+
+            repository.AddSlot(ScheduleSlot.Create(
+                placement.AssignmentId, placement.DayOfWeek, placement.Period, startsAt, endsAt));
+        }
+
+        await repository.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+
+        return await store
+            .ListScheduleAsync(command.SchoolClassId, null, cancellationToken)
+            .ConfigureAwait(false);
+    }
+}
+
+public sealed record MoveScheduleSlotCommand(Guid SlotId, DayOfWeek DayOfWeek, int Period)
+    : ICommand<IReadOnlyList<ScheduleSlotDto>>;
+
+internal sealed class MoveScheduleSlotValidator : AbstractValidator<MoveScheduleSlotCommand>
+{
+    public MoveScheduleSlotValidator()
+    {
+        RuleFor(command => command.SlotId).NotEmpty();
+        RuleFor(command => command.Period).InclusiveBetween(ScheduleSlot.MinPeriod, SchoolPeriods.Count);
+    }
+}
+
+internal sealed class MoveScheduleSlotHandler(
+    ISchoolStructureRepository repository,
+    ISchoolStructureReadStore store) : ICommandHandler<MoveScheduleSlotCommand, IReadOnlyList<ScheduleSlotDto>>
+{
+    public async Task<IReadOnlyList<ScheduleSlotDto>> HandleAsync(
+        MoveScheduleSlotCommand command,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(command);
+
+        var slot = await repository.FindSlotAsync(command.SlotId, cancellationToken).ConfigureAwait(false)
+            ?? throw new DomainException("Schedule slot not found.");
+
+        var assignment = await repository
+            .FindAssignmentAsync(slot.TeachingAssignmentId, cancellationToken)
+            .ConfigureAwait(false)
+            ?? throw new DomainException("Teaching assignment not found.");
+
+        var classSlots = await repository
+            .ListSlotsForClassAsync(assignment.SchoolClassId, cancellationToken)
+            .ConfigureAwait(false);
+
+        var standingThere = classSlots.SingleOrDefault(other =>
+            other.Id != slot.Id
+            && other.DayOfWeek == command.DayOfWeek
+            && other.Period == command.Period);
+
+        var from = (slot.DayOfWeek, slot.Period);
+
+        await EnsureTeacherIsFreeAsync(
+            assignment.TeacherUserId, command.DayOfWeek, command.Period, [slot.Id, standingThere?.Id ?? Guid.Empty], cancellationToken)
+            .ConfigureAwait(false);
+
+        if (standingThere is not null)
+        {
+            var other = await repository
+                .FindAssignmentAsync(standingThere.TeachingAssignmentId, cancellationToken)
+                .ConfigureAwait(false)
+                ?? throw new DomainException("Teaching assignment not found.");
+
+            await EnsureTeacherIsFreeAsync(
+                other.TeacherUserId, from.DayOfWeek, from.Period, [slot.Id, standingThere.Id], cancellationToken)
+                .ConfigureAwait(false);
+
+            Place(standingThere, from.DayOfWeek, from.Period);
+        }
+
+        Place(slot, command.DayOfWeek, command.Period);
+
+        await repository.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+
+        return await store
+            .ListScheduleAsync(assignment.SchoolClassId, null, cancellationToken)
+            .ConfigureAwait(false);
+    }
+
+    private static void Place(ScheduleSlot slot, DayOfWeek dayOfWeek, int period)
+    {
+        var (startsAt, endsAt) = SchoolPeriods.For(period);
+        slot.Move(dayOfWeek, period, startsAt, endsAt);
+    }
+
+    private async Task EnsureTeacherIsFreeAsync(
+        Guid teacherUserId,
+        DayOfWeek dayOfWeek,
+        int period,
+        IReadOnlyCollection<Guid> ignore,
+        CancellationToken cancellationToken)
+    {
+        var slots = await repository
+            .ListSlotsForTeacherAsync(teacherUserId, cancellationToken)
+            .ConfigureAwait(false);
+
+        if (slots.Any(other =>
+            !ignore.Contains(other.Id) && other.DayOfWeek == dayOfWeek && other.Period == period))
+        {
+            throw new DomainException("This teacher already has a lesson at that time.");
+        }
+    }
+}

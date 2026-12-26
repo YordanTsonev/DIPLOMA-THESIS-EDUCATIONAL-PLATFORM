@@ -23,6 +23,8 @@ public interface ISchoolStructureRepository
 
     Task<TeachingAssignment?> FindAssignmentAsync(Guid id, CancellationToken cancellationToken = default);
 
+    Task<IReadOnlyList<TeachingAssignment>> ListAssignmentsForClassAsync(Guid schoolClassId, CancellationToken cancellationToken = default);
+
     Task<IReadOnlyList<ScheduleSlot>> ListSlotsForClassAsync(Guid schoolClassId, CancellationToken cancellationToken = default);
 
     Task<IReadOnlyList<ScheduleSlot>> ListSlotsForTeacherAsync(Guid teacherUserId, CancellationToken cancellationToken = default);
