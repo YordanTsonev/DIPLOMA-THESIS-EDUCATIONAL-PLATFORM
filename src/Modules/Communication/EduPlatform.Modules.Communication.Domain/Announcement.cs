@@ -139,6 +139,27 @@ public sealed class Announcement : AggregateRoot
         return reply;
     }
 
+    public void RemoveReply(Guid replyId, Guid requesterUserId)
+    {
+        var reply = _replies.SingleOrDefault(item => item.Id == replyId)
+            ?? throw new DomainException("The reply was not found.");
+
+        if (reply.AuthorUserId != requesterUserId)
+        {
+            throw new ForbiddenException("Only the writer may delete a reply.");
+        }
+
+        _replies.Remove(reply);
+    }
+
+    public void EnsureMayDelete(Guid requesterUserId)
+    {
+        if (requesterUserId != AuthorUserId)
+        {
+            throw new ForbiddenException("Only the author may delete an announcement.");
+        }
+    }
+
     private static Guid RequireAuthor(Guid authorUserId) =>
         authorUserId == Guid.Empty ? throw new DomainException("An author is required.") : authorUserId;
 
