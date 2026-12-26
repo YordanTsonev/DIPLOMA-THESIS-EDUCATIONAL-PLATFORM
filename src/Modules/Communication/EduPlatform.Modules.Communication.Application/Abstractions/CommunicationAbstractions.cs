@@ -20,7 +20,6 @@ public interface IAnnouncementReadStore
 
     Task<IReadOnlyList<AnnouncementReplyDto>> ListRepliesAsync(
         Guid announcementId,
-        Guid? onlyFromUserId,
         CancellationToken cancellationToken = default);
 
     Task<IReadOnlyList<AnnouncementDto>> ListAsync(
