@@ -83,7 +83,7 @@ internal static class HomeworkEndpoints
             })
             .RequireAuthorization(AuthorizationPolicies.TeacherOrAdmin)
             .WithName("ListHomeworkSubmissions")
-            .Produces<IReadOnlyList<SubmissionDto>>();
+            .Produces<IReadOnlyList<HomeworkRosterRowDto>>();
 
         group.MapPost("/", async (
                 HttpRequest request,

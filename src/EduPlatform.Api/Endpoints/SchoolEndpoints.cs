@@ -354,6 +354,14 @@ internal static class SchoolEndpoints
                 var events = await dispatcher.QueryAsync(
                     new GetMyCalendarQuery(userId, role.ToString(), rangeStart, rangeEnd), cancellationToken);
 
+                if (role == UserRole.Student)
+                {
+                    var deadlines = await StudentDeadlines.ForStudentAsync(
+                        dispatcher, userId, rangeStart, rangeEnd, cancellationToken);
+
+                    return Results.Ok(events.Concat(deadlines).ToList());
+                }
+
                 return Results.Ok(events);
             })
             .WithName("GetMyCalendar")

@@ -279,7 +279,7 @@ internal static class AssessmentEndpoints
                 return Results.Ok(await dispatcher.QueryAsync(new ListAttemptsQuery(id, userId), cancellationToken));
             })
             .WithName("ListExamAttempts")
-            .Produces<IReadOnlyList<AttemptDto>>();
+            .Produces<IReadOnlyList<ExamRosterRowDto>>();
     }
 
     private static void MapAttempts(IEndpointRouteBuilder endpoints)
