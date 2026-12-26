@@ -18,6 +18,12 @@ export interface Submission {
   readonly sizeBytes: number | null;
 }
 
+export interface HomeworkRosterRow {
+  readonly studentUserId: string;
+  readonly studentName: string;
+  readonly submission: Submission | null;
+}
+
 export interface HomeworkAssignment {
   readonly id: string;
   readonly teachingAssignmentId: string;
@@ -74,9 +80,9 @@ export class HomeworkService {
     return firstValueFrom(this.http.get<StudentAssignment[]>('/api/v1/homework/me'));
   }
 
-  submissions(assignmentId: string): Promise<Submission[]> {
+  submissions(assignmentId: string): Promise<HomeworkRosterRow[]> {
     return firstValueFrom(
-      this.http.get<Submission[]>(`/api/v1/homework/${assignmentId}/submissions`),
+      this.http.get<HomeworkRosterRow[]>(`/api/v1/homework/${assignmentId}/submissions`),
     );
   }
 

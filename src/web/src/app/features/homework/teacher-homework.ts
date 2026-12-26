@@ -14,6 +14,7 @@ import { describeError } from '../../core/auth/problem-details';
 import {
   HomeworkAssignment,
   HomeworkService,
+  HomeworkRosterRow,
   Submission,
 } from '../../core/homework/homework.service';
 import { AssessmentService, Exam } from '../../core/assessment/assessment.service';
@@ -36,7 +37,7 @@ export class TeacherHomeworkComponent implements OnInit {
   protected readonly subjects = signal<readonly TeachingAssignment[]>([]);
   protected readonly assignments = signal<readonly HomeworkAssignment[]>([]);
   protected readonly selected = signal<HomeworkAssignment | null>(null);
-  protected readonly submissions = signal<readonly Submission[]>([]);
+  protected readonly submissions = signal<readonly HomeworkRosterRow[]>([]);
 
   protected readonly loading = signal(false);
   protected readonly busy = signal(false);

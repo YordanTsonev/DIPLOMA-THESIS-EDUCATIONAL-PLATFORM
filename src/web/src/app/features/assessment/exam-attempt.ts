@@ -47,7 +47,8 @@ export class ExamAttemptComponent implements OnInit {
   async ngOnInit(): Promise<void> {
     try {
       const all = await this.assessment.attempts(this.examId());
-      const current = all.find((item) => item.id === this.attemptId()) ?? null;
+      const current =
+        all.map((row) => row.attempt).find((item) => item?.id === this.attemptId()) ?? null;
 
       if (!current) {
         this.error.set('Това явяване не е намерено.');

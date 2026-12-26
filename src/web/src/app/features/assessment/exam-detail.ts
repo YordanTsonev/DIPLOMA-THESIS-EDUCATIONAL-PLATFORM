@@ -7,6 +7,7 @@ import {
   AssessmentService,
   Attempt,
   Exam,
+  ExamRosterRow,
   QUESTION_KINDS,
   QUESTION_KIND_LABELS,
 } from '../../core/assessment/assessment.service';
@@ -31,7 +32,7 @@ export class ExamDetailComponent implements OnInit {
   protected readonly kinds = QUESTION_KINDS;
 
   protected readonly exam = signal<Exam | null>(null);
-  protected readonly attempts = signal<readonly Attempt[]>([]);
+  protected readonly attempts = signal<readonly ExamRosterRow[]>([]);
 
   protected readonly busy = signal(false);
   protected readonly error = signal<string | null>(null);

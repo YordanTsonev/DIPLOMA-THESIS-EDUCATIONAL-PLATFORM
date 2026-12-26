@@ -170,7 +170,7 @@
       <p class="ep-eyebrow">Явили се</p>
 
       @if (attempts().length === 0) {
-        <p class="ep-muted">Още никой не се е явил.</p>
+        <p class="ep-muted">В този клас няма записани ученици.</p>
       } @else {
         <div class="ep-scroll">
         <table class="ep-table">
@@ -184,36 +184,46 @@
             </tr>
           </thead>
           <tbody>
-            @for (attempt of attempts(); track attempt.id) {
-              <tr class="exam-row" (click)="showAttempt(attempt)">
-                <td>{{ attempt.studentName }}</td>
-                <td>
-                  @if (attempt.submittedAt) {
-                    {{ attempt.submittedAt | date: 'short' }}
-                  } @else {
-                    <span class="ep-muted">в процес</span>
-                  }
-                </td>
-                <td>{{ attempt.score ?? 0 }} / {{ attempt.maxScore }}</td>
-                <td>
-                  @if (attempt.isReleased) {
-                    <span class="status is-live">публикуван</span>
-                  } @else if (attempt.isFullyScored) {
-                    <span class="status">за публикуване</span>
-                  } @else {
-                    <span class="status is-warn">за проверка</span>
-                  }
-                </td>
-                <td>
-                  @if (attempt.mark !== null) {
-                    <span class="ep-mark" [attr.data-band]="band(attempt.mark)">{{ attempt.mark | number: '1.0-2' }}</span>
-                  } @else {
-                    <span class="ep-muted"
-                      >{{ attempt.suggestedMark | number: '1.0-2' }} предл.</span
-                    >
-                  }
-                </td>
-              </tr>
+            @for (row of attempts(); track row.studentUserId) {
+              @if (row.attempt; as attempt) {
+                <tr class="exam-row" (click)="showAttempt(attempt)">
+                  <td>{{ attempt.studentName }}</td>
+                  <td>
+                    @if (attempt.submittedAt) {
+                      {{ attempt.submittedAt | date: 'short' }}
+                    } @else {
+                      <span class="ep-muted">в процес</span>
+                    }
+                  </td>
+                  <td>{{ attempt.score ?? 0 }} / {{ attempt.maxScore }}</td>
+                  <td>
+                    @if (attempt.isReleased) {
+                      <span class="status is-live">публикуван</span>
+                    } @else if (attempt.isFullyScored) {
+                      <span class="status">за публикуване</span>
+                    } @else {
+                      <span class="status is-warn">за проверка</span>
+                    }
+                  </td>
+                  <td>
+                    @if (attempt.mark !== null) {
+                      <span class="ep-mark" [attr.data-band]="band(attempt.mark)">{{ attempt.mark | number: '1.0-2' }}</span>
+                    } @else {
+                      <span class="ep-muted"
+                        >{{ attempt.suggestedMark | number: '1.0-2' }} предл.</span
+                      >
+                    }
+                  </td>
+                </tr>
+              } @else {
+                <tr>
+                  <td>{{ row.studentName }}</td>
+                  <td><span class="ep-chip is-small is-wait">непредал</span></td>
+                  <td class="ep-muted">—</td>
+                  <td class="ep-muted">—</td>
+                  <td class="ep-muted">—</td>
+                </tr>
+              }
             }
           </tbody>
         </table>

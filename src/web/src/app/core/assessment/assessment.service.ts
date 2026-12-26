@@ -131,6 +131,12 @@ export interface AttemptReview {
   readonly answers: readonly ReviewedAnswer[];
 }
 
+export interface ExamRosterRow {
+  readonly studentUserId: string;
+  readonly studentName: string;
+  readonly attempt: Attempt | null;
+}
+
 export interface StudentExam {
   readonly examId: string;
   readonly title: string;
@@ -266,8 +272,8 @@ export class AssessmentService {
     return firstValueFrom(this.http.delete<void>(`/api/v1/exams/${examId}`));
   }
 
-  attempts(examId: string): Promise<Attempt[]> {
-    return firstValueFrom(this.http.get<Attempt[]>(`/api/v1/exams/${examId}/attempts`));
+  attempts(examId: string): Promise<ExamRosterRow[]> {
+    return firstValueFrom(this.http.get<ExamRosterRow[]>(`/api/v1/exams/${examId}/attempts`));
   }
 
   review(
