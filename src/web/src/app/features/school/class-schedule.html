@@ -1,0 +1,104 @@
+<a class="ep-back" routerLink="../..">← Класове</a>
+
+@if (error()) {
+  <p class="ep-alert is-error">{{ error() }}</p>
+}
+
+@if (loading()) {
+  <p class="ep-muted">Зарежда се…</p>
+} @else {
+  <header class="head">
+    <div>
+      <p class="ep-eyebrow">Програма</p>
+      <h1 class="ep-page-title">{{ className() }}</h1>
+      <p class="ep-muted">
+        @if (missing() > 0) {
+          Още {{ missing() }} часа чакат място.
+        } @else {
+          Всички часове са наместени.
+        }
+      </p>
+    </div>
+
+    @if (missing() > 0) {
+      <button class="ep-button" type="button" [disabled]="filling()" (click)="fill()">
+        {{ filling() ? 'Попълва се…' : 'Допълни програмата' }}
+      </button>
+    }
+  </header>
+
+  @if (tallies().length === 0) {
+    <p class="ep-card ep-muted empty">
+      По този клас още няма предмети. Задайте ги в екрана на класа и се върнете тук.
+    </p>
+  } @else {
+    <section class="ep-card grid-card">
+      <div class="ep-scroll">
+        <table class="grid">
+          <thead>
+            <tr>
+              <th scope="col" class="when">Час</th>
+              @for (day of days; track day.value) {
+                <th scope="col">{{ day.label }}</th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (period of periods; track period) {
+              <tr>
+                <th scope="row" class="when">
+                  <span class="no">{{ period }}</span>
+                  <span class="ep-muted clock">{{ time(period) }}</span>
+                </th>
+
+                @for (day of days; track day.value) {
+                  <td
+                    class="cell"
+                    [class.is-target]="dragging() !== null"
+                    (dragover)="$event.preventDefault()"
+                    (drop)="drop(day.value, period)"
+                  >
+                    @if (at(day.value, period); as slot) {
+                      <div
+                        class="lesson"
+                        draggable="true"
+                        [class.is-lifted]="dragging()?.id === slot.id"
+                        (dragstart)="dragging.set(slot)"
+                        (dragend)="dragging.set(null)"
+                      >
+                        <span class="subject">{{ slot.subjectName }}</span>
+                        <span class="ep-muted teacher">{{ slot.teacherName }}</span>
+                        <app-delete-button
+                          label="Изваждане от програмата"
+                          what="{{ slot.subjectName }} от това място"
+                          [small]="true"
+                          (press)="remove(slot)"
+                        />
+                      </div>
+                    }
+                  </td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <p class="ep-muted hint">Хванете час с мишката и го пуснете на друго място.</p>
+    </section>
+
+    <section class="ep-card">
+      <p class="ep-eyebrow">Часове по предмети</p>
+
+      <ul class="tallies">
+        @for (tally of tallies(); track tally.subjectName) {
+          <li class="tally" [class.is-done]="tally.placed >= tally.wanted">
+            <span class="subject">{{ tally.subjectName }}</span>
+            <span class="ep-muted teacher">{{ tally.teacherName }}</span>
+            <span class="count">{{ tally.placed }} / {{ tally.wanted }}</span>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+}

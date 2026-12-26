@@ -47,6 +47,12 @@
   <section class="ep-card">
     <p class="ep-eyebrow">Предмети</p>
 
+    @if (isAdmin() && assignments().length > 0) {
+      <p class="to-schedule">
+        <a class="ep-button ep-button-secondary" routerLink="schedule">Програма на класа →</a>
+      </p>
+    }
+
     @if (assignments().length === 0) {
       <p class="ep-muted empty">По този клас още няма предмети.</p>
     } @else {

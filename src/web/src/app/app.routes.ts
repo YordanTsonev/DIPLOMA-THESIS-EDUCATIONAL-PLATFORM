@@ -266,6 +266,12 @@ export const routes: Routes = [
             title: 'Клас — EduPlatform',
           },
           {
+            path: 'classes/:classId/schedule',
+            loadComponent: () =>
+              import('./features/school/class-schedule').then((m) => m.ClassScheduleComponent),
+            title: 'Програма на класа — EduPlatform',
+          },
+          {
             path: 'calendar',
             loadComponent: () =>
               import('./features/school/calendar').then((m) => m.CalendarComponent),

@@ -171,6 +171,18 @@ export class SchoolService {
     );
   }
 
+  fillSchedule(schoolClassId: string): Promise<ScheduleSlot[]> {
+    return firstValueFrom(
+      this.http.post<ScheduleSlot[]>('/api/v1/schedule/fill', { schoolClassId }),
+    );
+  }
+
+  moveScheduleSlot(id: string, dayOfWeek: string, period: number): Promise<ScheduleSlot[]> {
+    return firstValueFrom(
+      this.http.put<ScheduleSlot[]>(`/api/v1/schedule/${id}`, { dayOfWeek, period }),
+    );
+  }
+
   removeScheduleSlot(id: string): Promise<void> {
     return firstValueFrom(this.http.delete<void>(`/api/v1/schedule/${id}`));
   }
