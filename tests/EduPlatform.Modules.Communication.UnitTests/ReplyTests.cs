@@ -100,74 +100,29 @@ public sealed class ReplyTests
     }
 
     [Fact]
-    public void A_student_reply_opens_its_own_thread()
+    public void Anyone_who_sees_the_announcement_may_reply()
     {
-        var reply = Published().Reply(Student, "Георги Димитров", "Имам въпрос.");
+        var announcement = Published();
+        var parent = Guid.CreateVersion7();
 
-        reply.StudentUserId.ShouldBe(Student);
-        reply.AuthorUserId.ShouldBe(Student);
+        announcement.Reply(Student, "Георги Димитров", "Може ли по-късно?");
+        announcement.Reply(parent, "Петър Георгиев", "И аз питам същото.");
+        announcement.Reply(Teacher, "Мария Петрова", "Да, обадете се в понеделник.");
+
+        announcement.Replies.Select(reply => reply.AuthorName)
+            .ShouldBe(["Георги Димитров", "Петър Георгиев", "Мария Петрова"]);
     }
 
     [Fact]
-    public void The_author_may_answer_in_a_students_thread()
+    public void The_author_may_join_the_conversation()
     {
         var announcement = Published();
-        announcement.Reply(Student, "Георги Димитров", "Имам въпрос.");
+        announcement.Reply(Student, "Георги Димитров", "Може ли по-късно?");
 
-        var answer = announcement.Answer(Teacher, "Мария Петрова", Student, "Ето отговора.");
+        var answer = announcement.Reply(Teacher, "Мария Петрова", "Да.");
 
-        answer.StudentUserId.ShouldBe(Student);
         answer.AuthorUserId.ShouldBe(Teacher);
-        answer.AuthorName.ShouldBe("Мария Петрова");
         announcement.Replies.Count.ShouldBe(2);
-    }
-
-    [Fact]
-    public void Someone_else_may_not_answer()
-    {
-        var announcement = Published();
-        announcement.Reply(Student, "Георги Димитров", "Имам въпрос.");
-
-        var answer = () => announcement.Answer(Guid.CreateVersion7(), "Чужд", Student, "Отговор.");
-
-        answer.ShouldThrow<ForbiddenException>();
-    }
-
-    [Fact]
-    public void The_author_may_not_answer_a_student_who_never_wrote()
-    {
-        var announcement = Published();
-        announcement.Reply(Student, "Георги Димитров", "Имам въпрос.");
-
-        var answer = () => announcement.Answer(Teacher, "Мария Петрова", Guid.CreateVersion7(), "Отговор.");
-
-        answer.ShouldThrow<DomainException>();
-    }
-
-    [Fact]
-    public void Each_student_keeps_a_separate_thread()
-    {
-        var announcement = Published();
-        var other = Guid.CreateVersion7();
-        announcement.Reply(Student, "Георги Димитров", "Първи въпрос.");
-        announcement.Reply(other, "Явор Петров", "Втори въпрос.");
-
-        announcement.Answer(Teacher, "Мария Петрова", other, "Отговор за Явор.");
-
-        announcement.Replies.Count(reply => reply.StudentUserId == Student).ShouldBe(1);
-        announcement.Replies.Count(reply => reply.StudentUserId == other).ShouldBe(2);
-    }
-
-    [Fact]
-    public void An_empty_answer_is_rejected()
-    {
-        var announcement = Published();
-        announcement.Reply(Student, "Георги Димитров", "Имам въпрос.");
-
-        var answer = () => announcement.Answer(Teacher, "Мария Петрова", Student, "   ");
-
-        answer.ShouldThrow<DomainException>();
-        announcement.Replies.Count.ShouldBe(1);
     }
 
     [Fact]

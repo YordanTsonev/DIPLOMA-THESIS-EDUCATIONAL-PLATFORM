@@ -9,14 +9,12 @@ public sealed class AnnouncementReply : Entity
     internal AnnouncementReply(
         Guid id,
         Guid announcementId,
-        Guid studentUserId,
         Guid authorUserId,
         string authorName,
         string body)
         : base(id)
     {
         AnnouncementId = announcementId;
-        StudentUserId = studentUserId;
         AuthorUserId = authorUserId;
         AuthorName = authorName;
         Body = body;
@@ -26,8 +24,6 @@ public sealed class AnnouncementReply : Entity
     private AnnouncementReply() { }
 
     public Guid AnnouncementId { get; private set; }
-
-    public Guid StudentUserId { get; private set; }
 
     public Guid AuthorUserId { get; private set; }
 
