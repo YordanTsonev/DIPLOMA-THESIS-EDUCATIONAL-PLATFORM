@@ -67,3 +67,20 @@ public interface IGradebookWriter
 
     Task RemoveGradeAsync(Guid gradeId, CancellationToken cancellationToken = default);
 }
+
+public sealed record StandingRankDto(string Label, int? Position, int Total);
+
+public sealed record TrendPointDto(
+    DateOnly Week,
+    decimal? Student,
+    decimal? ClassAverage,
+    decimal? SchoolAverage);
+
+public sealed record StudentStandingDto(
+    decimal? Average,
+    int GradeCount,
+    StandingRankDto ClassRank,
+    StandingRankDto GradeRank,
+    StandingRankDto SchoolRank,
+    IReadOnlyList<TrendPointDto> AverageTrend,
+    IReadOnlyList<TrendPointDto> CountTrend);
