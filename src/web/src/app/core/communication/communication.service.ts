@@ -63,6 +63,16 @@ export class CommunicationService {
     );
   }
 
+  remove(announcementId: string): Promise<void> {
+    return firstValueFrom(this.http.delete<void>(`/api/v1/announcements/${announcementId}`));
+  }
+
+  removeReply(announcementId: string, replyId: string): Promise<void> {
+    return firstValueFrom(
+      this.http.delete<void>(`/api/v1/announcements/${announcementId}/replies/${replyId}`),
+    );
+  }
+
   targets(): Promise<AnnouncementTarget[]> {
     return firstValueFrom(this.http.get<AnnouncementTarget[]>('/api/v1/announcements/targets'));
   }

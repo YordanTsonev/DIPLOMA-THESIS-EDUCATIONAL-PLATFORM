@@ -47,6 +47,28 @@
           <span class="ep-muted">Може да се поправя още {{ minutesLeft() }} мин.</span>
         </p>
       }
+
+      @if (mayRemove()) {
+        @if (confirming()) {
+          <p class="ep-alert is-warning remove-ask">
+            <span>Съобщението и отговорите под него ще изчезнат завинаги.</span>
+            <span class="remove-buttons">
+              <button class="ep-button-danger" type="button" [disabled]="removing()" (click)="remove()">
+                {{ removing() ? 'Изтрива се…' : 'Изтриване' }}
+              </button>
+              <button class="ep-button-secondary" type="button" (click)="confirming.set(false)">
+                Отказ
+              </button>
+            </span>
+          </p>
+        } @else {
+          <p class="remove-ask">
+            <button class="ep-button-danger" type="button" (click)="confirming.set(true)">
+              Изтриване
+            </button>
+          </p>
+        }
+      }
     }
 
     <dl class="facts">
@@ -88,7 +110,10 @@
           <li class="reply" [class.is-mine]="mine(reply)">
             <p class="reply-body">{{ reply.body }}</p>
             <p class="ep-muted reply-by">
-              {{ reply.authorName }} · {{ reply.postedAt | date: 'd MMMM, HH:mm' }}
+              <span>{{ reply.authorName }} · {{ reply.postedAt | date: 'd MMMM, HH:mm' }}</span>
+              @if (mine(reply)) {
+                <button class="drop" type="button" (click)="removeReply(reply)">Изтриване</button>
+              }
             </p>
           </li>
         }

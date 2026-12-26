@@ -174,8 +174,39 @@
 }
 
 .reply-by {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  justify-content: space-between;
   margin: 6px 0 0;
   font-size: 0.75rem;
+}
+
+.drop {
+  padding: 0;
+  font: inherit;
+  color: var(--ep-muted);
+  cursor: pointer;
+  background: none;
+  border: 0;
+  text-decoration: underline;
+}
+
+.drop:hover {
+  color: var(--ep-fail);
+}
+
+.remove-ask {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin: 14px 0 0;
+}
+
+.remove-buttons {
+  display: flex;
+  gap: 10px;
 }
 
 .reply-form {

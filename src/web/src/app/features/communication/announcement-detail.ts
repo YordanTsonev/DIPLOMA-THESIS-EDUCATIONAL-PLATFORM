@@ -10,7 +10,7 @@ import {
   signal,
 } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
 import { UserRole } from '../../core/auth/auth.models';
 import { describeError } from '../../core/auth/problem-details';
@@ -31,6 +31,7 @@ export class AnnouncementDetailComponent implements OnInit, OnDestroy {
   private readonly communication = inject(CommunicationService);
   private readonly auth = inject(AuthService);
   private readonly formBuilder = inject(FormBuilder);
+  private readonly router = inject(Router);
 
   readonly announcementId = input.required<string>();
 
@@ -42,6 +43,8 @@ export class AnnouncementDetailComponent implements OnInit, OnDestroy {
   protected readonly now = signal(Date.now());
   protected readonly replies = signal<readonly AnnouncementReply[]>([]);
   protected readonly replying = signal(false);
+  protected readonly removing = signal(false);
+  protected readonly confirming = signal(false);
   protected readonly mayReply = computed(() => this.auth.user() !== null);
 
   protected readonly mayPublish = computed(() => {
@@ -51,6 +54,10 @@ export class AnnouncementDetailComponent implements OnInit, OnDestroy {
   });
 
   private ticker: ReturnType<typeof setInterval> | null = null;
+
+  protected readonly mayRemove = computed(
+    () => this.auth.user()?.id === this.announcement()?.authorUserId,
+  );
 
   protected readonly mayEdit = computed(() => {
     const item = this.announcement();
@@ -166,6 +173,35 @@ export class AnnouncementDetailComponent implements OnInit, OnDestroy {
       this.error.set(describeError(failure));
     } finally {
       this.replying.set(false);
+    }
+  }
+
+  protected async remove(): Promise<void> {
+    if (this.removing()) {
+      return;
+    }
+
+    this.removing.set(true);
+    this.error.set(null);
+
+    try {
+      await this.communication.remove(this.announcementId());
+      await this.router.navigate(['/announcements']);
+    } catch (failure) {
+      this.error.set(describeError(failure));
+      this.removing.set(false);
+      this.confirming.set(false);
+    }
+  }
+
+  protected async removeReply(reply: AnnouncementReply): Promise<void> {
+    this.error.set(null);
+
+    try {
+      await this.communication.removeReply(this.announcementId(), reply.id);
+      this.replies.update((items) => items.filter((item) => item.id !== reply.id));
+    } catch (failure) {
+      this.error.set(describeError(failure));
     }
   }
 
