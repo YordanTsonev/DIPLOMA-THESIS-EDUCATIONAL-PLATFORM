@@ -179,7 +179,11 @@
                   <a class="ep-button" [routerLink]="materialsRoute()">Подготви се тук →</a>
                 }
                 @if (canManage()) {
-                  <app-delete-button label="Премахване от календара" (press)="remove(item)" />
+                  <app-delete-button
+                    label="Премахване от календара"
+                    what="„{{ item.title }}“ от календара"
+                    (press)="remove(item)"
+                  />
                 }
               </div>
             </li>
@@ -211,6 +215,7 @@
             @if (day.note) {
               <app-delete-button
                 label="Изтриване на бележката"
+                what="бележката си за този ден"
                 [disabled]="savingNote()"
                 (press)="removeNote()"
               />

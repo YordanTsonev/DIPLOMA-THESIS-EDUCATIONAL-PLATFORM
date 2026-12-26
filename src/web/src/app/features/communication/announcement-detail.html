@@ -49,23 +49,15 @@
       }
 
       @if (mayRemove()) {
-        @if (confirming()) {
-          <p class="ep-alert is-warning remove-ask">
-            <span>Съобщението и отговорите под него ще изчезнат завинаги.</span>
-            <span class="remove-buttons">
-              <button class="ep-button-danger" type="button" [disabled]="removing()" (click)="remove()">
-                {{ removing() ? 'Изтрива се…' : 'Изтриване' }}
-              </button>
-              <button class="ep-button-secondary" type="button" (click)="confirming.set(false)">
-                Отказ
-              </button>
-            </span>
-          </p>
-        } @else {
-          <p class="remove-ask">
-            <app-delete-button label="Изтриване на съобщението" (press)="confirming.set(true)" />
-          </p>
-        }
+        <p class="remove-ask">
+          <app-delete-button
+            label="Изтриване на съобщението"
+            what="съобщението „{{ item.title }}“"
+            note="Отговорите под него изчезват заедно с него."
+            [disabled]="removing()"
+            (press)="remove()"
+          />
+        </p>
       }
     }
 
@@ -112,6 +104,7 @@
               @if (mine(reply)) {
                 <app-delete-button
                   label="Изтриване на отговора"
+                  what="този свой отговор"
                   [small]="true"
                   (press)="removeReply(reply)"
                 />

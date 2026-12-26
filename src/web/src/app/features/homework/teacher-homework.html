@@ -140,6 +140,8 @@
             <td class="actions">
               <app-delete-button
                 label="Изтриване на домашното"
+                what="домашното „{{ item.title }}“"
+                note="Предадените работи по него изчезват заедно с него."
                 [small]="true"
                 (click)="$event.stopPropagation()"
                 (press)="remove(item)"

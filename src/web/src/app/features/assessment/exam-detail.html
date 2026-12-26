@@ -17,7 +17,12 @@
             Публикуване
           </button>
         }
-        <app-delete-button label="Изтриване на теста" (press)="removeExam()" />
+        <app-delete-button
+          label="Изтриване на теста"
+          what="теста „{{ exam.title }}“"
+          note="Явяванията и резултатите по него изчезват заедно с него."
+          (press)="removeExam()"
+        />
       </div>
     </div>
 
@@ -135,6 +140,7 @@
               @if (!exam.isPublished) {
                 <app-delete-button
                   label="Премахване на въпроса"
+                  what="този въпрос от теста"
                   [small]="true"
                   (press)="removeItem(item.questionId)"
                 />

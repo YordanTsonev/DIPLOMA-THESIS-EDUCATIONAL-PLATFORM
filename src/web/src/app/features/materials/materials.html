@@ -173,7 +173,11 @@
                   }
                 }
                 @if (canManage()) {
-                  <app-delete-button label="Изтриване на материала" (press)="remove(item)" />
+                  <app-delete-button
+                    label="Изтриване на материала"
+                    what="материала „{{ item.title }}“"
+                    (press)="remove(item)"
+                  />
                 }
               </div>
             </li>

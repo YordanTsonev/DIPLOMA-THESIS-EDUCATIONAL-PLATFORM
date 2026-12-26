@@ -45,7 +45,6 @@ export class AnnouncementDetailComponent implements OnInit, OnDestroy {
   protected readonly replies = signal<readonly AnnouncementReply[]>([]);
   protected readonly replying = signal(false);
   protected readonly removing = signal(false);
-  protected readonly confirming = signal(false);
   protected readonly mayReply = computed(() => this.auth.user() !== null);
 
   protected readonly mayPublish = computed(() => {
@@ -191,7 +190,6 @@ export class AnnouncementDetailComponent implements OnInit, OnDestroy {
     } catch (failure) {
       this.error.set(describeError(failure));
       this.removing.set(false);
-      this.confirming.set(false);
     }
   }
 

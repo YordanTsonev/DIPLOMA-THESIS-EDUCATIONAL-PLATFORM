@@ -201,6 +201,7 @@
             <span class="ep-muted">{{ child.email }}</span>
             <app-delete-button
               label="Премахване на детето"
+              what="връзката с {{ child.fullName }}"
               [small]="true"
               (press)="unlinkChild(child)"
             />

@@ -213,6 +213,7 @@
             }
             <app-delete-button
               label="Премахване на оценката"
+              what="оценката {{ grade.value }}"
               [small]="true"
               (press)="deleteGrade(grade.id)"
             />
