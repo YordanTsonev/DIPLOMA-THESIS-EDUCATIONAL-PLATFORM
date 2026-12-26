@@ -710,3 +710,39 @@ app-shell main > * {
     animation: none;
   }
 }
+
+.ep-icon-button {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  cursor: pointer;
+  background: var(--ep-surface);
+  border: 1px solid var(--ep-line);
+  border-radius: var(--ep-radius-control);
+  color: var(--ep-muted);
+  transition: color 160ms ease, background 160ms ease, border-color 160ms ease;
+}
+
+.ep-icon-button:hover {
+  color: var(--ep-accent);
+  background: var(--ep-head);
+  border-color: var(--ep-accent);
+}
+
+.ep-icon-button.is-danger:hover {
+  color: var(--ep-fail);
+  border-color: var(--ep-fail);
+}
+
+.ep-icon-button svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

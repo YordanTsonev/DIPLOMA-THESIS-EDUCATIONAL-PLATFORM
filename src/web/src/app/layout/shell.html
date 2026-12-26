@@ -51,7 +51,7 @@
   <div class="content">
     <header class="page-head">
       @if (!atHome()) {
-        <a class="go-home" [routerLink]="home()" aria-label="Назад към началото" title="Назад към началото">
+        <a class="ep-icon-button go-home" [routerLink]="home()" aria-label="Назад към началото" title="Назад към началото">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M15 5l-7 7 7 7" />
           </svg>
@@ -112,7 +112,7 @@
         </div>
 
         @if (user()) {
-          <button class="top-out" type="button" aria-label="Изход" title="Изход" (click)="signOut()">
+          <button class="ep-icon-button is-danger" type="button" aria-label="Изход" title="Изход" (click)="signOut()">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3" />
               <path d="M16 17l5-5-5-5" />
