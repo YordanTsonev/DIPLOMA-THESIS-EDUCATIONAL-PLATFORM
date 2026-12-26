@@ -278,6 +278,12 @@ export const routes: Routes = [
             title: 'Предмети — EduPlatform',
           },
           {
+            path: 'academic-years',
+            loadComponent: () =>
+              import('./features/school/academic-years').then((m) => m.SchoolAcademicYearsComponent),
+            title: 'Учебни години — EduPlatform',
+          },
+          {
             path: 'system',
             loadComponent: () =>
               import('./features/system-status/system-status').then((m) => m.SystemStatusComponent),

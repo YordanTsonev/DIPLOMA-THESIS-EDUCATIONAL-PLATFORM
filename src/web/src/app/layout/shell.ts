@@ -205,6 +205,7 @@ const NAVIGATION: Readonly<Record<UserRole, readonly NavItem[]>> = {
     { label: 'Потребители', route: '/admin/users', icon: '◍' },
     { label: 'Класове', route: '/admin/classes', icon: '▦' },
     { label: 'Предмети', route: '/admin/subjects', icon: '▣' },
+    { label: 'Срокове', route: '/admin/academic-years', icon: '◳' },
     { label: 'Календар', route: '/admin/calendar', icon: '▤' },
     { label: 'Състояние', route: '/admin/system', icon: '◷' },
   ],
