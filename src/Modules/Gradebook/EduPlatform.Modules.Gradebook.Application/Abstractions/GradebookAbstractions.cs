@@ -27,8 +27,14 @@ public interface IGradebookRepository
     Task SaveChangesAsync(CancellationToken cancellationToken = default);
 }
 
+public sealed record GradePointDto(Guid StudentUserId, decimal Value, DateTimeOffset GivenAt);
+
 public interface IGradebookReadStore
 {
+    Task<IReadOnlyList<GradePointDto>> ListCurrentGradePointsAsync(
+        IReadOnlyCollection<Guid> studentUserIds,
+        CancellationToken cancellationToken = default);
+
     Task<IReadOnlyList<GradeDto>> ListGradesAsync(
         Guid teachingAssignmentId,
         CancellationToken cancellationToken = default);

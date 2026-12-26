@@ -67,6 +67,28 @@ internal sealed class GradebookReadStore(
             dbContext.Grades.AsNoTracking().Where(grade => grade.StudentUserId == studentUserId),
             cancellationToken);
 
+    public async Task<IReadOnlyList<GradePointDto>> ListCurrentGradePointsAsync(
+        IReadOnlyCollection<Guid> studentUserIds,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(studentUserIds);
+
+        if (studentUserIds.Count == 0)
+        {
+            return [];
+        }
+
+        var ids = studentUserIds.ToList();
+
+        return await dbContext.Grades
+            .AsNoTracking()
+            .Where(grade => ids.Contains(grade.StudentUserId) && grade.Kind == GradeKind.Current)
+            .OrderBy(grade => grade.GivenAt)
+            .Select(grade => new GradePointDto(grade.StudentUserId, grade.Value, grade.GivenAt))
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+    }
+
     public Task<IReadOnlyList<AbsenceDto>> ListAbsencesAsync(
         Guid teachingAssignmentId,
         CancellationToken cancellationToken = default) =>
