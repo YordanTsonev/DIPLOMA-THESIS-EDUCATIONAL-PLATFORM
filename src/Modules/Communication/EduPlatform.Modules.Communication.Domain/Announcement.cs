@@ -125,12 +125,37 @@ public sealed class Announcement : AggregateRoot
             Require(title, MaxTitleLength, "A title"),
             Require(body, MaxBodyLength, "A message"));
 
-    public AnnouncementReply Reply(Guid authorUserId, string authorName, string body)
+    public AnnouncementReply Reply(Guid studentUserId, string studentName, string body)
+    {
+        var student = RequireAuthor(studentUserId);
+
+        return Write(student, student, studentName, body);
+    }
+
+    public AnnouncementReply Answer(Guid authorUserId, string authorName, Guid studentUserId, string body)
+    {
+        if (authorUserId != AuthorUserId)
+        {
+            throw new ForbiddenException("Only the author may answer a reply.");
+        }
+
+        var student = RequireAuthor(studentUserId);
+
+        if (!_replies.Any(reply => reply.StudentUserId == student))
+        {
+            throw new DomainException("That student has not written to this announcement.");
+        }
+
+        return Write(student, authorUserId, authorName, body);
+    }
+
+    private AnnouncementReply Write(Guid studentUserId, Guid authorUserId, string authorName, string body)
     {
         var reply = new AnnouncementReply(
             Guid.CreateVersion7(),
             Id,
-            RequireAuthor(authorUserId),
+            studentUserId,
+            authorUserId,
             Require(authorName, MaxNameLength, "An author name"),
             Require(body, AnnouncementReply.MaxBodyLength, "A reply"));
 
