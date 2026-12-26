@@ -14,23 +14,6 @@ import { AuthService } from './auth.service';
 const AUTH_ENDPOINTS = ['/api/v1/auth/login', '/api/v1/auth/refresh', '/api/v1/auth/logout'];
 
 /**
- * One refresh at a time, shared by every request that hits a 401 while it is running.
- *
- * Without this, a dashboard firing five parallel calls on an expired token would start five
- * refreshes; each rotates the cookie, so four would present an already-used token and the
- * server would treat it as theft and revoke every session.
- */
-let refreshInFlight: Promise<void> | null = null;
-
-function refreshOnce(auth: AuthService): Promise<void> {
-  refreshInFlight ??= auth.refresh().finally(() => {
-    refreshInFlight = null;
-  });
-
-  return refreshInFlight;
-}
-
-/**
  * Attaches the access token and transparently renews it once when the server says it expired.
  */
 export const authInterceptor: HttpInterceptorFn = (
@@ -51,7 +34,7 @@ export const authInterceptor: HttpInterceptorFn = (
         return throwError(() => error);
       }
 
-      return from(refreshOnce(auth)).pipe(
+      return from(auth.refresh()).pipe(
         // Retry once with the token the refresh produced.
         switchMap(() => next(withToken(request, auth.token()))),
         catchError((refreshError: unknown) => {

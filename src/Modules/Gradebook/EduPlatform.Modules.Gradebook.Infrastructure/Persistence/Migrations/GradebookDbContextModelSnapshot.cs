@@ -18,7 +18,7 @@ namespace EduPlatform.Modules.Gradebook.Infrastructure.Persistence.Migrations
 #pragma warning disable 612, 618
             modelBuilder
                 .HasDefaultSchema("gradebook")
-                .HasAnnotation("ProductVersion", "10.0.11")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -149,6 +149,10 @@ namespace EduPlatform.Modules.Gradebook.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("TeachingAssignmentId")
                         .HasColumnType("uuid")
                         .HasColumnName("teaching_assignment_id");
+
+                    b.Property<int?>("TermNumber")
+                        .HasColumnType("integer")
+                        .HasColumnName("term_number");
 
                     b.Property<decimal>("Value")
                         .HasPrecision(3, 2)

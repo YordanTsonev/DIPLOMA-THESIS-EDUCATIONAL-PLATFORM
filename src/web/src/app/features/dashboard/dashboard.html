@@ -1,13 +1,37 @@
 <header class="page-title">
   <div>
     <h1>{{ greeting() }}</h1>
-    <p class="ep-muted">{{ today | date: 'EEEE, d MMMM' }}</p>
   </div>
 </header>
 
 @if (isStudent()) {
+  <section class="stats">
+    <article class="stat is-link" data-tone="ink">
+      <a class="stretch" routerLink="/student/grades" aria-label="Оценки"></a>
+      <p class="stat-value"><ep-count [value]="overallAverage()" [decimals]="2" /></p>
+      <p class="stat-label">общ успех</p>
+    </article>
+
+    <article class="stat is-link" [attr.data-tone]="dueHomework() > 0 ? 'brass' : 'pass'">
+      <a class="stretch" routerLink="/student/homework" aria-label="Домашни"></a>
+      <p class="stat-value"><ep-count [value]="dueHomework()" /></p>
+      <p class="stat-label">{{ dueHomework() === 1 ? 'домашно за предаване' : 'домашни за предаване' }}</p>
+    </article>
+
+    <article class="stat is-link" [attr.data-tone]="openExams() > 0 ? 'brass' : 'plain'">
+      <a class="stretch" routerLink="/student/exams" aria-label="Тестове"></a>
+      <p class="stat-value"><ep-count [value]="openExams()" /></p>
+      <p class="stat-label">{{ openExams() === 1 ? 'отворен тест' : 'отворени теста' }}</p>
+    </article>
+  </section>
+
+  <div class="dash-grid">
+    <div class="main-col">
   <section>
-    <p class="eyebrow">Предстои</p>
+    <div class="section-head">
+      <p class="eyebrow">Предстои</p>
+      <a class="see-all" routerLink="/student/exams">Всички тестове →</a>
+    </div>
     @if (upcoming().length === 0) {
       <div class="ep-card empty-tile">
         <p class="ep-muted">Нямате предстоящи тестове или непредадени домашни.</p>
@@ -15,7 +39,10 @@
     } @else {
       <div class="cards">
         @for (item of upcoming(); track item.key) {
-          <article class="ep-card tile" [class.is-due]="item.state === 'due'">
+          <article class="ep-card tile" [class.is-due]="item.state === 'due'" [class.is-link]="!!item.route">
+            @if (item.route) {
+              <a class="stretch" [routerLink]="item.route" [attr.aria-label]="item.title"></a>
+            }
             <p class="when" [class.is-due]="item.state === 'due'">{{ item.when }}</p>
             <h2>{{ item.title }}</h2>
             <p class="meta ep-muted">{{ item.meta }}</p>
@@ -31,10 +58,13 @@
     }
   </section>
 
-  <section class="split">
-    <div class="column">
+  <section>
+    <div class="section-head">
       <p class="eyebrow">Последни оценки</p>
-      <div class="ep-card rows grow">
+      <a class="see-all" routerLink="/student/grades">Всички →</a>
+    </div>
+    <div class="ep-card rows is-link">
+      <a class="stretch" routerLink="/student/grades" aria-label="Всички оценки"></a>
         @if (recentGrades().length === 0) {
           <p class="empty ep-muted">Още няма оценки.</p>
         } @else {
@@ -52,14 +82,19 @@
           }
         }
       </div>
+    </section>
     </div>
 
-    <div class="column">
-      <p class="eyebrow">Успех</p>
-      <div class="ep-card grow">
+    <aside class="side-col">
+      <div class="section-head">
+        <p class="eyebrow">Успех</p>
+        <a class="see-all" routerLink="/student/grades">Подробно →</a>
+      </div>
+      <div class="ep-card is-link">
+        <a class="stretch" routerLink="/student/grades" aria-label="Подробен успех"></a>
         @if (report(); as data) {
           <div class="average">
-            <b>{{ data.overallAverage === null ? '—' : (data.overallAverage | number: '1.2-2') }}</b>
+            <b><ep-count [value]="data.overallAverage" [decimals]="2" /></b>
             <span class="ep-muted">общ успех</span>
           </div>
 
@@ -84,30 +119,36 @@
           <p class="empty ep-muted">Още няма данни.</p>
         }
       </div>
-    </div>
-  </section>
+    </aside>
+  </div>
 } @else if (isTeacher()) {
   <section class="stats">
-    <article class="stat" [attr.data-tone]="pendingTotal() > 0 ? 'brass' : 'pass'">
-      <p class="stat-value">{{ pendingTotal() }}</p>
+    <article class="stat is-link" [attr.data-tone]="pendingTotal() > 0 ? 'brass' : 'pass'">
+      <a class="stretch" routerLink="/teacher/homework" aria-label="Работи за проверка"></a>
+      <p class="stat-value"><ep-count [value]="pendingTotal()" /></p>
       <p class="stat-label">{{ pendingTotal() === 1 ? 'работа чака проверка' : 'работи чакат проверка' }}</p>
     </article>
 
-    <article class="stat" [attr.data-tone]="overdueHomework().length > 0 ? 'fail' : 'plain'">
-      <p class="stat-value">{{ overdueHomework().length }}</p>
+    <article class="stat is-link" [attr.data-tone]="overdueHomework().length > 0 ? 'fail' : 'plain'">
+      <a class="stretch" routerLink="/teacher/homework" aria-label="Домашни с изтекъл срок"></a>
+      <p class="stat-value"><ep-count [value]="overdueHomework().length" /></p>
       <p class="stat-label">домашни с изтекъл срок</p>
     </article>
 
-    <article class="stat" data-tone="ink">
-      <p class="stat-value">{{ lessons().length }}</p>
+    <article class="stat is-link" data-tone="ink">
+      <a class="stretch" routerLink="/teacher/classes" aria-label="Преподавани предмети"></a>
+      <p class="stat-value"><ep-count [value]="lessons().length" /></p>
       <p class="stat-label">преподавани предмета</p>
     </article>
   </section>
 
   <section>
-    <p class="eyebrow">За проверка</p>
+    <div class="section-head">
+      <p class="eyebrow">За проверка</p>
+      <a class="see-all" routerLink="/teacher/homework">Всички домашни →</a>
+    </div>
     @if (loading()) {
-      <div class="ep-card empty-tile"><p class="ep-muted">Зареждане…</p></div>
+      <div class="ep-card empty-tile is-busy"><p class="ep-muted">Зареждане…</p></div>
     } @else if (toReview().length === 0) {
       <div class="ep-card all-clear">
         <span class="tick" aria-hidden="true">✓</span>
@@ -119,7 +160,8 @@
     } @else {
       <div class="cards">
         @for (item of toReview(); track item.key) {
-          <article class="ep-card tile is-due">
+          <article class="ep-card tile is-due is-link">
+            <a class="stretch" [routerLink]="item.route" [attr.aria-label]="item.title"></a>
             <p class="when is-due">{{ item.count }} {{ item.unit }}</p>
             <h2>{{ item.title }}</h2>
             <p class="meta ep-muted">{{ item.meta }}</p>
@@ -131,7 +173,10 @@
   </section>
 
   <section>
-    <p class="eyebrow">Моите предмети</p>
+    <div class="section-head">
+      <p class="eyebrow">Моите предмети</p>
+      <a class="see-all" routerLink="/teacher/timetable">Програма →</a>
+    </div>
     @if (lessons().length === 0) {
       <div class="ep-card empty-tile"><p class="ep-muted">Нямате преподавани предмети.</p></div>
     } @else {
@@ -144,9 +189,15 @@
             </div>
             <p class="subject-meta ep-muted">{{ lesson.weeklyHours }} часа седмично</p>
             <div class="subject-links">
-              <a routerLink="/teacher/gradebook">Дневник</a>
-              <a routerLink="/teacher/homework">Домашни</a>
-              <a routerLink="/teacher/exams">Тестове</a>
+              <a routerLink="/teacher/gradebook" [queryParams]="{ assignment: lesson.id }">
+                Дневник
+              </a>
+              <a routerLink="/teacher/homework" [queryParams]="{ subject: lesson.subjectName }">
+                Домашни
+              </a>
+              <a routerLink="/teacher/exams" [queryParams]="{ subject: lesson.subjectName }">
+                Тестове
+              </a>
             </div>
           </article>
         }
@@ -154,6 +205,124 @@
     }
   </section>
 
+} @else if (isParent()) {
+  <section class="stats">
+    <article class="stat is-link" data-tone="ink">
+      <a class="stretch" routerLink="/parent/children" aria-label="Моите деца"></a>
+      <p class="stat-value"><ep-count [value]="childRows().length" /></p>
+      <p class="stat-label">{{ childRows().length === 1 ? 'дете' : 'деца' }}</p>
+    </article>
+
+    <article class="stat is-link" [attr.data-tone]="childrenDue() > 0 ? 'brass' : 'pass'">
+      <a class="stretch" routerLink="/parent/children" aria-label="Непредадени домашни"></a>
+      <p class="stat-value"><ep-count [value]="childrenDue()" /></p>
+      <p class="stat-label">непредадени домашни</p>
+    </article>
+
+    <article class="stat is-link" [attr.data-tone]="childrenUnexcused() > 0 ? 'fail' : 'plain'">
+      <a class="stretch" routerLink="/parent/children" aria-label="Неизвинени отсъствия"></a>
+      <p class="stat-value"><ep-count [value]="childrenUnexcused()" /></p>
+      <p class="stat-label">неизвинени отсъствия</p>
+    </article>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <p class="eyebrow">Моите деца</p>
+      <a class="see-all" routerLink="/parent/children">Подробно →</a>
+    </div>
+
+    @if (loading()) {
+      <div class="ep-card empty-tile is-busy"><p class="ep-muted">Зареждане…</p></div>
+    } @else if (childRows().length === 0) {
+      <div class="ep-card empty-tile">
+        <p class="ep-muted">Още нямате свързани деца. Обърнете се към училището.</p>
+      </div>
+    } @else {
+      <div class="cards">
+        @for (row of childRows(); track row.child.studentUserId) {
+          <article class="ep-card tile is-link">
+            <a class="stretch" routerLink="/parent/children" [attr.aria-label]="row.child.fullName"></a>
+            <p class="when">{{ row.child.schoolClassName ?? 'без клас' }}</p>
+            <h2>{{ row.child.fullName }}</h2>
+
+            <div class="child-facts">
+              <span class="mark" [attr.data-band]="row.average === null ? 'none' : band(row.average)">
+                {{ row.average === null ? '—' : (row.average | number: '1.2-2') }}
+              </span>
+              <span class="meta ep-muted">
+                {{ row.due }} непредадени · {{ row.unexcused }} неизвинени
+              </span>
+            </div>
+          </article>
+        }
+      </div>
+    }
+  </section>
+} @else if (isAdmin()) {
+  <section class="stats">
+    <article class="stat is-link" data-tone="ink">
+      <a class="stretch" routerLink="/admin/users" aria-label="Потребители"></a>
+      <p class="stat-value"><ep-count [value]="userCount()" /></p>
+      <p class="stat-label">потребители</p>
+    </article>
+
+    <article class="stat is-link" data-tone="plain">
+      <a class="stretch" routerLink="/admin/classes" aria-label="Класове"></a>
+      <p class="stat-value"><ep-count [value]="classCount()" /></p>
+      <p class="stat-label">класа</p>
+    </article>
+
+    <article class="stat is-link" data-tone="plain">
+      <a class="stretch" routerLink="/admin/subjects" aria-label="Предмети"></a>
+      <p class="stat-value"><ep-count [value]="subjectCount()" /></p>
+      <p class="stat-label">предмета</p>
+    </article>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <p class="eyebrow">Състояние</p>
+      <a class="see-all" routerLink="/admin/system">Подробно →</a>
+    </div>
+
+    @if (loading()) {
+      <div class="ep-card empty-tile is-busy"><p class="ep-muted">Зареждане…</p></div>
+    } @else if (health() === null) {
+      <div class="ep-card empty-tile"><p class="ep-muted">Състоянието не можа да се прочете.</p></div>
+    } @else {
+      <div class="ep-card rows is-link">
+        <a class="stretch" routerLink="/admin/system" aria-label="Състояние на системата"></a>
+        <div class="row">
+          <span class="chip" [class.is-ok]="healthy()" [class.is-bad]="!healthy()">
+            {{ healthy() ? 'Всичко работи' : 'Има проблем' }}
+          </span>
+          <div class="grow"></div>
+        </div>
+
+        @for (entry of healthRows(); track entry[0]) {
+          <div class="row">
+            <div class="grow">
+              <p class="t">{{ entry[0] }}</p>
+            </div>
+            <span class="when-small ep-muted">{{ entry[1].status }}</span>
+          </div>
+        }
+      </div>
+    }
+  </section>
+
+  <section>
+    <div class="section-head">
+      <p class="eyebrow">Бързи действия</p>
+    </div>
+    <div class="quick">
+      <a class="ep-card quick-tile" routerLink="/admin/users">Потребители</a>
+      <a class="ep-card quick-tile" routerLink="/admin/classes">Класове</a>
+      <a class="ep-card quick-tile" routerLink="/admin/subjects">Предмети</a>
+      <a class="ep-card quick-tile" routerLink="/admin/calendar">Календар</a>
+    </div>
+  </section>
 } @else {
   <section class="ep-card">
     @if (user(); as current) {

@@ -1,4 +1,5 @@
 using EduPlatform.BuildingBlocks.Infrastructure.Persistence;
+using EduPlatform.Modules.Communication.Infrastructure.Persistence;
 using EduPlatform.Modules.Gradebook.Infrastructure.Persistence;
 using EduPlatform.Modules.Homework.Infrastructure.Persistence;
 using EduPlatform.Modules.Notifications.Contracts;
@@ -43,6 +44,13 @@ internal sealed partial class OutboxDispatcher(
 
                 sent += await OutboxDrain.DrainAsync(
                         scope.ServiceProvider.GetRequiredService<HomeworkDbContext>(),
+                        Send,
+                        BatchSize,
+                        stoppingToken)
+                    .ConfigureAwait(false);
+
+                sent += await OutboxDrain.DrainAsync(
+                        scope.ServiceProvider.GetRequiredService<CommunicationDbContext>(),
                         Send,
                         BatchSize,
                         stoppingToken)

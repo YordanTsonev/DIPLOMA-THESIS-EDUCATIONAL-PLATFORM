@@ -1,6 +1,8 @@
+using System.Linq.Expressions;
 using EduPlatform.Modules.Identity.Contracts;
 using EduPlatform.Modules.SchoolStructure.Application.Abstractions;
 using EduPlatform.Modules.SchoolStructure.Contracts;
+using EduPlatform.Modules.SchoolStructure.Domain;
 using Microsoft.EntityFrameworkCore;
 
 namespace EduPlatform.Modules.SchoolStructure.Infrastructure.Persistence;
@@ -13,7 +15,14 @@ internal sealed class SchoolStructureReadStore(SchoolStructureDbContext dbContex
         await dbContext.AcademicYears
             .AsNoTracking()
             .OrderByDescending(year => year.StartsOn)
-            .Select(year => new AcademicYearDto(year.Id, year.Name, year.StartsOn, year.EndsOn, year.IsCurrent))
+            .Select(year => new AcademicYearDto(
+                year.Id,
+                year.Name,
+                year.StartsOn,
+                year.EndsOn,
+                year.IsCurrent,
+                year.FirstTermEndsOn,
+                year.SecondTermStartsOn))
             .ToListAsync(cancellationToken)
             .ConfigureAwait(false);
 
@@ -341,6 +350,19 @@ internal sealed class SchoolStructureReadStore(SchoolStructureDbContext dbContex
         return enrollment?.SchoolClassId;
     }
 
+    public async Task<IReadOnlyList<CalendarNoteDto>> ListCalendarNotesAsync(
+        Guid ownerUserId,
+        DateOnly rangeStart,
+        DateOnly rangeEnd,
+        CancellationToken cancellationToken = default) =>
+        await dbContext.CalendarNotes
+            .AsNoTracking()
+            .Where(item => item.OwnerUserId == ownerUserId && item.Date >= rangeStart && item.Date <= rangeEnd)
+            .OrderBy(item => item.Date)
+            .Select(item => new CalendarNoteDto(item.Id, item.Date, item.Text, item.UpdatedAt))
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+
     public async Task<IReadOnlyList<CalendarEventDto>> ListCalendarAsync(
         DateOnly rangeStart,
         DateOnly rangeEnd,
@@ -544,6 +566,99 @@ internal sealed class SchoolStructureReadStore(SchoolStructureDbContext dbContex
         return found.ToDictionary(user => user.Id, user => user.FullName);
     }
 
+    public Task<IReadOnlyList<Guid>> ListStudentIdsOfGradeAsync(
+        int grade,
+        CancellationToken cancellationToken = default) =>
+        ListEnrolledStudentIdsAsync(schoolClass => schoolClass.Grade == grade, cancellationToken);
 
+    public Task<IReadOnlyList<Guid>> ListStudentIdsOfSchoolAsync(
+        int fromGrade,
+        CancellationToken cancellationToken = default) =>
+        ListEnrolledStudentIdsAsync(schoolClass => schoolClass.Grade >= fromGrade, cancellationToken);
 
+    public async Task<IReadOnlyList<Guid>> ListParentIdsOfStudentsAsync(
+        IReadOnlyCollection<Guid> studentUserIds,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(studentUserIds);
+
+        if (studentUserIds.Count == 0)
+        {
+            return [];
+        }
+
+        var students = studentUserIds.ToList();
+
+        return await dbContext.ParentChildren
+            .AsNoTracking()
+            .Where(link => students.Contains(link.StudentUserId))
+            .Select(link => link.ParentUserId)
+            .Distinct()
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+    }
+
+    private async Task<IReadOnlyList<Guid>> ListEnrolledStudentIdsAsync(
+        Expression<Func<SchoolClass, bool>> matches,
+        CancellationToken cancellationToken)
+    {
+        var currentYearId = await dbContext.AcademicYears
+            .AsNoTracking()
+            .Where(year => year.IsCurrent)
+            .Select(year => year.Id)
+            .FirstOrDefaultAsync(cancellationToken)
+            .ConfigureAwait(false);
+
+        if (currentYearId == Guid.Empty)
+        {
+            return [];
+        }
+
+        var classIds = await dbContext.SchoolClasses
+            .AsNoTracking()
+            .Where(schoolClass => schoolClass.AcademicYearId == currentYearId)
+            .Where(matches)
+            .Select(schoolClass => schoolClass.Id)
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+
+        if (classIds.Count == 0)
+        {
+            return [];
+        }
+
+        return await dbContext.ClassEnrollments
+            .AsNoTracking()
+            .Where(enrollment => enrollment.WithdrawnAt == null && classIds.Contains(enrollment.SchoolClassId))
+            .Select(enrollment => enrollment.StudentUserId)
+            .Distinct()
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+    }
+
+    public async Task<AcademicYearDto?> FindCurrentAcademicYearAsync(
+        CancellationToken cancellationToken = default) =>
+        await dbContext.AcademicYears
+            .AsNoTracking()
+            .Where(year => year.IsCurrent)
+            .Select(year => new AcademicYearDto(
+                year.Id,
+                year.Name,
+                year.StartsOn,
+                year.EndsOn,
+                year.IsCurrent,
+                year.FirstTermEndsOn,
+                year.SecondTermStartsOn))
+            .FirstOrDefaultAsync(cancellationToken)
+            .ConfigureAwait(false);
+
+    public async Task<int?> ResolveTermAsync(DateOnly day, CancellationToken cancellationToken = default)
+    {
+        var year = await dbContext.AcademicYears
+            .AsNoTracking()
+            .FirstOrDefaultAsync(item => item.StartsOn <= day && item.EndsOn >= day, cancellationToken)
+            .ConfigureAwait(false);
+
+        return year?.TermFor(day);
+    }
 }

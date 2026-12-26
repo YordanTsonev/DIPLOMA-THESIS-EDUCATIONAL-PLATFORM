@@ -1,0 +1,130 @@
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.head p {
+  margin: 0;
+}
+
+.empty {
+  margin: 0;
+}
+
+.grid-card {
+  margin-bottom: 18px;
+}
+
+.grid {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.grid th,
+.grid td {
+  padding: 6px;
+  text-align: left;
+  border: 1px solid var(--ep-line-soft);
+}
+
+.grid thead th {
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ep-muted);
+}
+
+.when {
+  width: 86px;
+  white-space: nowrap;
+}
+
+.no {
+  font-weight: 600;
+}
+
+.clock {
+  display: block;
+  font-size: 0.7rem;
+}
+
+.cell {
+  height: 58px;
+  min-width: 150px;
+  vertical-align: top;
+}
+
+.cell.is-target:hover {
+  background: var(--ep-accent-wash);
+}
+
+.lesson {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  align-items: center;
+  padding: 6px 8px;
+  cursor: grab;
+  background: var(--ep-surface-alt);
+  border: 1px solid var(--ep-line);
+  border-radius: var(--ep-radius-control);
+}
+
+.lesson.is-lifted {
+  opacity: 0.4;
+}
+
+.lesson .subject {
+  flex: 1 1 100%;
+  font-weight: 600;
+}
+
+.lesson .teacher {
+  flex: 1 1 auto;
+  font-size: 0.75rem;
+}
+
+.hint {
+  margin: 12px 0 0;
+  font-size: 0.8rem;
+}
+
+.tallies {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tally {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  align-items: baseline;
+  padding: 10px 12px;
+  background: var(--ep-surface-alt);
+  border-left: 3px solid var(--ep-fail);
+  border-radius: var(--ep-radius-control);
+}
+
+.tally.is-done {
+  border-left-color: var(--ep-pass);
+}
+
+.tally .subject {
+  font-weight: 600;
+}
+
+.tally .teacher {
+  flex: 1 1 auto;
+  font-size: 0.8rem;
+}
+
+.tally .count {
+  font-variant-numeric: tabular-nums;
+}

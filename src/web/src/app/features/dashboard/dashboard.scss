@@ -406,7 +406,7 @@
   border-radius: 7px;
   padding: 4px 9px;
   background: var(--ep-ink);
-  color: #ffffff;
+  color: var(--ep-accent-ink);
 }
 
 .subject-meta {
@@ -436,4 +436,135 @@
 
 .subject-links a:hover {
   background: var(--ep-head);
+}
+
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.see-all {
+  font-family: var(--ep-sans);
+  font-size: 0.8125rem;
+  color: var(--ep-muted);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 140ms ease;
+
+  &:hover {
+    color: var(--ep-brass-text);
+  }
+}
+
+.is-link {
+  position: relative;
+  transition:
+    transform 160ms ease,
+    box-shadow 160ms ease,
+    border-color 160ms ease;
+}
+
+.is-link:hover {
+  transform: translateY(-2px);
+  border-color: var(--ep-brass);
+  box-shadow: 0 10px 24px rgb(36 58 94 / 10%);
+}
+
+.is-link:focus-within {
+  border-color: var(--ep-brass);
+}
+
+.stretch {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+}
+
+.tile .ep-button,
+.tile .chip,
+.rows .row,
+.subject-links {
+  position: relative;
+  z-index: 2;
+}
+
+.fill {
+  transition: width 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .is-link:hover {
+    transform: none;
+  }
+
+  .fill {
+    transition: none;
+  }
+}
+
+.dash-grid {
+  display: grid;
+  gap: 24px;
+  align-items: start;
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+}
+
+.main-col {
+  display: grid;
+  gap: 24px;
+  align-content: start;
+  min-width: 0;
+}
+
+.side-col {
+  min-width: 0;
+  position: sticky;
+  top: 24px;
+}
+
+@media (max-width: 1000px) {
+  .dash-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .side-col {
+    position: static;
+  }
+}
+
+.child-facts {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.child-facts .mark[data-band='none'] {
+  background: var(--ep-surface-alt);
+  color: var(--ep-muted);
+}
+
+.quick {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+}
+
+.quick-tile {
+  display: block;
+  padding: 18px 16px;
+  text-decoration: none;
+  font-weight: 600;
+  color: var(--ep-ink);
+  transition:
+    transform 160ms ease,
+    border-color 160ms ease;
+}
+
+.quick-tile:hover {
+  transform: translateY(-2px);
+  border-color: var(--ep-brass);
 }

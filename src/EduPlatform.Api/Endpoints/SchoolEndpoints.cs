@@ -47,6 +47,21 @@ internal static class SchoolEndpoints
             .RequireAuthorization(AuthorizationPolicies.AdminOnly)
             .WithName("CreateAcademicYear")
             .Produces<AcademicYearDto>(StatusCodes.Status201Created);
+
+        group.MapPut("/{academicYearId:guid}/terms", async (
+                Guid academicYearId,
+                SetAcademicTermsRequest request,
+                IDispatcher dispatcher,
+                CancellationToken cancellationToken) =>
+                Results.Ok(await dispatcher.SendAsync(
+                    new SetAcademicTermsCommand(
+                        academicYearId,
+                        request.FirstTermEndsOn,
+                        request.SecondTermStartsOn),
+                    cancellationToken)))
+            .RequireAuthorization(AuthorizationPolicies.AdminOnly)
+            .WithName("SetAcademicTerms")
+            .Produces<AcademicYearDto>();
     }
 
     private static void MapSubjects(IEndpointRouteBuilder endpoints)
@@ -280,6 +295,27 @@ internal static class SchoolEndpoints
             .WithName("AddScheduleSlot")
             .Produces<ScheduleSlotDto>(StatusCodes.Status201Created);
 
+        group.MapPost("/fill", async (
+                FillScheduleRequest request,
+                IDispatcher dispatcher,
+                CancellationToken cancellationToken) =>
+                Results.Ok(await dispatcher.SendAsync(
+                    new FillScheduleCommand(request.SchoolClassId), cancellationToken)))
+            .RequireAuthorization(AuthorizationPolicies.AdminOnly)
+            .WithName("FillSchedule")
+            .Produces<IReadOnlyList<ScheduleSlotDto>>();
+
+        group.MapPut("/{id:guid}", async (
+                Guid id,
+                MoveScheduleSlotRequest request,
+                IDispatcher dispatcher,
+                CancellationToken cancellationToken) =>
+                Results.Ok(await dispatcher.SendAsync(
+                    new MoveScheduleSlotCommand(id, request.DayOfWeek, request.Period), cancellationToken)))
+            .RequireAuthorization(AuthorizationPolicies.AdminOnly)
+            .WithName("MoveScheduleSlot")
+            .Produces<IReadOnlyList<ScheduleSlotDto>>();
+
         group.MapDelete("/{id:guid}", async (
                 Guid id,
                 IDispatcher dispatcher,
@@ -324,13 +360,70 @@ internal static class SchoolEndpoints
             .WithSummary("Events visible to the signed-in user for a date range.")
             .Produces<IReadOnlyList<CalendarEventDto>>();
 
+        group.MapGet("/notes", async (
+                DateOnly? from,
+                DateOnly? to,
+                ICurrentUser currentUser,
+                IDispatcher dispatcher,
+                CancellationToken cancellationToken) =>
+            {
+                if (currentUser.UserId is not { } userId)
+                {
+                    return Results.Unauthorized();
+                }
+
+                var today = DateOnly.FromDateTime(DateTime.UtcNow);
+                var rangeStart = from ?? new DateOnly(today.Year, today.Month, 1);
+                var rangeEnd = to ?? rangeStart.AddMonths(1).AddDays(-1);
+
+                return Results.Ok(await dispatcher.QueryAsync(
+                    new GetMyCalendarNotesQuery(userId, rangeStart, rangeEnd), cancellationToken));
+            })
+            .WithName("GetMyCalendarNotes")
+            .WithSummary("Personal notes of the signed-in user for a date range.")
+            .Produces<IReadOnlyList<CalendarNoteDto>>();
+
+        group.MapPut("/notes", async (
+                SaveCalendarNoteRequest request,
+                ICurrentUser currentUser,
+                IDispatcher dispatcher,
+                CancellationToken cancellationToken) =>
+            {
+                if (currentUser.UserId is not { } userId)
+                {
+                    return Results.Unauthorized();
+                }
+
+                return Results.Ok(await dispatcher.SendAsync(
+                    new SaveCalendarNoteCommand(userId, request.Date, request.Text), cancellationToken));
+            })
+            .WithName("SaveCalendarNote")
+            .Produces<CalendarNoteDto>();
+
+        group.MapDelete("/notes/{noteId:guid}", async (
+                Guid noteId,
+                ICurrentUser currentUser,
+                IDispatcher dispatcher,
+                CancellationToken cancellationToken) =>
+            {
+                if (currentUser.UserId is not { } userId)
+                {
+                    return Results.Unauthorized();
+                }
+
+                await dispatcher.SendAsync(new DeleteCalendarNoteCommand(userId, noteId), cancellationToken);
+                return Results.NoContent();
+            })
+            .WithName("DeleteCalendarNote")
+            .Produces(StatusCodes.Status204NoContent);
+
         group.MapPost("/", async (
                 CreateCalendarEventRequest request,
                 ICurrentUser currentUser,
                 IDispatcher dispatcher,
                 CancellationToken cancellationToken) =>
             {
-                if (currentUser.UserId is not { } userId)
+                if (currentUser.UserId is not { } userId || currentUser.Role is not { } role)
                 {
                     return Results.Unauthorized();
                 }
@@ -342,6 +435,7 @@ internal static class SchoolEndpoints
                         request.StartsOn,
                         request.EndsOn,
                         userId,
+                        role.ToString(),
                         request.SchoolClassId,
                         request.SubjectId,
                         request.Period,
@@ -356,10 +450,18 @@ internal static class SchoolEndpoints
 
         group.MapDelete("/{id:guid}", async (
                 Guid id,
+                ICurrentUser currentUser,
                 IDispatcher dispatcher,
                 CancellationToken cancellationToken) =>
             {
-                await dispatcher.SendAsync(new DeleteCalendarEventCommand(id), cancellationToken);
+                if (currentUser.UserId is not { } userId || currentUser.Role is not { } role)
+                {
+                    return Results.Unauthorized();
+                }
+
+                await dispatcher.SendAsync(
+                    new DeleteCalendarEventCommand(id, userId, role.ToString()), cancellationToken);
+
                 return Results.NoContent();
             })
             .RequireAuthorization(AuthorizationPolicies.TeacherOrAdmin)
@@ -425,6 +527,8 @@ internal static class SchoolEndpoints
 
 internal sealed record LinkChildRequest(Guid StudentUserId);
 
+internal sealed record SaveCalendarNoteRequest(DateOnly Date, string Text);
+
 internal sealed record CreateCalendarEventRequest(
     CalendarEventType Type,
     string Title,
@@ -443,6 +547,8 @@ internal sealed record AddScheduleSlotRequest(
 
 internal sealed record CreateAcademicYearRequest(string Name, DateOnly StartsOn, DateOnly EndsOn, bool MakeCurrent);
 
+internal sealed record SetAcademicTermsRequest(DateOnly FirstTermEndsOn, DateOnly SecondTermStartsOn);
+
 internal sealed record CreateSubjectRequest(string Name, string Code);
 
 internal sealed record CreateClassRequest(Guid AcademicYearId, int Grade, string Section, Guid? HomeroomTeacherId);
@@ -456,3 +562,6 @@ internal sealed record CreateAssignmentRequest(
     Guid SubjectId,
     Guid SchoolClassId,
     int WeeklyHours);
+internal sealed record FillScheduleRequest(Guid SchoolClassId);
+
+internal sealed record MoveScheduleSlotRequest(DayOfWeek DayOfWeek, int Period);

@@ -52,6 +52,8 @@ export class TimetableComponent implements OnInit {
 
   protected readonly isEmpty = computed(() => this.slots().length === 0);
 
+  protected readonly today = computed(() => WEEKDAYS[new Date().getDay() - 1]?.value ?? '');
+
   async ngOnInit(): Promise<void> {
     this.loading.set(true);
     try {

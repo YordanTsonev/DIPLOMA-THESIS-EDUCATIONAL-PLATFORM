@@ -5,7 +5,9 @@ public sealed record AcademicYearDto(
     string Name,
     DateOnly StartsOn,
     DateOnly EndsOn,
-    bool IsCurrent);
+    bool IsCurrent,
+    DateOnly? FirstTermEndsOn = null,
+    DateOnly? SecondTermStartsOn = null);
 
 public sealed record SubjectDto(Guid Id, string Name, string Code, bool IsActive);
 
@@ -65,6 +67,12 @@ public sealed record CalendarEventDto(
     int? Period,
     bool IsSchoolWide);
 
+public sealed record CalendarNoteDto(
+    Guid Id,
+    DateOnly Date,
+    string Text,
+    DateTimeOffset UpdatedAt);
+
 public sealed record ChildDto(
     Guid StudentUserId,
     string FullName,
@@ -104,4 +112,26 @@ public interface ISchoolDirectory
     Task<IReadOnlyList<ClassStudentDto>> ListClassStudentsAsync(
         Guid schoolClassId,
         CancellationToken cancellationToken = default);
+
+    Task<SchoolClassDto?> FindClassAsync(Guid schoolClassId, CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<Guid>> ListStudentIdsOfGradeAsync(
+        int grade,
+        CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<Guid>> ListStudentIdsOfSchoolAsync(
+        int fromGrade,
+        CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<SchoolClassDto>> ListClassesAsync(
+        Guid? academicYearId,
+        CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<Guid>> ListParentIdsOfStudentsAsync(
+        IReadOnlyCollection<Guid> studentUserIds,
+        CancellationToken cancellationToken = default);
+
+    Task<AcademicYearDto?> FindCurrentAcademicYearAsync(CancellationToken cancellationToken = default);
+
+    Task<int?> ResolveTermAsync(DateOnly day, CancellationToken cancellationToken = default);
 }

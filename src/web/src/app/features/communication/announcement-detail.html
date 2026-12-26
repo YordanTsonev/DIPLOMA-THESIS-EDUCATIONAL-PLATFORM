@@ -1,0 +1,131 @@
+<a class="ep-back" routerLink="/announcements">← Всички съобщения</a>
+
+@if (error(); as message) {
+  <p class="ep-alert is-error">{{ message }}</p>
+}
+
+@if (loading()) {
+  <p class="ep-card is-busy ep-muted">Зарежда се…</p>
+} @else if (announcement(); as item) {
+  <article class="ep-card full-note">
+    <header class="note-head">
+      <div>
+        <p class="ep-eyebrow">Съобщение</p>
+        @if (!editing()) {
+          <h1 class="ep-page-title">{{ item.title }}</h1>
+        }
+      </div>
+
+      <span class="ep-chip" [class.is-ok]="item.schoolClassId === null">{{ audience(item) }}</span>
+    </header>
+
+    @if (editing()) {
+      <form class="edit" [formGroup]="form" (ngSubmit)="save()">
+        <label class="ep-field">
+          <span>Заглавие</span>
+          <input type="text" formControlName="title" maxlength="160" />
+        </label>
+
+        <label class="ep-field">
+          <span>Съобщение</span>
+          <textarea formControlName="body" rows="6" maxlength="4000"></textarea>
+        </label>
+
+        <div class="edit-buttons">
+          <button class="ep-button" type="submit" [disabled]="saving()">
+            {{ saving() ? 'Запазва се…' : 'Запазване' }}
+          </button>
+          <button class="ep-button-secondary" type="button" (click)="cancel()">Отказ</button>
+        </div>
+      </form>
+    } @else {
+      <p class="body">{{ item.body }}</p>
+
+      @if (mayEdit()) {
+        <p class="edit-window">
+          <button class="ep-button-secondary" type="button" (click)="start()">Редактиране</button>
+          <span class="ep-muted">Може да се поправя още {{ minutesLeft() }} мин.</span>
+        </p>
+      }
+
+      @if (mayRemove()) {
+        <p class="remove-ask">
+          <app-delete-button
+            label="Изтриване на съобщението"
+            what="съобщението „{{ item.title }}“"
+            note="Отговорите под него изчезват заедно с него."
+            [disabled]="removing()"
+            (press)="remove()"
+          />
+        </p>
+      }
+    }
+
+    <dl class="facts">
+      <div>
+        <dt>Изпратил</dt>
+        <dd>{{ item.authorName }}</dd>
+      </div>
+      <div>
+        <dt>Получатели</dt>
+        <dd>{{ audience(item) }}</dd>
+      </div>
+      <div>
+        <dt>Изпратено на</dt>
+        <dd>{{ item.publishedAt | date: 'd MMMM y, HH:mm' }}</dd>
+      </div>
+      @if (item.editedAt; as edited) {
+        <div>
+          <dt>Поправено на</dt>
+          <dd>{{ edited | date: 'd MMMM y, HH:mm' }}</dd>
+        </div>
+      }
+      @if (mayPublish()) {
+        <div>
+          <dt>Стигна до</dt>
+          <dd>{{ item.recipientCount }} души</dd>
+        </div>
+      }
+    </dl>
+  </article>
+
+  <section class="ep-card thread">
+    <h2 class="ep-eyebrow">Отговори</h2>
+
+    @if (replies().length === 0) {
+      <p class="ep-muted no-replies">Още няма отговори.</p>
+    } @else {
+      <ul class="replies">
+        @for (reply of replies(); track reply.id) {
+          <li class="reply" [class.is-mine]="mine(reply)">
+            <p class="reply-body">{{ reply.body }}</p>
+            <p class="ep-muted reply-by">
+              <span>{{ reply.authorName }} · {{ reply.postedAt | date: 'd MMMM, HH:mm' }}</span>
+              @if (mine(reply)) {
+                <app-delete-button
+                  label="Изтриване на отговора"
+                  what="този свой отговор"
+                  [small]="true"
+                  (press)="removeReply(reply)"
+                />
+              }
+            </p>
+          </li>
+        }
+      </ul>
+    }
+
+    @if (mayReply()) {
+      <form class="reply-form" [formGroup]="replyForm" (ngSubmit)="post()">
+        <label class="ep-field">
+          <span>Вашият отговор</span>
+          <textarea formControlName="body" rows="3" maxlength="2000"></textarea>
+        </label>
+
+        <button class="ep-button" type="submit" [disabled]="replying()">
+          {{ replying() ? 'Изпраща се…' : 'Изпращане' }}
+        </button>
+      </form>
+    }
+  </section>
+}

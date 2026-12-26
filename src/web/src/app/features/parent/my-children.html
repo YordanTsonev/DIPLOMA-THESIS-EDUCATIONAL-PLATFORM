@@ -1,42 +1,51 @@
-<section class="ep-card">
-  <h1>Моите деца</h1>
+<header class="ep-head">
+  <div>
+    <h1 class="ep-page-title">Моите деца</h1>
+    <p class="ep-muted subtitle">Успех, отсъствия и домашни по класове.</p>
+  </div>
+</header>
 
-  @if (error(); as message) {
-    <p class="ep-alert is-error" role="alert">{{ message }}</p>
-  }
+@if (error(); as message) {
+  <p class="ep-flash is-error" role="alert">{{ message }}</p>
+}
 
-  @if (children().length === 0) {
-    <p class="ep-muted">Още не сте свързани с дете. Обърнете се към администратора на училището.</p>
-  } @else {
-    <div class="child-tabs">
-      @for (child of children(); track child.studentUserId) {
-        <button
-          type="button"
-          class="tab"
-          [class.is-active]="selected()?.studentUserId === child.studentUserId"
-          (click)="select(child)"
-        >
-          {{ child.fullName }}
-          <span class="tab-meta">{{ child.schoolClassName ?? 'без клас' }}</span>
-        </button>
-      }
-    </div>
-  }
-</section>
+@if (children().length === 0) {
+  <section class="ep-card">
+    <p class="ep-muted empty">
+      Още не сте свързани с дете. Обърнете се към администратора на училището.
+    </p>
+  </section>
+} @else {
+  <div class="ep-tabs">
+    @for (child of children(); track child.studentUserId) {
+      <button
+        type="button"
+        class="ep-tab"
+        [class.is-active]="selected()?.studentUserId === child.studentUserId"
+        (click)="select(child)"
+      >
+        {{ child.fullName }}
+        <small>{{ child.schoolClassName ?? 'без клас' }}</small>
+      </button>
+    }
+  </div>
+}
 
 @if (loading()) {
   <section class="ep-card">
-    <p class="ep-muted">Зареждане…</p>
+    <p class="ep-muted empty">Зареждане…</p>
   </section>
 } @else if (selected()) {
   @if (report(); as data) {
     <section class="ep-card">
       <div class="head">
-        <h2>Успех</h2>
+        <p class="ep-eyebrow">Успех</p>
         @if (data.overallAverage !== null) {
           <div class="overall">
-            <span class="overall-label">общ успех</span>
-            <span class="overall-value">{{ data.overallAverage | number: '1.2-2' }}</span>
+            <span class="ep-muted overall-label">общ успех</span>
+            <span class="ep-mark ep-mark-big" [attr.data-band]="band(data.overallAverage)">
+              {{ data.overallAverage | number: '1.2-2' }}
+            </span>
           </div>
         }
       </div>
@@ -44,7 +53,8 @@
       @if (data.subjects.length === 0) {
         <p class="ep-muted">Няма предмети.</p>
       } @else {
-        <table>
+        <div class="ep-scroll">
+        <table class="ep-table">
           <thead>
             <tr>
               <th scope="col">Предмет</th>
@@ -63,8 +73,8 @@
                   } @else {
                     @for (grade of subject.grades; track grade.id) {
                       <span
-                        class="mark"
-                        [attr.data-value]="grade.value >= 3 ? 'pass' : 'fail'"
+                        class="ep-mark"
+                        [attr.data-band]="band(grade.value)"
                         [attr.title]="reasonLabels[grade.reason] ?? grade.reason"
                       >
                         {{ grade.value | number: '1.0-2' }}
@@ -81,30 +91,32 @@
                 </td>
                 <td class="absences">
                   @if (subject.unexcusedAbsences > 0) {
-                    <span class="badge is-bad">{{ subject.unexcusedAbsences }} неизв.</span>
+                    <span class="ep-chip is-bad is-small">{{ subject.unexcusedAbsences }} неизв.</span>
                   }
                   @if (subject.excusedAbsences > 0) {
-                    <span class="badge">{{ subject.excusedAbsences }} изв.</span>
+                    <span class="ep-chip is-small">{{ subject.excusedAbsences }} изв.</span>
                   }
                   @if (subject.lateArrivals > 0) {
-                    <span class="badge is-warn">{{ subject.lateArrivals }} закъсн.</span>
+                    <span class="ep-chip is-wait is-small">{{ subject.lateArrivals }} закъсн.</span>
                   }
                 </td>
               </tr>
             }
           </tbody>
         </table>
+        </div>
       }
     </section>
   }
 
   <section class="ep-card">
-    <h2>Домашни работи</h2>
+    <p class="ep-eyebrow">Домашни работи</p>
 
     @if (homework().length === 0) {
       <p class="ep-muted">Няма зададени домашни.</p>
     } @else {
-      <table>
+      <div class="ep-scroll">
+      <table class="ep-table">
         <thead>
           <tr>
             <th scope="col">Заглавие</th>
@@ -119,16 +131,15 @@
             <tr>
               <td>{{ item.title }}</td>
               <td class="ep-muted">{{ item.subjectName }}</td>
-              <td>{{ item.dueOn }}</td>
+              <td class="due">{{ item.dueOn | date: 'shortDate' }}</td>
               <td>
-                <span class="status" [attr.data-status]="status(item)">{{ status(item) }}</span>
+                <span class="ep-chip is-small" [class.is-ok]="status(item) === 'проверено'"
+                      [class.is-wait]="status(item) === 'предадено'"
+                      [class.is-bad]="status(item) === 'просрочено'">{{ status(item) }}</span>
               </td>
               <td>
                 @if (item.submission?.mark !== null && item.submission?.mark !== undefined) {
-                  <span
-                    class="mark"
-                    [attr.data-value]="item.submission!.mark! >= 3 ? 'pass' : 'fail'"
-                  >
+                  <span class="ep-mark" [attr.data-band]="band(item.submission!.mark!)">
                     {{ item.submission!.mark | number: '1.0-2' }}
                   </span>
                 } @else {
@@ -139,6 +150,7 @@
           }
         </tbody>
       </table>
+      </div>
     }
   </section>
 }

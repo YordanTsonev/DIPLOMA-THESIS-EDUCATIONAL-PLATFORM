@@ -21,6 +21,7 @@ internal sealed class GradeConfiguration : IEntityTypeConfiguration<Grade>
         builder.Property(grade => grade.Comment).HasMaxLength(Grade.MaxCommentLength);
         builder.Property(grade => grade.TeacherUserId).IsRequired();
         builder.Property(grade => grade.GivenAt).IsRequired();
+        builder.Property(grade => grade.TermNumber);
 
         builder.Ignore(grade => grade.DomainEvents);
 

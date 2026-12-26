@@ -1,0 +1,63 @@
+<header class="ep-head">
+  <div>
+    <h1 class="ep-page-title">Профил</h1>
+    <p class="ep-muted subtitle">Вашите данни в платформата.</p>
+  </div>
+</header>
+
+@if (user(); as current) {
+  <section class="ep-card who">
+    <span class="avatar">{{ initials() }}</span>
+    <div class="who-text">
+      <p class="who-name">{{ current.fullName }}</p>
+      <p class="ep-muted">{{ roleLabel() }}</p>
+    </div>
+  </section>
+
+  <section class="ep-card">
+    <h2 class="card-title">Данни за връзка</h2>
+    <dl class="facts">
+      <div>
+        <dt class="ep-muted">Електронна поща</dt>
+        <dd>
+          {{ current.email }}
+          @if (current.emailConfirmed) {
+            <span class="ep-chip is-ok is-small">потвърдена</span>
+          } @else {
+            <span class="ep-chip is-wait is-small">непотвърдена</span>
+          }
+        </dd>
+      </div>
+      <div>
+        <dt class="ep-muted">Телефон</dt>
+        <dd>{{ current.phoneNumber ?? '—' }}</dd>
+      </div>
+    </dl>
+  </section>
+
+  <section class="ep-card">
+    <h2 class="card-title">Профилът</h2>
+    <dl class="facts">
+      <div>
+        <dt class="ep-muted">Състояние</dt>
+        <dd>
+          @if (current.isActive) {
+            <span class="ep-chip is-ok is-small">активен</span>
+          } @else {
+            <span class="ep-chip is-bad is-small">спрян</span>
+          }
+        </dd>
+      </div>
+      <div>
+        <dt class="ep-muted">Създаден на</dt>
+        <dd>{{ current.createdAt | date: 'dd.MM.yyyy' }}</dd>
+      </div>
+      <div>
+        <dt class="ep-muted">Последен вход</dt>
+        <dd>
+          {{ current.lastSignedInAt ? (current.lastSignedInAt | date: 'dd.MM.yyyy, HH:mm') : '—' }}
+        </dd>
+      </div>
+    </dl>
+  </section>
+}

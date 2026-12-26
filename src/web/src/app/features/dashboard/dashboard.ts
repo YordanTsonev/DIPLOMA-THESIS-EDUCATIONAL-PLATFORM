@@ -1,3 +1,4 @@
+import { HttpClient } from '@angular/common/http';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
@@ -14,8 +15,20 @@ import {
   HomeworkService,
   StudentAssignment,
 } from '../../core/homework/homework.service';
+import { Child, GuardiansService } from '../../core/school/guardians.service';
+import { CountComponent } from '../../shared/count';
 import { SchoolService } from '../../core/school/school.service';
+import { HealthReport, SystemService } from '../../core/system.service';
+import { PagedResult } from '../../core/auth/auth.models';
+import { firstValueFrom } from 'rxjs';
 import { TeachingAssignment } from '../../core/school/school.models';
+
+interface ChildRow {
+  readonly child: Child;
+  readonly average: number | null;
+  readonly unexcused: number;
+  readonly due: number;
+}
 
 interface Upcoming {
   readonly key: string;
@@ -30,7 +43,7 @@ interface Upcoming {
 @Component({
   selector: 'app-dashboard',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DatePipe, DecimalPipe, RouterLink],
+  imports: [DatePipe, DecimalPipe, RouterLink, CountComponent],
   styleUrl: './dashboard.scss',
   templateUrl: './dashboard.html',
 })
@@ -40,6 +53,9 @@ export class DashboardComponent implements OnInit {
   private readonly assessment = inject(AssessmentService);
   private readonly gradebook = inject(GradebookService);
   private readonly school = inject(SchoolService);
+  private readonly guardians = inject(GuardiansService);
+  private readonly system = inject(SystemService);
+  private readonly http = inject(HttpClient);
 
   readonly audience = input.required<'student' | 'teacher' | 'parent' | 'admin'>();
 
@@ -64,6 +80,29 @@ export class DashboardComponent implements OnInit {
   protected readonly isStudent = computed(() => this.audience() === 'student');
 
   protected readonly isTeacher = computed(() => this.audience() === 'teacher');
+
+  protected readonly isParent = computed(() => this.audience() === 'parent');
+
+  protected readonly isAdmin = computed(() => this.audience() === 'admin');
+
+  protected readonly childRows = signal<readonly ChildRow[]>([]);
+
+  protected readonly childrenDue = computed(() =>
+    this.childRows().reduce((total, row) => total + row.due, 0),
+  );
+
+  protected readonly childrenUnexcused = computed(() =>
+    this.childRows().reduce((total, row) => total + row.unexcused, 0),
+  );
+
+  protected readonly userCount = signal<number | null>(null);
+  protected readonly classCount = signal<number | null>(null);
+  protected readonly subjectCount = signal<number | null>(null);
+  protected readonly health = signal<HealthReport | null>(null);
+
+  protected readonly healthy = computed(() => this.health()?.status === 'Healthy');
+
+  protected readonly healthRows = computed(() => Object.entries(this.health()?.entries ?? {}));
 
   protected readonly toReview = computed(() => {
     const homework = this.teacherHomework()
@@ -127,6 +166,16 @@ export class DashboardComponent implements OnInit {
     return [...fromExams, ...fromHomework].slice(0, 3);
   });
 
+  protected readonly openExams = computed(
+    () => this.exams().filter((exam) => exam.isOpen && !exam.isSubmitted).length,
+  );
+
+  protected readonly dueHomework = computed(
+    () => this.assignments().filter((item) => item.submission === null).length,
+  );
+
+  protected readonly overallAverage = computed(() => this.report()?.overallAverage ?? null);
+
   protected readonly recentGrades = computed<readonly Grade[]>(() => {
     const subjects = this.report()?.subjects ?? [];
     return [...subjects.flatMap((subject) => subject.grades)]
@@ -144,6 +193,16 @@ export class DashboardComponent implements OnInit {
   async ngOnInit(): Promise<void> {
     if (this.isTeacher()) {
       await this.loadTeacher();
+      return;
+    }
+
+    if (this.isParent()) {
+      await this.loadParent();
+      return;
+    }
+
+    if (this.isAdmin()) {
+      await this.loadAdmin();
       return;
     }
 
@@ -177,6 +236,59 @@ export class DashboardComponent implements OnInit {
     this.lessons.set(lessons);
     this.teacherHomework.set(homework);
     this.teacherExams.set(exams);
+    this.loading.set(false);
+  }
+
+  private async loadParent(): Promise<void> {
+    this.loading.set(true);
+
+    const children = await this.guardians.myChildren().catch(() => []);
+
+    const rows = await Promise.all(
+      children.map(async (child) => {
+        const [report, homework] = await Promise.all([
+          firstValueFrom(
+            this.http.get<StudentReport>(`/api/v1/gradebook/students/${child.studentUserId}`),
+          ).catch(() => null),
+          firstValueFrom(
+            this.http.get<readonly StudentAssignment[]>(
+              `/api/v1/homework/students/${child.studentUserId}`,
+            ),
+          ).catch(() => [] as readonly StudentAssignment[]),
+        ]);
+
+        return {
+          child,
+          average: report?.overallAverage ?? null,
+          unexcused: (report?.subjects ?? []).reduce(
+            (total, subject) => total + subject.unexcusedAbsences,
+            0,
+          ),
+          due: homework.filter((item) => item.submission === null).length,
+        };
+      }),
+    );
+
+    this.childRows.set(rows);
+    this.loading.set(false);
+  }
+
+  private async loadAdmin(): Promise<void> {
+    this.loading.set(true);
+
+    const [users, classes, subjects, health] = await Promise.all([
+      firstValueFrom(
+        this.http.get<PagedResult<unknown>>('/api/v1/users', { params: { pageSize: 1 } }),
+      ).catch(() => null),
+      this.school.classes().catch(() => []),
+      this.school.subjects().catch(() => []),
+      this.system.getHealth().catch(() => null),
+    ]);
+
+    this.userCount.set(users?.totalCount ?? null);
+    this.classCount.set(classes.length);
+    this.subjectCount.set(subjects.length);
+    this.health.set(health);
     this.loading.set(false);
   }
 

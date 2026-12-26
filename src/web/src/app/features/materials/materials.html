@@ -1,17 +1,52 @@
-<section class="ep-card">
-  <h1>Учебни материали</h1>
+@if (error(); as message) {
+  <p class="ep-flash is-error" role="alert">{{ message }}</p>
+}
+@if (notice(); as message) {
+  <p class="ep-flash is-success" role="status">{{ message }}</p>
+}
 
-  @if (error(); as message) {
-    <p class="ep-alert is-error" role="alert">{{ message }}</p>
+@if (summaryOpen()) {
+  @if (summarising()) {
+    <section class="ep-card summary-panel is-waiting">
+      <p class="ep-eyebrow">Обобщение</p>
+      <h2>{{ summarisingTitle() }}</h2>
+      <p class="ep-muted">Чета материала и го обобщавам. Това отнема около 20 секунди.</p>
+      <div class="summary-progress"><span></span></div>
+    </section>
+  } @else if (summaryError(); as message) {
+    <section class="ep-card summary-panel">
+      <button class="ep-back" type="button" (click)="closeSummary()">← Всички материали</button>
+      <p class="ep-alert is-error" role="alert">{{ message }}</p>
+    </section>
+  } @else if (summary(); as result) {
+    <section class="ep-card summary-panel">
+      <button class="ep-back" type="button" (click)="closeSummary()">← Всички материали</button>
+
+      <div class="summary-head">
+        <div>
+          <p class="ep-eyebrow">Обобщение</p>
+          <h2>{{ result.title }}</h2>
+          <p class="ep-muted">{{ result.pageCount }} стр. в материала</p>
+        </div>
+      </div>
+
+      <article class="summary-body" [innerHTML]="summaryHtml()"></article>
+
+      <p class="summary-note">Обобщението е направено само от текста на този материал.</p>
+    </section>
   }
-  @if (notice(); as message) {
-    <p class="ep-alert is-success" role="status">{{ message }}</p>
-  }
+} @else {
+  <header>
+    <h1 class="ep-page-title">Учебни материали</h1>
+    <p class="ep-muted subtitle">Файлове и връзки по преподаваните от вас предмети.</p>
+  </header>
 
   @if (loading()) {
-    <p class="ep-muted">Зареждане…</p>
+    <section class="ep-card is-busy"><p class="ep-muted">Зареждане…</p></section>
   } @else if (assignments().length === 0) {
-    <p class="ep-muted">Нямате предмети, към които да има материали.</p>
+    <section class="ep-card">
+      <p class="ep-muted">Нямате предмети, към които да има материали.</p>
+    </section>
   } @else {
     <div class="subject-tabs">
       @for (assignment of assignments(); track assignment.id) {
@@ -27,149 +62,128 @@
       }
     </div>
 
-    @if (visibleMaterials().length === 0) {
-      <p class="ep-muted">Още няма качени материали по този предмет.</p>
-    } @else {
-      <ul class="material-list">
-        @for (item of visibleMaterials(); track item.id) {
-          <li>
-            <div class="material-main">
-              <span class="kind" [attr.data-kind]="item.kind">
-                {{ item.kind === 'Link' ? 'връзка' : 'файл' }}
-              </span>
-              <div>
-                <strong>{{ item.title }}</strong>
-                <div class="material-meta">
-                  @if (folderName(item.folderId); as folder) {
-                    <span>{{ folder }}</span>
-                  }
-                  @if (item.fileName) {
-                    <span>{{ item.fileName }}</span>
-                  }
-                  @if (item.sizeBytes) {
-                    <span>{{ item.sizeBytes / 1024 | number: '1.0-0' }} KB</span>
-                  }
-                  <span>{{ item.createdAt | date: 'shortDate' }}</span>
-                </div>
+    <section class="ep-card">
+      <div class="head">
+        <h2>{{ visibleMaterials().length }} {{ visibleMaterials().length === 1 ? 'материал' : 'материала' }}</h2>
+        @if (canManage() && selectedAssignmentId()) {
+          <button class="ep-button" type="button" (click)="toggleForm()">
+            {{ formOpen() ? 'Отказ' : 'Добавяне' }}
+          </button>
+        }
+      </div>
+
+      @if (canManage() && formOpen() && selectedAssignmentId()) {
+        <div class="add-forms">
+          <h3>Качване на файл</h3>
+          <form class="inline-form" [formGroup]="uploadForm" (ngSubmit)="upload()" novalidate>
+            <div class="ep-field file-field">
+              <label for="file">Файл</label>
+              <div class="file-picker">
+                <label class="file-trigger" for="file">Избор на файл</label>
+                <span class="file-name" [class.is-empty]="!pickedFile()">
+                  {{ pickedFile()?.name ?? 'Няма избран файл' }}
+                </span>
+                <input id="file" type="file" (change)="onFilePicked($event)" />
               </div>
             </div>
-
-            <div class="material-actions">
-              @if (item.kind === 'Link') {
-                <a class="ep-button ep-button-secondary" [href]="item.url" target="_blank" rel="noopener">
-                  Отваряне
-                </a>
-              } @else {
-                <button class="ep-button ep-button-secondary" type="button" (click)="download(item)">
-                  Сваляне
-                </button>
-              }
-              @if (item.kind !== 'Link') {
-                <button
-                  class="ep-button summarise"
-                  type="button"
-                  [disabled]="summarising() !== null"
-                  (click)="summarise(item)"
-                >
-                  @if (summarising() === item.id) {
-                    Чета…
-                  } @else {
-                    Обобщи
-                  }
-                </button>
-              }
-              @if (canManage()) {
-                <button class="ep-button ep-button-secondary" type="button" (click)="remove(item)">
-                  Изтриване
-                </button>
-              }
+            <div class="ep-field grow">
+              <label for="title">Заглавие</label>
+              <input id="title" formControlName="title" placeholder="по подразбиране името на файла" />
             </div>
-          </li>
-        }
-      </ul>
-    }
-  }
-</section>
+            <div class="ep-field">
+              <label for="folder">Папка</label>
+              <select id="folder" formControlName="folderId">
+                <option value="">без папка</option>
+                @for (folder of visibleFolders(); track folder.id) {
+                  <option [value]="folder.id">{{ folder.name }}</option>
+                }
+              </select>
+            </div>
+            <button class="ep-button" type="submit" [disabled]="busy() || !pickedFile()">Качване</button>
+          </form>
 
-@if (summarising(); as pending) {
-  <section class="ep-card summary-panel is-waiting">
-    <p class="ep-eyebrow">Обобщение</p>
-    <p class="ep-muted">Чета материала и го обобщавам. Това отнема около 20 секунди.</p>
-  </section>
-}
+          <h3>Добавяне на връзка</h3>
+          <form class="inline-form" [formGroup]="linkForm" (ngSubmit)="addLink()" novalidate>
+            <div class="ep-field grow">
+              <label for="url">Адрес</label>
+              <input id="url" formControlName="url" placeholder="https://..." />
+            </div>
+            <div class="ep-field grow">
+              <label for="linkTitle">Заглавие</label>
+              <input id="linkTitle" formControlName="title" />
+            </div>
+            <button class="ep-button" type="submit" [disabled]="busy()">Добавяне</button>
+          </form>
 
-@if (summaryError(); as message) {
-  <section class="ep-card summary-panel">
-    <p class="ep-alert is-error" role="alert">{{ message }}</p>
-  </section>
-}
+          <h3>Нова папка</h3>
+          <form class="inline-form" [formGroup]="folderForm" (ngSubmit)="createFolder()" novalidate>
+            <div class="ep-field grow">
+              <label for="folderName">Име</label>
+              <input id="folderName" formControlName="name" placeholder="Тема 3" />
+            </div>
+            <button class="ep-button" type="submit" [disabled]="busy()">Създаване</button>
+          </form>
+        </div>
+      }
 
-@if (summary(); as result) {
-  <section class="ep-card summary-panel">
-    <div class="summary-head">
-      <div>
-        <p class="ep-eyebrow">Обобщение</p>
-        <h2>{{ result.title }}</h2>
-        <p class="ep-muted">{{ result.pageCount }} стр. в материала</p>
-      </div>
-      <button class="ep-button ep-button-secondary" type="button" (click)="closeSummary()">
-        Затваряне
-      </button>
-    </div>
+      @if (visibleMaterials().length === 0) {
+        <p class="ep-muted">Още няма качени материали по този предмет.</p>
+      } @else {
+        <ul class="material-list">
+          @for (item of visibleMaterials(); track item.id) {
+            <li>
+              <div class="material-main">
+                <span class="kind" [attr.data-kind]="item.kind">
+                  {{ item.kind === 'Link' ? 'връзка' : 'файл' }}
+                </span>
+                <div>
+                  <strong>{{ item.title }}</strong>
+                  <div class="material-meta">
+                    @if (folderName(item.folderId); as folder) {
+                      <span>{{ folder }}</span>
+                    }
+                    @if (item.fileName) {
+                      <span>{{ item.fileName }}</span>
+                    }
+                    @if (item.sizeBytes) {
+                      <span>{{ item.sizeBytes / 1024 | number: '1.0-0' }} KB</span>
+                    }
+                    <span>{{ item.createdAt | date: 'shortDate' }}</span>
+                  </div>
+                </div>
+              </div>
 
-    <article class="summary-body" [innerHTML]="summaryHtml()"></article>
-
-    <p class="summary-note">
-      Обобщението е направено само от текста на този материал.
-    </p>
-  </section>
-}
-
-@if (canManage() && selectedAssignmentId()) {
-  <section class="ep-card">
-    <h2>Качване на файл</h2>
-
-    <form class="inline-form" [formGroup]="uploadForm" (ngSubmit)="upload()" novalidate>
-      <div class="ep-field grow">
-        <label for="file">Файл</label>
-        <input id="file" type="file" (change)="onFilePicked($event)" />
-      </div>
-      <div class="ep-field grow">
-        <label for="title">Заглавие</label>
-        <input id="title" formControlName="title" placeholder="по подразбиране името на файла" />
-      </div>
-      <div class="ep-field">
-        <label for="folder">Папка</label>
-        <select id="folder" formControlName="folderId">
-          <option value="">без папка</option>
-          @for (folder of visibleFolders(); track folder.id) {
-            <option [value]="folder.id">{{ folder.name }}</option>
+              <div class="material-actions">
+                @if (item.kind === 'Link') {
+                  <a class="ep-button ep-button-secondary" [href]="item.url" target="_blank" rel="noopener">
+                    Отваряне
+                  </a>
+                } @else {
+                  <button class="ep-button ep-button-secondary" type="button" (click)="download(item)">
+                    Сваляне
+                  </button>
+                  @if (canSummarise(item)) {
+                    <button class="ep-button summarise" type="button" (click)="summarise(item)">
+                      Обобщи
+                    </button>
+                  } @else if (indexHint(item); as hint) {
+                    <span class="index-hint" [class.is-failed]="indexStatus(item) === 'failed'">
+                      {{ hint }}
+                    </span>
+                  }
+                }
+                @if (canManage()) {
+                  <app-delete-button
+                    label="Изтриване на материала"
+                    what="материала „{{ item.title }}“"
+                    (press)="remove(item)"
+                  />
+                }
+              </div>
+            </li>
           }
-        </select>
-      </div>
-      <button class="ep-button" type="submit" [disabled]="busy() || !pickedFile()">Качване</button>
-    </form>
-
-    <h2>Добавяне на връзка</h2>
-    <form class="inline-form" [formGroup]="linkForm" (ngSubmit)="addLink()" novalidate>
-      <div class="ep-field grow">
-        <label for="url">Адрес</label>
-        <input id="url" formControlName="url" placeholder="https://..." />
-      </div>
-      <div class="ep-field grow">
-        <label for="linkTitle">Заглавие</label>
-        <input id="linkTitle" formControlName="title" />
-      </div>
-      <button class="ep-button" type="submit" [disabled]="busy()">Добавяне</button>
-    </form>
-
-    <h2>Нова папка</h2>
-    <form class="inline-form" [formGroup]="folderForm" (ngSubmit)="createFolder()" novalidate>
-      <div class="ep-field grow">
-        <label for="folderName">Име</label>
-        <input id="folderName" formControlName="name" placeholder="Тема 3" />
-      </div>
-      <button class="ep-button" type="submit" [disabled]="busy()">Създаване</button>
-    </form>
-  </section>
+        </ul>
+      }
+    </section>
+  }
 }

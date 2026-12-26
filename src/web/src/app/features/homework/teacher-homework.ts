@@ -1,6 +1,15 @@
+import { DeleteButtonComponent } from '../../shared/delete-button';
 import { DatePipe, DecimalPipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  OnInit,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
 import { describeError } from '../../core/auth/problem-details';
 import {
   HomeworkAssignment,
@@ -14,7 +23,7 @@ import { TeachingAssignment } from '../../core/school/school.models';
 @Component({
   selector: 'app-teacher-homework',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, DatePipe, DecimalPipe],
+  imports: [ReactiveFormsModule, DatePipe, DecimalPipe, DeleteButtonComponent],
   styleUrl: './teacher-homework.scss',
   templateUrl: './teacher-homework.html',
 })
@@ -53,6 +62,21 @@ export class TeacherHomeworkComponent implements OnInit {
     feedback: ['', Validators.maxLength(1000)],
   });
 
+  private readonly route = inject(ActivatedRoute);
+
+  protected readonly subjectFilter = signal<string | null>(null);
+
+  protected readonly subjectNames = computed(() =>
+    [...new Set(this.assignments().map((item) => item.subjectName))].sort((a, b) => a.localeCompare(b)),
+  );
+
+  protected readonly visibleAssignments = computed(() => {
+    const subject = this.subjectFilter();
+    return subject === null
+      ? this.assignments()
+      : this.assignments().filter((item) => item.subjectName === subject);
+  });
+
   async ngOnInit(): Promise<void> {
     this.loading.set(true);
 
@@ -65,6 +89,12 @@ export class TeacherHomeworkComponent implements OnInit {
 
       this.subjects.set(subjects);
       this.assignments.set(assignments);
+
+      const wanted = this.route.snapshot.queryParamMap.get('subject');
+
+      if (wanted !== null && this.subjectNames().includes(wanted)) {
+        this.subjectFilter.set(wanted);
+      }
       this.publishedExams.set(exams.filter((exam) => exam.isPublished));
 
       if (subjects.length > 0) {
@@ -135,8 +165,30 @@ export class TeacherHomeworkComponent implements OnInit {
       this.createForm.patchValue({ title: '', description: '', examId: '' });
       this.chosenFile.set(null);
       this.formOpen.set(false);
-      this.notice.set('Домашното е зададено.');
+      this.flash('Домашното е зададено.');
     });
+  }
+
+  protected band(value: number): string {
+    if (value >= 4.5) {
+      return 'pass';
+    }
+
+    return value >= 3 ? 'mid' : 'low';
+  }
+
+  protected back(): void {
+    this.selected.set(null);
+    this.submissions.set([]);
+  }
+
+  private flash(message: string): void {
+    this.notice.set(message);
+    setTimeout(() => {
+      if (this.notice() === message) {
+        this.notice.set(null);
+      }
+    }, 4000);
   }
 
   protected async open(assignment: HomeworkAssignment): Promise<void> {
@@ -179,7 +231,7 @@ export class TeacherHomeworkComponent implements OnInit {
         feedback.trim() || null,
       );
       this.reviewForm.reset({ submissionId: '', mark: '', feedback: '' });
-      this.notice.set('Проверката е записана.');
+      this.flash('Проверката е записана.');
     });
   }
 
@@ -188,7 +240,7 @@ export class TeacherHomeworkComponent implements OnInit {
       await this.homework.remove(assignment.id);
       this.selected.set(null);
       this.submissions.set([]);
-      this.notice.set('Домашното е премахнато.');
+      this.flash('Домашното е премахнато.');
     });
   }
 

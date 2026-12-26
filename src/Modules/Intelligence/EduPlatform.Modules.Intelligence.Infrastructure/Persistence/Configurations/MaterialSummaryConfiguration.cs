@@ -14,6 +14,8 @@ internal sealed class MaterialSummaryConfiguration : IEntityTypeConfiguration<Ma
 
         builder.Property(summary => summary.Text).IsRequired();
 
+        builder.Property(summary => summary.Fingerprint).IsRequired().HasMaxLength(64);
+
         builder.HasIndex(summary => summary.MaterialId).IsUnique();
     }
 }

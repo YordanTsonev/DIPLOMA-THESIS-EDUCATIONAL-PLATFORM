@@ -1,6 +1,7 @@
+<div class="calendar-layout" [class.is-open]="!!selected()">
 <section class="ep-card">
   <div class="toolbar">
-    <h1>Календар</h1>
+    <h1 class="ep-page-title">Календар</h1>
     <div class="nav">
       <button class="ep-button ep-button-secondary" type="button" (click)="shift(-1)">‹</button>
       <span class="month">{{ monthLabel() }}</span>
@@ -15,7 +16,7 @@
   </div>
 
   @if (error(); as message) {
-    <p class="ep-alert is-error" role="alert">{{ message }}</p>
+    <p class="ep-flash is-error" role="alert">{{ message }}</p>
   }
 
   @if (formOpen()) {
@@ -43,7 +44,9 @@
       <div class="ep-field grow">
         <label for="schoolClass">Клас</label>
         <select id="schoolClass" formControlName="schoolClassId">
-          <option value="">цялото училище</option>
+          @if (!isTeacher()) {
+            <option value="">цялото училище</option>
+          }
           @for (item of classes(); track item.id) {
             <option [value]="item.id">{{ item.displayName }}</option>
           }
@@ -75,9 +78,26 @@
     </form>
   }
 
+  @if (seesPrep() && nextAssessment(); as next) {
+    <div class="prep">
+      <div>
+        <p class="prep-when">{{ whenLabel(next.startsOn) }}</p>
+        <p class="prep-title">{{ next.title }}</p>
+        <p class="ep-muted">
+          {{ labels[next.type] ?? next.type }}
+          @if (next.subjectName) {
+            · {{ next.subjectName }}
+          }
+        </p>
+      </div>
+      <a class="ep-button" [routerLink]="materialsRoute()">За контролното се подгответе тук →</a>
+    </div>
+  }
+
   @if (loading()) {
     <p class="ep-muted">Зареждане…</p>
   } @else {
+    <div class="grid-wrap">
     <div class="month-grid">
       @for (name of weekdayNames; track name) {
         <div class="weekday">{{ name }}</div>
@@ -91,9 +111,16 @@
             [class.is-outside]="!day.inMonth"
             [class.is-today]="day.isToday"
             [class.has-events]="day.events.length > 0"
+            [class.is-selected]="selected()?.date === day.date"
+            [class.is-past]="day.isPast"
             (click)="select(day)"
           >
-            <span class="day-number">{{ day.dayOfMonth }}</span>
+            <span class="day-top">
+              <span class="day-number">{{ day.dayOfMonth }}</span>
+              @if (day.note) {
+                <span class="note-dot" title="Имате бележка" aria-label="Имате бележка"></span>
+              }
+            </span>
             @for (item of day.events.slice(0, 2); track item.id) {
               <span class="chip" [attr.data-type]="item.type">{{ item.title }}</span>
             }
@@ -104,56 +131,109 @@
         }
       }
     </div>
+
+    @if (selected(); as day) {
+      <aside class="calendar-side">
+      <section class="ep-card day-panel">
+        <div class="day-head">
+          <h2>{{ dayLabel(day.date) }}</h2>
+          <button class="ep-button ep-button-secondary" type="button" (click)="closeDay()">
+            Затваряне
+          </button>
+        </div>
+
+        @if (day.events.length === 0) {
+          <p class="ep-muted">Няма събития за този ден.</p>
+        }
+
+        <ul class="detail-list">
+          @for (item of day.events; track item.id) {
+            <li>
+              <div class="detail-head">
+                <span class="chip" [attr.data-type]="item.type">{{
+                  labels[item.type] ?? item.type
+                }}</span>
+                <strong>{{ item.title }}</strong>
+              </div>
+              <div class="detail-meta">
+                @if (item.schoolClassName) {
+                  <span>{{ item.schoolClassName }}</span>
+                } @else {
+                  <span>за цялото училище</span>
+                }
+                @if (item.subjectName) {
+                  <span>{{ item.subjectName }}</span>
+                }
+                @if (item.period) {
+                  <span>{{ item.period }}. час</span>
+                }
+                @if (item.startsOn !== item.endsOn) {
+                  <span>{{ dayLabel(item.startsOn) }} – {{ dayLabel(item.endsOn) }}</span>
+                }
+              </div>
+              @if (item.description) {
+                <p class="detail-text">{{ item.description }}</p>
+              }
+              <div class="detail-actions">
+                @if (seesPrep() && isAssessment(item.type)) {
+                  <a class="ep-button" [routerLink]="materialsRoute()">Подготви се тук →</a>
+                }
+                @if (canManage()) {
+                  <app-delete-button
+                    label="Премахване от календара"
+                    what="„{{ item.title }}“ от календара"
+                    (press)="remove(item)"
+                  />
+                }
+              </div>
+            </li>
+          }
+        </ul>
+
+        <div class="note-box">
+          <p class="ep-eyebrow">Моя бележка</p>
+          <p class="ep-muted note-hint">Вижда я само този, който я е написал.</p>
+
+          <textarea
+            rows="3"
+            maxlength="2000"
+            placeholder="Какво да не забравя за този ден…"
+            [value]="noteDraft()"
+            (input)="noteDraft.set($any($event.target).value)"
+          ></textarea>
+
+          <div class="note-actions">
+            <button
+              class="ep-button"
+              type="button"
+              [disabled]="savingNote() || noteDraft().trim().length === 0"
+              (click)="saveNote()"
+            >
+              {{ day.note ? 'Запазване' : 'Добавяне' }}
+            </button>
+
+            @if (day.note) {
+              <app-delete-button
+                label="Изтриване на бележката"
+                what="бележката си за този ден"
+                [disabled]="savingNote()"
+                (press)="removeNote()"
+              />
+              <span class="ep-muted note-saved">запазена {{ day.note.updatedAt | date: 'dd.MM HH:mm' }}</span>
+            }
+          </div>
+        </div>
+      </section>
+      </aside>
+    }
+    </div>
   }
 </section>
+</div>
 
-@if (selected(); as day) {
+@if (upcoming().length > 0) {
   <section class="ep-card">
-    <h2>{{ day.date }}</h2>
-    <ul class="detail-list">
-      @for (item of day.events; track item.id) {
-        <li>
-          <div class="detail-head">
-            <span class="chip" [attr.data-type]="item.type">{{
-              labels[item.type] ?? item.type
-            }}</span>
-            <strong>{{ item.title }}</strong>
-          </div>
-          <div class="detail-meta">
-            @if (item.schoolClassName) {
-              <span>{{ item.schoolClassName }}</span>
-            } @else {
-              <span>за цялото училище</span>
-            }
-            @if (item.subjectName) {
-              <span>{{ item.subjectName }}</span>
-            }
-            @if (item.period) {
-              <span>{{ item.period }}. час</span>
-            }
-            @if (item.startsOn !== item.endsOn) {
-              <span>{{ item.startsOn }} – {{ item.endsOn }}</span>
-            }
-          </div>
-          @if (item.description) {
-            <p class="detail-text">{{ item.description }}</p>
-          }
-          @if (canManage()) {
-            <button class="ep-button ep-button-secondary" type="button" (click)="remove(item)">
-              Премахване
-            </button>
-          }
-        </li>
-      }
-    </ul>
-  </section>
-}
-
-<section class="ep-card">
-  <h2>Предстоящи</h2>
-  @if (upcoming().length === 0) {
-    <p class="ep-muted">Няма събития в показания период.</p>
-  } @else {
+    <h2>Наближава</h2>
     <ul class="upcoming-list">
       @for (item of upcoming(); track item.id) {
         <li>
@@ -161,9 +241,9 @@
             labels[item.type] ?? item.type
           }}</span>
           <span class="upcoming-title">{{ item.title }}</span>
-          <span class="ep-muted">{{ item.startsOn }}</span>
+          <span class="upcoming-when">{{ whenLabel(item.startsOn) }}</span>
         </li>
       }
     </ul>
-  }
-</section>
+  </section>
+}

@@ -110,6 +110,18 @@ export const routes: Routes = [
               import('./features/gradebook/my-grades').then((m) => m.MyGradesComponent),
             title: 'Оценки — EduPlatform',
           },
+          {
+            path: 'standing',
+            loadComponent: () =>
+              import('./features/gradebook/standing').then((m) => m.StandingComponent),
+            title: 'Моето място — EduPlatform',
+          },
+          {
+            path: 'grades/:assignmentId',
+            loadComponent: () =>
+              import('./features/gradebook/subject-grades').then((m) => m.SubjectGradesComponent),
+            title: 'Предмет — EduPlatform',
+          },
         ],
       },
       {
@@ -128,6 +140,12 @@ export const routes: Routes = [
             loadComponent: () =>
               import('./features/school/classes').then((m) => m.SchoolClassesComponent),
             title: 'Класове — EduPlatform',
+          },
+          {
+            path: 'classes/:classId',
+            loadComponent: () =>
+              import('./features/school/class-detail').then((m) => m.SchoolClassDetailComponent),
+            title: 'Клас — EduPlatform',
           },
           {
             path: 'timetable',
@@ -154,6 +172,18 @@ export const routes: Routes = [
                 (m) => m.TeacherHomeworkComponent,
               ),
             title: 'Домашни — EduPlatform',
+          },
+          {
+            path: 'exams/:examId/attempts/:attemptId',
+            loadComponent: () =>
+              import('./features/assessment/exam-attempt').then((m) => m.ExamAttemptComponent),
+            title: 'Проверка — EduPlatform',
+          },
+          {
+            path: 'exams/:examId',
+            loadComponent: () =>
+              import('./features/assessment/exam-detail').then((m) => m.ExamDetailComponent),
+            title: 'Тест — EduPlatform',
           },
           {
             path: 'exams',
@@ -230,6 +260,18 @@ export const routes: Routes = [
             title: 'Класове — EduPlatform',
           },
           {
+            path: 'classes/:classId',
+            loadComponent: () =>
+              import('./features/school/class-detail').then((m) => m.SchoolClassDetailComponent),
+            title: 'Клас — EduPlatform',
+          },
+          {
+            path: 'classes/:classId/schedule',
+            loadComponent: () =>
+              import('./features/school/class-schedule').then((m) => m.ClassScheduleComponent),
+            title: 'Програма на класа — EduPlatform',
+          },
+          {
             path: 'calendar',
             loadComponent: () =>
               import('./features/school/calendar').then((m) => m.CalendarComponent),
@@ -248,12 +290,47 @@ export const routes: Routes = [
             title: 'Предмети — EduPlatform',
           },
           {
+            path: 'academic-years',
+            loadComponent: () =>
+              import('./features/school/academic-years').then((m) => m.SchoolAcademicYearsComponent),
+            title: 'Учебни години — EduPlatform',
+          },
+          {
             path: 'system',
             loadComponent: () =>
               import('./features/system-status/system-status').then((m) => m.SystemStatusComponent),
             title: 'Състояние — EduPlatform',
           },
         ],
+      },
+
+      {
+        path: 'profile',
+        loadComponent: () => import('./features/profile/profile').then((m) => m.ProfileComponent),
+        title: 'Профил — EduPlatform',
+      },
+
+      {
+        path: 'announcements',
+        loadComponent: () =>
+          import('./features/communication/announcements').then((m) => m.AnnouncementsComponent),
+        title: 'Съобщения — EduPlatform',
+      },
+
+      {
+        path: 'announcements/:announcementId',
+        loadComponent: () =>
+          import('./features/communication/announcement-detail').then(
+            (m) => m.AnnouncementDetailComponent,
+          ),
+        title: 'Съобщение — EduPlatform',
+      },
+
+      {
+        path: 'settings',
+        loadComponent: () =>
+          import('./features/settings/settings').then((m) => m.SettingsComponent),
+        title: 'Настройки — EduPlatform',
       },
 
       // Lands the user on the home for whichever role they hold.

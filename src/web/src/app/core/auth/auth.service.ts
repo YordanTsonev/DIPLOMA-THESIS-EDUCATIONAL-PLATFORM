@@ -3,8 +3,10 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import {
+  AccessKey,
   AuthenticationResponse,
   HOME_ROUTE,
+  IssuedAccessKey,
   LoginRequest,
   RegisterRequest,
   User,
@@ -33,6 +35,13 @@ export class AuthService {
   readonly isReady = this.initialised.asReadonly();
   readonly isAuthenticated = computed(() => this.currentUser() !== null);
   readonly role = computed(() => this.currentUser()?.role ?? null);
+
+  /**
+   * The renewal currently running, if any. Every caller shares it: the start-up restore and a
+   * burst of parallel calls hitting a 401 must not each rotate the cookie, or all but the first
+   * would present a spent token and the server would treat it as theft and revoke the session.
+   */
+  private refreshInFlight: Promise<void> | null = null;
 
   /** Read by the HTTP interceptor on every outgoing request. */
   token(): string | null {
@@ -70,6 +79,14 @@ export class AuthService {
   }
 
   async refresh(): Promise<void> {
+    this.refreshInFlight ??= this.renew().finally(() => {
+      this.refreshInFlight = null;
+    });
+
+    return await this.refreshInFlight;
+  }
+
+  private async renew(): Promise<void> {
     const response = await firstValueFrom(
       this.http.post<AuthenticationResponse>(
         '/api/v1/auth/refresh',
@@ -79,6 +96,18 @@ export class AuthService {
     );
 
     this.apply(response);
+  }
+
+  accessKeys(): Promise<AccessKey[]> {
+    return firstValueFrom(this.http.get<AccessKey[]>('/api/v1/auth/keys'));
+  }
+
+  issueAccessKey(name: string): Promise<IssuedAccessKey> {
+    return firstValueFrom(this.http.post<IssuedAccessKey>('/api/v1/auth/keys', { name }));
+  }
+
+  revokeAccessKey(keyId: string): Promise<void> {
+    return firstValueFrom(this.http.delete<void>(`/api/v1/auth/keys/${keyId}`));
   }
 
   async logout(): Promise<void> {

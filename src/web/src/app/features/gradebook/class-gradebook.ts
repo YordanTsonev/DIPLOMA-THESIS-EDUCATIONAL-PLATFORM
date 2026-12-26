@@ -1,5 +1,7 @@
+import { DeleteButtonComponent } from '../../shared/delete-button';
 import { DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { describeError } from '../../core/auth/problem-details';
 import {
@@ -8,7 +10,6 @@ import {
   GRADE_KIND_LABELS,
   GRADE_KINDS,
   GRADE_REASONS,
-  Grade,
   GradebookService,
   StudentRow,
 } from '../../core/gradebook/gradebook.service';
@@ -18,7 +19,7 @@ import { TeachingAssignment } from '../../core/school/school.models';
 @Component({
   selector: 'app-class-gradebook',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, DecimalPipe],
+  imports: [ReactiveFormsModule, DecimalPipe, DeleteButtonComponent],
   styleUrl: './class-gradebook.scss',
   templateUrl: './class-gradebook.html',
 })
@@ -32,6 +33,8 @@ export class ClassGradebookComponent implements OnInit {
   protected readonly kindLabels = GRADE_KIND_LABELS;
   protected readonly absenceKinds = ABSENCE_KINDS;
   protected readonly periods = [1, 2, 3, 4, 5, 6, 7, 8];
+
+  private readonly route = inject(ActivatedRoute);
 
   protected readonly assignments = signal<readonly TeachingAssignment[]>([]);
   protected readonly selectedId = signal<string>('');
@@ -62,23 +65,17 @@ export class ClassGradebookComponent implements OnInit {
       const assignments = await this.school.assignments();
       this.assignments.set(assignments);
 
-      if (assignments.length > 0) {
-        await this.select(assignments[0].id);
+      const wanted = this.route.snapshot.queryParamMap.get('assignment');
+      const chosen = assignments.find((item) => item.id === wanted) ?? assignments[0];
+
+      if (chosen) {
+        await this.select(chosen.id);
       }
     } catch (error) {
       this.error.set(describeError(error));
     } finally {
       this.loading.set(false);
     }
-  }
-
-  protected current(grades: readonly Grade[]): readonly Grade[] {
-    return grades.filter((grade) => grade.kind === 'Current');
-  }
-
-  protected summary(grades: readonly Grade[], kind: string): Grade | null {
-    const matching = grades.filter((grade) => grade.kind === kind);
-    return matching.at(-1) ?? null;
   }
 
   protected band(value: number): string {
@@ -103,6 +100,19 @@ export class ClassGradebookComponent implements OnInit {
     } finally {
       this.loading.set(false);
     }
+  }
+
+  protected closeStudent(): void {
+    this.activeStudent.set(null);
+  }
+
+  private flash(message: string): void {
+    this.notice.set(message);
+    setTimeout(() => {
+      if (this.notice() === message) {
+        this.notice.set(null);
+      }
+    }, 4000);
   }
 
   protected openStudent(student: StudentRow): void {
@@ -130,7 +140,7 @@ export class ClassGradebookComponent implements OnInit {
       });
 
       this.gradeForm.reset({ value: 5, kind: 'Current', reason: 'Oral', comment: '' });
-      this.notice.set('Оценката е нанесена.');
+      this.flash('Оценката е нанесена.');
     });
   }
 
@@ -154,14 +164,14 @@ export class ClassGradebookComponent implements OnInit {
         note: note.trim() || null,
       });
 
-      this.notice.set('Отсъствието е записано.');
+      this.flash('Отсъствието е записано.');
     });
   }
 
   protected async deleteGrade(gradeId: string): Promise<void> {
     await this.run(async () => {
       await this.gradebook.deleteGrade(gradeId);
-      this.notice.set('Оценката е премахната.');
+      this.flash('Оценката е премахната.');
     });
   }
 

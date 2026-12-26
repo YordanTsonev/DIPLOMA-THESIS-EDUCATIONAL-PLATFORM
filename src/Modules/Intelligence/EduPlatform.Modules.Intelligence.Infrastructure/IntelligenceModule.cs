@@ -52,6 +52,9 @@ public static class IntelligenceModule
         services.AddOptions<AnthropicOptions>()
             .Bind(configuration.GetSection(AnthropicOptions.SectionName));
 
+        services.AddSingleton(
+            configuration.GetSection(AiQuotaOptions.SectionName).Get<AiQuotaOptions>() ?? new AiQuotaOptions());
+
         services.AddHandlersFromAssembly(typeof(Chunker).Assembly);
         services.AddScoped<ISummaryGenerator, ClaudeSummaryGenerator>();
         services.AddScoped<IIntelligenceRepository, IntelligenceRepository>();

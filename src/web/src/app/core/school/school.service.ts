@@ -5,6 +5,7 @@ import { PagedResult, User, UserRole } from '../auth/auth.models';
 import {
   AcademicYear,
   CalendarEvent,
+  CalendarNote,
   ScheduleSlot,
   ClassStudent,
   SchoolClass,
@@ -18,6 +19,19 @@ export class SchoolService {
 
   academicYears(): Promise<AcademicYear[]> {
     return firstValueFrom(this.http.get<AcademicYear[]>('/api/v1/academic-years'));
+  }
+
+  setTerms(
+    academicYearId: string,
+    firstTermEndsOn: string,
+    secondTermStartsOn: string,
+  ): Promise<AcademicYear> {
+    return firstValueFrom(
+      this.http.put<AcademicYear>(`/api/v1/academic-years/${academicYearId}/terms`, {
+        firstTermEndsOn,
+        secondTermStartsOn,
+      }),
+    );
   }
 
   subjects(includeInactive = false): Promise<SubjectItem[]> {
@@ -115,6 +129,19 @@ export class SchoolService {
     return firstValueFrom(this.http.post<CalendarEvent>('/api/v1/calendar', payload));
   }
 
+  calendarNotes(from: string, to: string): Promise<CalendarNote[]> {
+    const params = { from, to };
+    return firstValueFrom(this.http.get<CalendarNote[]>('/api/v1/calendar/notes', { params }));
+  }
+
+  saveCalendarNote(date: string, text: string): Promise<CalendarNote> {
+    return firstValueFrom(this.http.put<CalendarNote>('/api/v1/calendar/notes', { date, text }));
+  }
+
+  deleteCalendarNote(noteId: string): Promise<void> {
+    return firstValueFrom(this.http.delete<void>(`/api/v1/calendar/notes/${noteId}`));
+  }
+
   deleteCalendarEvent(id: string): Promise<void> {
     return firstValueFrom(this.http.delete<void>(`/api/v1/calendar/${id}`));
   }
@@ -141,6 +168,18 @@ export class SchoolService {
         period,
         room,
       }),
+    );
+  }
+
+  fillSchedule(schoolClassId: string): Promise<ScheduleSlot[]> {
+    return firstValueFrom(
+      this.http.post<ScheduleSlot[]>('/api/v1/schedule/fill', { schoolClassId }),
+    );
+  }
+
+  moveScheduleSlot(id: string, dayOfWeek: string, period: number): Promise<ScheduleSlot[]> {
+    return firstValueFrom(
+      this.http.put<ScheduleSlot[]>(`/api/v1/schedule/${id}`, { dayOfWeek, period }),
     );
   }
 

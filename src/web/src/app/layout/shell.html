@@ -2,7 +2,6 @@
   <nav class="sidebar" aria-label="Основна навигация">
     <div class="sidebar-brand">
       <p class="name">EduPlatform</p>
-      <p class="role">{{ roleLabel() }}</p>
     </div>
 
     <div class="sidebar-links">
@@ -15,11 +14,58 @@
         >
       }
     </div>
+
+    @if (user(); as current) {
+      <div class="sidebar-account">
+        @if (accountOpen()) {
+          <div class="account-menu ep-popover">
+            <p class="menu-mail">{{ current.email }}</p>
+            <a routerLink="/profile" routerLinkActive="is-active" (click)="closeAccount()">
+              Профил
+            </a>
+            <a routerLink="/settings" routerLinkActive="is-active" (click)="closeAccount()">
+              Настройки
+            </a>
+            <button type="button" class="menu-out" (click)="signOut()">Изход</button>
+          </div>
+        }
+
+        <button
+          class="who-block"
+          type="button"
+          [attr.aria-expanded]="accountOpen()"
+          aria-label="Профил"
+          (click)="toggleAccount($event)"
+        >
+          <span class="avatar">{{ initials() }}</span>
+          <span class="who-text">
+            <span class="who-name">{{ current.fullName }}</span>
+            <span class="who-role">{{ roleLabel() }}</span>
+          </span>
+          <span class="caret" aria-hidden="true">⌃</span>
+        </button>
+      </div>
+    }
   </nav>
 
   <div class="content">
     <header class="page-head">
+      @if (!atHome()) {
+        <a class="ep-icon-button go-home" [routerLink]="home()" aria-label="Назад към началото" title="Назад към началото">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M15 5l-7 7 7 7" />
+          </svg>
+        </a>
+      }
+
       <p class="compact-brand">EduPlatform</p>
+
+      <div class="where">
+        @if (section(); as label) {
+          <p class="where-section">{{ label }}</p>
+        }
+        <p class="where-date">{{ today | date: 'EEEE, d MMMM' }}</p>
+      </div>
 
       <div class="account">
         <div class="bell-wrap">
@@ -37,7 +83,7 @@
           </button>
 
           @if (panelOpen()) {
-            <div class="panel">
+            <div class="panel ep-popover">
               <div class="panel-head">
                 <strong>Известия</strong>
                 @if (unreadCount() > 0) {
@@ -65,14 +111,15 @@
           }
         </div>
 
-        @if (user(); as current) {
-          <span class="who">{{ current.fullName }}</span>
-          <span class="avatar">{{ initials() }}</span>
+        @if (user()) {
+          <button class="ep-icon-button is-danger" type="button" aria-label="Изход" title="Изход" (click)="signOut()">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3" />
+              <path d="M16 17l5-5-5-5" />
+              <path d="M21 12H9" />
+            </svg>
+          </button>
         }
-
-        <button class="ep-button ep-button-secondary sign-out" type="button" (click)="signOut()">
-          Изход
-        </button>
       </div>
     </header>
 
@@ -113,6 +160,10 @@
           >{{ item.label }}</a
         >
       }
+
+      <a routerLink="/profile" routerLinkActive="is-active" (click)="closeMore()">Профил</a>
+      <a routerLink="/settings" routerLinkActive="is-active" (click)="closeMore()">Настройки</a>
+      <button class="sheet-out" type="button" (click)="signOut()">Изход</button>
     </div>
   }
 </div>

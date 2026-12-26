@@ -26,6 +26,8 @@ public sealed record ExamDto(
     DateTimeOffset? OpensAt,
     DateTimeOffset? ClosesAt,
     bool IsPublished,
+    bool ShuffleQuestions,
+    bool ShuffleOptions,
     int MaxScore,
     int QuestionCount,
     int AttemptCount,

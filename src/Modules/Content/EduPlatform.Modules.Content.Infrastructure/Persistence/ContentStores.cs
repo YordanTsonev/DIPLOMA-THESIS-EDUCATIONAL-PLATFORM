@@ -41,6 +41,49 @@ internal sealed class MaterialDirectory(ContentDbContext dbContext, IFileStorage
             .ToListAsync(cancellationToken)
             .ConfigureAwait(false);
 
+    public async Task<StoredMaterialDto?> FindStoredAsync(
+        Guid materialId,
+        CancellationToken cancellationToken = default) =>
+        await dbContext.Materials
+            .AsNoTracking()
+            .Where(material =>
+                material.Id == materialId && material.StorageKey != null && material.FileName != null)
+            .Select(material => new StoredMaterialDto(
+                material.Id,
+                material.TeachingAssignmentId,
+                material.Title,
+                material.FileName!,
+                material.ContentType ?? string.Empty))
+            .SingleOrDefaultAsync(cancellationToken)
+            .ConfigureAwait(false);
+
+    public async Task<IReadOnlyList<Guid>> ListStoredIdsAsync(
+        CancellationToken cancellationToken = default) =>
+        await dbContext.Materials
+            .AsNoTracking()
+            .Where(material => material.StorageKey != null && material.FileName != null)
+            .Select(material => material.Id)
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+
+    public async Task<IReadOnlyList<StoredMaterialDto>> ListStoredForAssignmentsAsync(
+        IReadOnlyCollection<Guid> teachingAssignmentIds,
+        CancellationToken cancellationToken = default) =>
+        await dbContext.Materials
+            .AsNoTracking()
+            .Where(material =>
+                material.StorageKey != null
+                && material.FileName != null
+                && teachingAssignmentIds.Contains(material.TeachingAssignmentId))
+            .Select(material => new StoredMaterialDto(
+                material.Id,
+                material.TeachingAssignmentId,
+                material.Title,
+                material.FileName!,
+                material.ContentType ?? string.Empty))
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+
     public async Task<Stream?> OpenAsync(Guid materialId, CancellationToken cancellationToken = default)
     {
         var key = await dbContext.Materials

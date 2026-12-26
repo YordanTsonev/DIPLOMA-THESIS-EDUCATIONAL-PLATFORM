@@ -4,14 +4,27 @@
 </header>
 
 @if (error(); as message) {
-  <p class="ep-alert is-error" role="alert">{{ message }}</p>
+  <p class="ep-flash is-error" role="alert">{{ message }}</p>
 }
 
 @if (loading()) {
-  <section class="ep-card"><p class="ep-muted">Зареждане…</p></section>
+  <section class="ep-card is-busy"><p class="ep-muted">Зареждане…</p></section>
 } @else if (exams().length === 0) {
   <section class="ep-card"><p class="ep-muted">Нямате зададени тестове.</p></section>
 } @else {
+  @if (subjectNames().length > 0) {
+    <div class="ep-filter">
+      <button type="button" [class.is-active]="subjectFilter() === null" (click)="subjectFilter.set(null)">
+        Всички
+      </button>
+      @for (name of subjectNames(); track name) {
+        <button type="button" [class.is-active]="subjectFilter() === name" (click)="subjectFilter.set(name)">
+          {{ name }}
+        </button>
+      }
+    </div>
+  }
+
   <section class="ep-card flush">
     <div class="ep-scroll">
       <table class="ep-table">
@@ -26,7 +39,7 @@
           </tr>
         </thead>
         <tbody>
-          @for (exam of exams(); track exam.examId) {
+          @for (exam of visibleExams(); track exam.examId) {
             <tr>
               <td>
                 <span class="title">{{ exam.title }}</span>

@@ -27,6 +27,16 @@ public interface IUserRepository
 
     Task<bool> EmailExistsAsync(Email email, CancellationToken cancellationToken = default);
 
+    Task<AccessKey?> FindAccessKeyByHashAsync(string keyHash, CancellationToken cancellationToken = default);
+
+    Task<AccessKey?> FindAccessKeyAsync(Guid keyId, CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<AccessKey>> ListAccessKeysAsync(
+        Guid userId,
+        CancellationToken cancellationToken = default);
+
+    void AddAccessKey(AccessKey key);
+
     void Add(User user);
 
     Task SaveChangesAsync(CancellationToken cancellationToken = default);

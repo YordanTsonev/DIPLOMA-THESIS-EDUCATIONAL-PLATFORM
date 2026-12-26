@@ -35,10 +35,6 @@
   background: var(--ep-surface-alt);
 }
 
-.subject-row.is-active {
-  background: var(--ep-head);
-}
-
 .subject-row .name {
   font-weight: 500;
 }
@@ -50,47 +46,30 @@
   font-variant-numeric: tabular-nums;
 }
 
-.detail-title {
-  margin: 0 0 16px;
-  font-size: 1.3rem;
+.terms-table .term-head {
+  text-align: center;
+  border-left: 1px solid var(--ep-line);
 }
 
-.grade-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 10px;
-}
-
-.grade-list li {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 12px 14px;
-  border: 1px solid var(--ep-line);
-  border-radius: 10px;
-}
-
-.grade-body {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.grade-reason {
-  font-size: 0.9375rem;
+.terms-table thead tr:last-child th {
   font-weight: 500;
+  font-size: 0.75rem;
 }
 
-.grade-comment {
-  font-size: 0.8125rem;
+.terms-table .marks {
+  border-left: 1px solid var(--ep-line);
+  min-width: 128px;
 }
 
-.grade-date {
-  flex: 0 0 auto;
-  font-size: 0.8125rem;
-  font-variant-numeric: tabular-nums;
+.terms-table .summary {
+  text-align: center;
+  white-space: nowrap;
+}
+
+.terms-table thead th[rowspan] {
+  vertical-align: bottom;
+}
+
+.terms-table .year-head {
+  border-left: 1px solid var(--ep-line);
 }

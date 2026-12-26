@@ -1,4 +1,4 @@
-import { DecimalPipe } from '@angular/common';
+import { DatePipe, DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
@@ -10,7 +10,7 @@ import { Child, GuardiansService } from '../../core/school/guardians.service';
 @Component({
   selector: 'app-my-children',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DecimalPipe],
+  imports: [DatePipe, DecimalPipe],
   styleUrl: './my-children.scss',
   templateUrl: './my-children.html',
 })
@@ -68,6 +68,14 @@ export class MyChildrenComponent implements OnInit {
     } finally {
       this.loading.set(false);
     }
+  }
+
+  protected band(value: number): string {
+    if (value >= 4.5) {
+      return 'pass';
+    }
+
+    return value >= 3 ? 'mid' : 'low';
   }
 
   protected status(item: StudentAssignment): string {

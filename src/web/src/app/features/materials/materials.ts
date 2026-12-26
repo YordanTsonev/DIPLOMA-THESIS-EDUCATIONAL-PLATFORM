@@ -1,3 +1,4 @@
+import { DeleteButtonComponent } from '../../shared/delete-button';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -5,13 +6,17 @@ import { marked } from 'marked';
 import { AuthService } from '../../core/auth/auth.service';
 import { describeError } from '../../core/auth/problem-details';
 import { ContentService, Material, MaterialFolder } from '../../core/content/content.service';
-import { AssistantService, MaterialSummary } from '../../core/intelligence/assistant.service';
+import {
+  AssistantService,
+  MaterialIndexStatus,
+  MaterialSummary,
+} from '../../core/intelligence/assistant.service';
 import { TeachingAssignment } from '../../core/school/school.models';
 
 @Component({
   selector: 'app-materials',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, DatePipe, DecimalPipe],
+  imports: [ReactiveFormsModule, DatePipe, DecimalPipe, DeleteButtonComponent],
   styleUrl: './materials.scss',
   templateUrl: './materials.html',
 })
@@ -33,6 +38,18 @@ export class MaterialsComponent implements OnInit {
   protected readonly summary = signal<MaterialSummary | null>(null);
   protected readonly summarising = signal<string | null>(null);
   protected readonly summaryError = signal<string | null>(null);
+  protected readonly indexStates = signal<ReadonlyMap<string, MaterialIndexStatus>>(new Map());
+
+  protected readonly formOpen = signal(false);
+
+  protected readonly summaryOpen = computed(
+    () => this.summarising() !== null || this.summary() !== null || this.summaryError() !== null,
+  );
+
+  protected readonly summarisingTitle = computed(() => {
+    const id = this.summarising();
+    return id ? (this.materials().find((item) => item.id === id)?.title ?? '') : '';
+  });
 
   protected readonly summaryHtml = computed(() => {
     const current = this.summary();
@@ -75,10 +92,11 @@ export class MaterialsComponent implements OnInit {
     this.error.set(null);
 
     try {
-      const view = await this.content.list();
+      const [view, states] = await Promise.all([this.content.list(), this.assistant.states()]);
       this.assignments.set(view.assignments);
       this.folders.set(view.folders);
       this.materials.set(view.materials);
+      this.indexStates.set(new Map(states.map((state) => [state.materialId, state.status])));
 
       if (!this.selectedAssignmentId() && view.assignments.length > 0) {
         this.selectedAssignmentId.set(view.assignments[0].id);
@@ -95,9 +113,45 @@ export class MaterialsComponent implements OnInit {
     this.closeSummary();
   }
 
+  protected toggleForm(): void {
+    this.formOpen.update((open) => !open);
+  }
+
+  private flash(message: string): void {
+    this.notice.set(message);
+    setTimeout(() => {
+      if (this.notice() === message) {
+        this.notice.set(null);
+      }
+    }, 4000);
+  }
+
   protected closeSummary(): void {
     this.summary.set(null);
     this.summaryError.set(null);
+  }
+
+  protected indexStatus(material: Material): MaterialIndexStatus {
+    return this.indexStates().get(material.id) ?? 'pending';
+  }
+
+  protected canSummarise(material: Material): boolean {
+    return this.indexStatus(material) === 'indexed';
+  }
+
+  protected indexHint(material: Material): string | null {
+    switch (this.indexStatus(material)) {
+      case 'pending':
+        return 'Подготвя се за ИИ';
+      case 'unsupported':
+        return 'Форматът не се разчита';
+      case 'empty':
+        return 'Няма разчетен текст';
+      case 'failed':
+        return 'Обработката не успя';
+      default:
+        return null;
+    }
   }
 
   protected async summarise(material: Material): Promise<void> {
@@ -105,16 +159,26 @@ export class MaterialsComponent implements OnInit {
       return;
     }
 
+    const assignmentId = this.selectedAssignmentId();
+
     this.summarising.set(material.id);
     this.summary.set(null);
     this.summaryError.set(null);
 
     try {
-      this.summary.set(await this.assistant.summarise(material.id));
+      const result = await this.assistant.summarise(material.id);
+
+      if (this.selectedAssignmentId() === assignmentId) {
+        this.summary.set(result);
+      }
     } catch (error) {
-      this.summaryError.set(describeError(error));
+      if (this.selectedAssignmentId() === assignmentId) {
+        this.summaryError.set(describeError(error));
+      }
     } finally {
-      this.summarising.set(null);
+      if (this.summarising() === material.id) {
+        this.summarising.set(null);
+      }
     }
   }
 
@@ -140,7 +204,7 @@ export class MaterialsComponent implements OnInit {
       await this.content.upload(assignmentId, file, title.trim() || file.name, folderId || null);
       this.uploadForm.reset();
       this.pickedFile.set(null);
-      this.notice.set('Материалът е качен.');
+      this.flash('Материалът е качен.');
     });
   }
 
@@ -156,7 +220,7 @@ export class MaterialsComponent implements OnInit {
       const { url, title } = this.linkForm.getRawValue();
       await this.content.addLink(assignmentId, url, title.trim() || url, null);
       this.linkForm.reset();
-      this.notice.set('Връзката е добавена.');
+      this.flash('Връзката е добавена.');
     });
   }
 
@@ -171,14 +235,14 @@ export class MaterialsComponent implements OnInit {
     await this.run(async () => {
       await this.content.createFolder(assignmentId, this.folderForm.getRawValue().name);
       this.folderForm.reset();
-      this.notice.set('Папката е създадена.');
+      this.flash('Папката е създадена.');
     });
   }
 
   protected async remove(material: Material): Promise<void> {
     await this.run(async () => {
       await this.content.remove(material.id);
-      this.notice.set('Материалът е премахнат.');
+      this.flash('Материалът е премахнат.');
     });
   }
 

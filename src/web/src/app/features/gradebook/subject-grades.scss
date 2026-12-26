@@ -1,0 +1,70 @@
+.subtitle {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.overall {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.overall b {
+  font-family: var(--ep-serif);
+  font-size: 2.25rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--ep-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.overall span {
+  font-size: 0.8125rem;
+}
+
+.absences {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.grade-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.grade-list li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--ep-line);
+  border-radius: 10px;
+}
+
+.grade-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.grade-reason {
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+.grade-comment {
+  font-size: 0.8125rem;
+}
+
+.grade-date {
+  flex: 0 0 auto;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}

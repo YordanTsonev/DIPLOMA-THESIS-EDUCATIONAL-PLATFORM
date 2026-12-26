@@ -139,13 +139,34 @@ internal static class AssessmentEndpoints
                         request.Title,
                         request.Description,
                         request.DurationMinutes,
-                        userId),
+                        userId,
+                        request.ShuffleQuestions,
+                        request.ShuffleOptions),
                     cancellationToken);
 
                 return Results.Created($"/api/v1/exams/{created.Id}", created);
             })
             .WithName("CreateExam")
             .Produces<ExamDto>(StatusCodes.Status201Created);
+
+        group.MapPut("/{id:guid}/variants", async (
+                Guid id,
+                SetExamVariantsRequest request,
+                ICurrentUser currentUser,
+                IDispatcher dispatcher,
+                CancellationToken cancellationToken) =>
+            {
+                if (currentUser.UserId is not { } userId)
+                {
+                    return Results.Unauthorized();
+                }
+
+                return Results.Ok(await dispatcher.SendAsync(
+                    new SetExamVariantsCommand(id, request.ShuffleQuestions, request.ShuffleOptions, userId),
+                    cancellationToken));
+            })
+            .WithName("SetExamVariants")
+            .Produces<ExamDto>();
 
         group.MapPost("/{id:guid}/items", async (
                 Guid id,
@@ -403,7 +424,11 @@ internal sealed record CreateExamRequest(
     Guid TeachingAssignmentId,
     string Title,
     string? Description,
-    int DurationMinutes);
+    int DurationMinutes,
+    bool ShuffleQuestions = false,
+    bool ShuffleOptions = false);
+
+internal sealed record SetExamVariantsRequest(bool ShuffleQuestions, bool ShuffleOptions);
 
 internal sealed record AddExamItemRequest(Guid QuestionId, int Points);
 

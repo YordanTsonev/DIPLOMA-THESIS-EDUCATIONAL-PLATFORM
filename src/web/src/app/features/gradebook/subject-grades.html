@@ -1,0 +1,69 @@
+<button class="ep-back" type="button" (click)="back()">← Всички предмети</button>
+
+@if (error(); as message) {
+  <p class="ep-flash is-error" role="alert">{{ message }}</p>
+}
+
+@if (loading()) {
+  <section class="ep-card is-busy"><p class="ep-muted">Зареждане…</p></section>
+} @else if (subject(); as data) {
+  <header class="ep-head">
+    <div>
+      <h1 class="ep-page-title">{{ data.subjectName }}</h1>
+      <p class="ep-muted subtitle">{{ data.grades.length }} оценки</p>
+    </div>
+
+    @if (data.average !== null) {
+      <div class="overall">
+        <b>{{ data.average | number: '1.2-2' }}</b>
+        <span class="ep-muted">среден</span>
+      </div>
+    }
+  </header>
+
+  <section class="ep-card absences">
+    @if (data.unexcusedAbsences > 0) {
+      <span class="ep-chip is-bad">{{ data.unexcusedAbsences }} неизвинени</span>
+    }
+    @if (data.excusedAbsences > 0) {
+      <span class="ep-chip">{{ data.excusedAbsences }} извинени</span>
+    }
+    @if (data.lateArrivals > 0) {
+      <span class="ep-chip is-wait">{{ data.lateArrivals }} закъснения</span>
+    }
+    @if (data.unexcusedAbsences + data.excusedAbsences + data.lateArrivals === 0) {
+      <span class="ep-muted">Няма отсъствия по този предмет.</span>
+    }
+  </section>
+
+  <section class="ep-card">
+    @if (data.grades.length === 0) {
+      <p class="ep-muted">По този предмет още нямате оценки.</p>
+    } @else {
+      <ul class="grade-list">
+        @for (grade of data.grades; track grade.id) {
+          <li>
+            <span class="ep-mark ep-mark-big" [attr.data-band]="band(grade.value)">
+              {{ grade.value | number: '1.0-2' }}
+            </span>
+            <div class="grade-body">
+              <span class="grade-reason">
+                @if (grade.kind === 'Current') {
+                  {{ reasonLabels[grade.reason] ?? grade.reason }}
+                } @else {
+                  <span class="ep-chip is-wait is-small">{{ kindLabels[grade.kind] }}</span>
+                }
+              </span>
+              @if (grade.comment) {
+                <span class="grade-comment ep-muted">{{ grade.comment }}</span>
+              } @else {
+                <span class="ep-muted">без коментар</span>
+              }
+            </div>
+            <span class="grade-date ep-muted">{{ grade.givenAt | date: 'dd.MM.yyyy' }}</span>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+}

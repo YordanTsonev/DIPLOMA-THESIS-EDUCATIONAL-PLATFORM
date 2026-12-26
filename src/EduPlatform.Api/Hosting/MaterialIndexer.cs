@@ -31,6 +31,15 @@ internal sealed partial class MaterialIndexer(
                     Indexed(logger, chunks);
                 }
 
+                var pruned = await dispatcher
+                    .SendAsync(new PruneDeletedMaterialsCommand(), stoppingToken)
+                    .ConfigureAwait(false);
+
+                if (pruned > 0)
+                {
+                    Pruned(logger, pruned);
+                }
+
                 var embedded = await dispatcher
                     .SendAsync(new EmbedPendingChunksCommand(EmbedBatchSize), stoppingToken)
                     .ConfigureAwait(false);
@@ -40,7 +49,7 @@ internal sealed partial class MaterialIndexer(
                     Embedded(logger, embedded);
                 }
             }
-            catch (OperationCanceledException)
+            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
             {
                 break;
             }
@@ -56,6 +65,9 @@ internal sealed partial class MaterialIndexer(
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Embedded {Count} material chunks")]
     private static partial void Embedded(ILogger logger, int count);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Removed data for {Count} deleted materials")]
+    private static partial void Pruned(ILogger logger, int count);
 
     [LoggerMessage(Level = LogLevel.Error, Message = "Indexing materials failed")]
     private static partial void Failed(ILogger logger, Exception exception);

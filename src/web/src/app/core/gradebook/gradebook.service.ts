@@ -14,6 +14,14 @@ export interface Grade {
   readonly reason: string;
   readonly comment: string | null;
   readonly givenAt: string;
+  readonly termNumber: number | null;
+}
+
+export interface TermPerformance {
+  readonly number: number;
+  readonly currentGrades: readonly Grade[];
+  readonly termGrade: Grade | null;
+  readonly average: number | null;
 }
 
 export interface StudentRow {
@@ -24,6 +32,8 @@ export interface StudentRow {
   readonly unexcusedAbsences: number;
   readonly excusedAbsences: number;
   readonly lateArrivals: number;
+  readonly terms: readonly TermPerformance[];
+  readonly annualGrade: Grade | null;
 }
 
 export interface ClassGradebook {
@@ -31,6 +41,29 @@ export interface ClassGradebook {
   readonly subjectName: string;
   readonly schoolClassName: string;
   readonly students: readonly StudentRow[];
+}
+
+export interface StandingRank {
+  readonly label: string;
+  readonly position: number | null;
+  readonly total: number;
+}
+
+export interface TrendPoint {
+  readonly week: string;
+  readonly student: number | null;
+  readonly classAverage: number | null;
+  readonly schoolAverage: number | null;
+}
+
+export interface StudentStanding {
+  readonly average: number | null;
+  readonly gradeCount: number;
+  readonly classRank: StandingRank;
+  readonly gradeRank: StandingRank;
+  readonly schoolRank: StandingRank;
+  readonly averageTrend: readonly TrendPoint[];
+  readonly countTrend: readonly TrendPoint[];
 }
 
 export interface Absence {
@@ -53,6 +86,8 @@ export interface SubjectPerformance {
   readonly unexcusedAbsences: number;
   readonly excusedAbsences: number;
   readonly lateArrivals: number;
+  readonly terms: readonly TermPerformance[];
+  readonly annualGrade: Grade | null;
 }
 
 export interface StudentReport {
@@ -98,6 +133,14 @@ export class GradebookService {
   classGradebook(teachingAssignmentId: string): Promise<ClassGradebook> {
     return firstValueFrom(
       this.http.get<ClassGradebook>(`/api/v1/gradebook/class/${teachingAssignmentId}`),
+    );
+  }
+
+  standing(studentUserId: string, months: number): Promise<StudentStanding> {
+    return firstValueFrom(
+      this.http.get<StudentStanding>(
+        `/api/v1/gradebook/standing/${studentUserId}?months=${months}`,
+      ),
     );
   }
 

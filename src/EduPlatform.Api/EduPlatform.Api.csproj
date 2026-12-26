@@ -8,6 +8,7 @@
     <ProjectReference Include="..\Modules\SchoolStructure\EduPlatform.Modules.SchoolStructure.Infrastructure\EduPlatform.Modules.SchoolStructure.Infrastructure.csproj" />
     <ProjectReference Include="..\Modules\Identity\EduPlatform.Modules.Identity.Application\EduPlatform.Modules.Identity.Application.csproj" />
     <ProjectReference Include="..\Modules\Content\EduPlatform.Modules.Content.Infrastructure\EduPlatform.Modules.Content.Infrastructure.csproj" />
+    <ProjectReference Include="..\Modules\Communication\EduPlatform.Modules.Communication.Infrastructure\EduPlatform.Modules.Communication.Infrastructure.csproj" />
     <ProjectReference Include="..\Modules\Gradebook\EduPlatform.Modules.Gradebook.Infrastructure\EduPlatform.Modules.Gradebook.Infrastructure.csproj" />
     <ProjectReference Include="..\Modules\Notifications\EduPlatform.Modules.Notifications.Infrastructure\EduPlatform.Modules.Notifications.Infrastructure.csproj" />
     <ProjectReference Include="..\Modules\Intelligence\EduPlatform.Modules.Intelligence.Infrastructure\EduPlatform.Modules.Intelligence.Infrastructure.csproj" />
@@ -18,6 +19,7 @@
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="AspNetCore.HealthChecks.NpgSql" />
+    <PackageReference Include="ModelContextProtocol.AspNetCore" />
     <PackageReference Include="AspNetCore.HealthChecks.Redis" />
     <PackageReference Include="AspNetCore.HealthChecks.UI.Client" />
     <PackageReference Include="AspNetCore.HealthChecks.Uris" />

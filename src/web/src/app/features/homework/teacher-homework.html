@@ -1,20 +1,25 @@
-<section class="ep-card">
-  <div class="head">
-    <h1>Домашни работи</h1>
-    @if (subjects().length > 0) {
-      <button class="ep-button" type="button" (click)="toggleForm()">
-        {{ formOpen() ? 'Отказ' : 'Ново домашно' }}
-      </button>
-    }
+@if (error(); as message) {
+  <p class="ep-flash is-error" role="alert">{{ message }}</p>
+}
+@if (notice(); as message) {
+  <p class="ep-flash is-success" role="status">{{ message }}</p>
+}
+
+@if (!selected()) {
+<header class="ep-head">
+  <div>
+    <h1 class="ep-page-title">Домашни работи</h1>
+    <p class="ep-muted subtitle">Заданията, които сте дали, и предадените работи по тях.</p>
   </div>
 
-  @if (error(); as message) {
-    <p class="ep-alert is-error" role="alert">{{ message }}</p>
+  @if (subjects().length > 0) {
+    <button class="ep-button" type="button" (click)="toggleForm()">
+      {{ formOpen() ? 'Отказ' : 'Ново домашно' }}
+    </button>
   }
-  @if (notice(); as message) {
-    <p class="ep-alert is-success" role="status">{{ message }}</p>
-  }
+</header>
 
+<section class="ep-card">
   @if (formOpen()) {
     <form class="create-form" [formGroup]="createForm" (ngSubmit)="create()" novalidate>
       <div class="ep-field grow">
@@ -63,25 +68,42 @@
           maxlength="4000"
         ></textarea>
       </div>
-      <div class="ep-field grow">
+      <div class="ep-field file-field">
         <label for="file">Прикачен файл (по избор)</label>
-        <input id="file" type="file" (change)="pick($event)" />
-        @if (chosenFile(); as file) {
-          <span class="ep-muted file-hint">{{ file.name }}</span>
-        }
+        <div class="file-picker">
+          <label class="file-trigger" for="file">Избор на файл</label>
+          <span class="file-name" [class.is-empty]="!chosenFile()">
+            {{ chosenFile()?.name ?? 'Няма избран файл' }}
+          </span>
+          <input id="file" type="file" (change)="pick($event)" />
+        </div>
       </div>
       <button class="ep-button" type="submit" [disabled]="busy()">Задаване</button>
     </form>
   }
 
   @if (loading()) {
-    <p class="ep-muted">Зареждане…</p>
+    <p class="ep-muted empty">Зареждане…</p>
   } @else if (subjects().length === 0) {
-    <p class="ep-muted">Нямате преподавани предмети.</p>
+    <p class="ep-muted empty">Нямате преподавани предмети.</p>
   } @else if (assignments().length === 0) {
-    <p class="ep-muted">Още не сте задали домашни.</p>
+    <p class="ep-muted empty">Още не сте задали домашни. Създайте първото с бутона горе.</p>
   } @else {
-    <table>
+    @if (subjectNames().length > 0) {
+      <div class="ep-filter">
+        <button type="button" [class.is-active]="subjectFilter() === null" (click)="subjectFilter.set(null)">
+          Всички
+        </button>
+        @for (name of subjectNames(); track name) {
+          <button type="button" [class.is-active]="subjectFilter() === name" (click)="subjectFilter.set(name)">
+            {{ name }}
+          </button>
+        }
+      </div>
+    }
+
+    <div class="ep-scroll">
+    <table class="ep-table">
       <thead>
         <tr>
           <th scope="col">Заглавие</th>
@@ -93,7 +115,7 @@
         </tr>
       </thead>
       <tbody>
-        @for (item of assignments(); track item.id) {
+        @for (item of visibleAssignments(); track item.id) {
           <tr
             class="assignment-row"
             [class.is-active]="selected()?.id === item.id"
@@ -102,38 +124,43 @@
             <td>
               {{ item.title }}
               @if (item.isGraded) {
-                <span class="badge is-graded">с оценка</span>
+                <span class="ep-chip is-small is-wait">с оценка</span>
               }
               @if (item.fileName) {
-                <span class="badge">файл</span>
+                <span class="ep-chip is-small">файл</span>
               }
               @if (item.examId) {
-                <span class="badge is-graded">тест</span>
+                <span class="ep-chip is-small is-wait">тест</span>
               }
             </td>
             <td class="ep-muted">{{ item.subjectName }} — {{ item.schoolClassName }}</td>
-            <td [class.is-overdue]="item.isOverdue">{{ item.dueOn }}</td>
+            <td class="due" [class.is-overdue]="item.isOverdue">{{ item.dueOn | date: 'shortDate' }}</td>
             <td>{{ item.submissionCount }} / {{ item.studentCount }}</td>
             <td>{{ item.reviewedCount }}</td>
-            <td>
-              <button
-                class="ep-button ep-button-secondary"
-                type="button"
-                (click)="remove(item); $event.stopPropagation()"
-              >
-                Премахване
-              </button>
+            <td class="actions">
+              <app-delete-button
+                label="Изтриване на домашното"
+                what="домашното „{{ item.title }}“"
+                note="Предадените работи по него изчезват заедно с него."
+                [small]="true"
+                (click)="$event.stopPropagation()"
+                (press)="remove(item)"
+              />
             </td>
           </tr>
         }
       </tbody>
     </table>
+    </div>
   }
 </section>
+}
 
 @if (selected(); as assignment) {
   <section class="ep-card">
-    <h2>{{ assignment.title }}</h2>
+    <button class="ep-back" type="button" (click)="back()">← Всички домашни</button>
+
+    <h2 class="detail-title">{{ assignment.title }}</h2>
     @if (assignment.description) {
       <p class="description">{{ assignment.description }}</p>
     }
@@ -159,15 +186,15 @@
               <strong>{{ submission.studentName }}</strong>
               <span class="ep-muted">{{ submission.submittedAt | date: 'short' }}</span>
               @if (submission.isLate) {
-                <span class="badge is-late">закъсняло</span>
+                <span class="ep-chip is-small is-bad">закъсняло</span>
               }
               @if (submission.mark !== null) {
-                <span class="mark" [attr.data-value]="submission.mark >= 3 ? 'pass' : 'fail'">
+                <span class="ep-mark" [attr.data-band]="band(submission.mark)">
                   {{ submission.mark | number: '1.0-2' }}
                 </span>
               }
               @if (submission.gradeId) {
-                <span class="badge is-graded">в дневника</span>
+                <span class="ep-chip is-small is-ok">в дневника</span>
               }
             </div>
             @if (submission.text) {

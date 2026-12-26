@@ -1,0 +1,172 @@
+:host {
+  display: block;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+
+.key {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.8125rem;
+  color: var(--ep-muted);
+}
+
+.key i {
+  width: 12px;
+  height: 3px;
+  border-radius: 2px;
+}
+
+.blank {
+  margin: 0;
+  padding: 36px 0;
+  text-align: center;
+}
+
+.plot {
+  position: relative;
+}
+
+svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+svg {
+  outline: none;
+}
+
+svg.is-keys:focus {
+  outline: 2px solid var(--ep-accent);
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+
+.grid {
+  stroke: var(--ep-line-soft);
+  stroke-width: 1;
+}
+
+.crosshair {
+  stroke: var(--ep-line-strong);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+
+.tick,
+.mark {
+  fill: var(--ep-muted);
+  font-size: 11px;
+  font-family: var(--ep-sans);
+  font-variant-numeric: tabular-nums;
+}
+
+.mark {
+  text-anchor: middle;
+}
+
+.line {
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.halo {
+  fill-opacity: 0.25;
+  pointer-events: none;
+}
+
+.tip {
+  position: absolute;
+  z-index: 5;
+  min-width: 170px;
+  padding: 9px 12px 10px;
+  transform: translate(10px, -100%);
+  background: var(--ep-surface);
+  border: 1px solid var(--ep-line);
+  border-radius: var(--ep-radius-control);
+  box-shadow: 0 10px 24px rgb(10 12 16 / 0.22);
+  pointer-events: none;
+}
+
+.tip.is-flipped {
+  transform: translate(-100%, -100%) translateX(-10px);
+}
+
+.tip.is-below {
+  transform: translate(10px, 14px);
+}
+
+.tip.is-below.is-flipped {
+  transform: translate(-100%, 14px) translateX(-10px);
+}
+
+.tip-when {
+  margin: 0 0 6px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ep-muted);
+}
+
+.tip-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 3px 0 0;
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+
+.tip-row i {
+  flex: 0 0 auto;
+  width: 10px;
+  height: 3px;
+  border-radius: 2px;
+}
+
+.tip-name {
+  flex: 1 1 auto;
+  color: var(--ep-muted);
+}
+
+.tip-row b {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .line {
+    stroke-dasharray: 1400;
+    animation: ep-draw 900ms ease-out both;
+  }
+
+  .dot {
+    animation: ep-dot 240ms ease-out both;
+  }
+
+  .halo {
+    animation: ep-dot 140ms ease-out both;
+  }
+}
+
+@keyframes ep-draw {
+  from { stroke-dashoffset: 1400; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes ep-dot {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}

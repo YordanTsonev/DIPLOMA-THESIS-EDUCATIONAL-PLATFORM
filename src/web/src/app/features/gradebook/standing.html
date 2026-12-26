@@ -1,0 +1,80 @@
+<header class="ep-head">
+  <div>
+    <h1 class="ep-page-title">Моето място</h1>
+    <p class="ep-muted subtitle">Къде стоя спрямо паралелката, випуска и училището.</p>
+  </div>
+
+  @if (data(); as standing) {
+    @if (standing.average !== null) {
+      <p class="overall">
+        <b><ep-count [value]="standing.average" [decimals]="2" /></b>
+        <span class="ep-muted">общ успех</span>
+      </p>
+    }
+  }
+</header>
+
+@if (error(); as message) {
+  <p class="ep-flash is-error" role="alert">{{ message }}</p>
+}
+
+@if (loading() && data() === null) {
+  <section class="ep-card is-busy"><p class="ep-muted empty">Зареждане…</p></section>
+} @else if (data(); as standing) {
+  <section class="ep-card places">
+    <div class="place">
+      <p class="value"><ep-count [value]="standing.classRank.position" /></p>
+      <p class="caption">място в паралелката</p>
+      <p class="ep-muted of">от {{ standing.classRank.total }} в {{ standing.classRank.label }}</p>
+    </div>
+    <div class="place">
+      <p class="value"><ep-count [value]="standing.gradeRank.position" /></p>
+      <p class="caption">място във випуска</p>
+      <p class="ep-muted of">от {{ standing.gradeRank.total }} в {{ standing.gradeRank.label }}</p>
+    </div>
+    <div class="place">
+      <p class="value"><ep-count [value]="standing.schoolRank.position" /></p>
+      <p class="caption">място в училище</p>
+      <p class="ep-muted of">от {{ standing.schoolRank.total }} ученици</p>
+    </div>
+  </section>
+
+  <p class="ep-muted note">*Подредени по най-висок успех, без учениците от 1 до 3 клас.</p>
+
+  <div class="charts">
+    <section class="ep-card">
+      <div class="chart-head">
+        <p class="ep-eyebrow">Среден успех</p>
+        <div class="ep-tabs">
+          @for (range of ranges; track range.months) {
+            <button
+              class="ep-tab"
+              type="button"
+              [class.is-active]="months() === range.months"
+              (click)="pick(range.months)"
+            >
+              {{ range.label }}
+            </button>
+          }
+        </div>
+      </div>
+
+      <ep-line-chart
+        [labels]="labels()"
+        [series]="averageSeries()"
+        [decimals]="2"
+        caption="Среден успех по седмици"
+      />
+    </section>
+
+    <section class="ep-card">
+      <p class="ep-eyebrow">Общ брой оценки</p>
+      <ep-line-chart
+        [labels]="labels()"
+        [series]="countSeries()"
+        [decimals]="1"
+        caption="Общ брой оценки на ученик по седмици"
+      />
+    </section>
+  </div>
+}
