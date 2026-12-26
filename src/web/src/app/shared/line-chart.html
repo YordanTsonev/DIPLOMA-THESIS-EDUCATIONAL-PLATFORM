@@ -1,0 +1,31 @@
+<div class="legend">
+  @for (entry of series(); track entry.name) {
+    <span class="key">
+      <i [style.background]="entry.colour" aria-hidden="true"></i>
+      {{ entry.name }}
+    </span>
+  }
+</div>
+
+@if (isEmpty()) {
+  <p class="ep-muted blank">Още няма данни за този период.</p>
+} @else {
+  <svg [attr.viewBox]="'0 0 ' + width + ' ' + height" role="img" [attr.aria-label]="caption()">
+    @for (tick of ticks(); track tick.y) {
+      <line class="grid" x1="8" [attr.y1]="tick.y" [attr.x2]="width - 48" [attr.y2]="tick.y" />
+      <text class="tick" [attr.x]="width - 42" [attr.y]="tick.y + 4">{{ tick.text }}</text>
+    }
+
+    @for (mark of marks(); track mark.index) {
+      <text class="mark" [attr.x]="mark.x" [attr.y]="height - 8">{{ mark.text }}</text>
+    }
+
+    @for (entry of drawn(); track entry.name) {
+      <path class="line" [attr.d]="entry.path" [attr.stroke]="entry.colour" />
+
+      @for (dot of entry.dots; track $index) {
+        <circle class="dot" [attr.cx]="dot.x" [attr.cy]="dot.y" r="3" [attr.fill]="entry.colour" />
+      }
+    }
+  </svg>
+}

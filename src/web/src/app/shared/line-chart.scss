@@ -1,0 +1,82 @@
+:host {
+  display: block;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+
+.key {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.8125rem;
+  color: var(--ep-muted);
+}
+
+.key i {
+  width: 12px;
+  height: 3px;
+  border-radius: 2px;
+}
+
+.blank {
+  margin: 0;
+  padding: 36px 0;
+  text-align: center;
+}
+
+svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.grid {
+  stroke: var(--ep-line-soft);
+  stroke-width: 1;
+}
+
+.tick,
+.mark {
+  fill: var(--ep-muted);
+  font-size: 11px;
+  font-family: var(--ep-sans);
+  font-variant-numeric: tabular-nums;
+}
+
+.mark {
+  text-anchor: middle;
+}
+
+.line {
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .line {
+    stroke-dasharray: 1400;
+    animation: ep-draw 900ms ease-out both;
+  }
+
+  .dot {
+    animation: ep-dot 240ms ease-out both;
+  }
+}
+
+@keyframes ep-draw {
+  from { stroke-dashoffset: 1400; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes ep-dot {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
