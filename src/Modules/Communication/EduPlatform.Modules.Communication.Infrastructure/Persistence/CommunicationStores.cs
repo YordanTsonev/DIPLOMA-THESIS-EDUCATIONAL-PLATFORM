@@ -14,6 +14,7 @@ internal sealed class AnnouncementRepository(CommunicationDbContext dbContext) :
         Guid announcementId,
         CancellationToken cancellationToken = default) =>
         await dbContext.Announcements
+            .Include(announcement => announcement.Replies)
             .FirstOrDefaultAsync(announcement => announcement.Id == announcementId, cancellationToken)
             .ConfigureAwait(false);
 
@@ -57,6 +58,33 @@ internal sealed class AnnouncementReadStore(CommunicationDbContext dbContext) : 
         }
 
         return await Project(query.OrderByDescending(announcement => announcement.PublishedAt))
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+    }
+
+    public async Task<IReadOnlyList<AnnouncementReplyDto>> ListRepliesAsync(
+        Guid announcementId,
+        Guid? onlyFromUserId,
+        CancellationToken cancellationToken = default)
+    {
+        var query = dbContext.Replies
+            .AsNoTracking()
+            .Where(reply => reply.AnnouncementId == announcementId);
+
+        if (onlyFromUserId is { } authorUserId)
+        {
+            query = query.Where(reply => reply.AuthorUserId == authorUserId);
+        }
+
+        return await query
+            .OrderBy(reply => reply.PostedAt)
+            .Select(reply => new AnnouncementReplyDto(
+                reply.Id,
+                reply.AnnouncementId,
+                reply.AuthorUserId,
+                reply.AuthorName,
+                reply.Body,
+                reply.PostedAt))
             .ToListAsync(cancellationToken)
             .ConfigureAwait(false);
     }

@@ -32,5 +32,34 @@ internal sealed class AnnouncementConfiguration : IEntityTypeConfiguration<Annou
 
         builder.HasIndex(announcement => announcement.PublishedAt);
         builder.HasIndex(announcement => announcement.SchoolClassId);
+
+        builder.HasMany(announcement => announcement.Replies)
+            .WithOne()
+            .HasForeignKey(reply => reply.AnnouncementId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.Navigation(announcement => announcement.Replies)
+            .HasField("_replies")
+            .UsePropertyAccessMode(PropertyAccessMode.Field);
+    }
+}
+
+internal sealed class AnnouncementReplyConfiguration : IEntityTypeConfiguration<AnnouncementReply>
+{
+    public void Configure(EntityTypeBuilder<AnnouncementReply> builder)
+    {
+        ArgumentNullException.ThrowIfNull(builder);
+
+        builder.ToTable("announcement_replies");
+        builder.HasKey(reply => reply.Id);
+
+        builder.Property(reply => reply.AnnouncementId).IsRequired();
+        builder.Property(reply => reply.AuthorUserId).IsRequired();
+        builder.Property(reply => reply.AuthorName).HasMaxLength(Announcement.MaxNameLength).IsRequired();
+        builder.Property(reply => reply.Body).HasMaxLength(AnnouncementReply.MaxBodyLength).IsRequired();
+        builder.Property(reply => reply.PostedAt).IsRequired();
+
+        builder.HasIndex(reply => new { reply.AnnouncementId, reply.PostedAt });
+        builder.HasIndex(reply => reply.AuthorUserId);
     }
 }

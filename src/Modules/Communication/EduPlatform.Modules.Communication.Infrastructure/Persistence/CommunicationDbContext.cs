@@ -11,6 +11,8 @@ public sealed class CommunicationDbContext(DbContextOptions<CommunicationDbConte
 
     public DbSet<Announcement> Announcements => Set<Announcement>();
 
+    public DbSet<AnnouncementReply> Replies => Set<AnnouncementReply>();
+
     protected override string Schema => SchemaName;
 
     protected override bool HasOutbox => true;

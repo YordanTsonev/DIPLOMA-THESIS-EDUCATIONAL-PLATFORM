@@ -130,6 +130,63 @@ namespace EduPlatform.Modules.Communication.Infrastructure.Persistence.Migration
 
                     b.ToTable("announcements", "communication");
                 });
+
+            modelBuilder.Entity("EduPlatform.Modules.Communication.Domain.AnnouncementReply", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("AnnouncementId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("announcement_id");
+
+                    b.Property<string>("AuthorName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("author_name");
+
+                    b.Property<Guid>("AuthorUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("author_user_id");
+
+                    b.Property<string>("Body")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("body");
+
+                    b.Property<DateTimeOffset>("PostedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("posted_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_announcement_replies");
+
+                    b.HasIndex("AuthorUserId")
+                        .HasDatabaseName("ix_announcement_replies_author_user_id");
+
+                    b.HasIndex("AnnouncementId", "PostedAt")
+                        .HasDatabaseName("ix_announcement_replies_announcement_id_posted_at");
+
+                    b.ToTable("announcement_replies", "communication");
+                });
+
+            modelBuilder.Entity("EduPlatform.Modules.Communication.Domain.AnnouncementReply", b =>
+                {
+                    b.HasOne("EduPlatform.Modules.Communication.Domain.Announcement", null)
+                        .WithMany("Replies")
+                        .HasForeignKey("AnnouncementId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_announcement_replies_announcements_announcement_id");
+                });
+
+            modelBuilder.Entity("EduPlatform.Modules.Communication.Domain.Announcement", b =>
+                {
+                    b.Navigation("Replies");
+                });
 #pragma warning restore 612, 618
         }
     }
