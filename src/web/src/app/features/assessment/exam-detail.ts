@@ -153,11 +153,20 @@ export class ExamDetailComponent implements OnInit {
     });
   }
 
+  protected readonly closesOn = signal('');
+
   protected async publish(): Promise<void> {
+    const chosen = this.closesOn();
+    const closesAt = chosen === '' ? null : new Date(`${chosen}T23:59:59`).toISOString();
+
     await this.run(async () => {
-      await this.assessment.publish(this.examId(), null, null);
+      await this.assessment.publish(this.examId(), null, closesAt);
       this.flash('Тестът е публикуван и вече е видим за учениците.');
     });
+  }
+
+  protected setClosesOn(value: string): void {
+    this.closesOn.set(value);
   }
 
   protected async toggleVariant(which: 'questions' | 'options'): Promise<void> {

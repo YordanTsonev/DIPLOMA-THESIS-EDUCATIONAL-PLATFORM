@@ -13,6 +13,15 @@
       <h2 class="detail-title">{{ exam.title }}</h2>
       <div class="actions">
         @if (!exam.isPublished) {
+          <div class="ep-field closes">
+            <label for="closes-on">Краен срок</label>
+            <input
+              id="closes-on"
+              type="date"
+              [value]="closesOn()"
+              (change)="setClosesOn($any($event.target).value)"
+            />
+          </div>
           <button class="ep-button" type="button" [disabled]="busy()" (click)="publish()">
             Публикуване
           </button>
@@ -28,6 +37,10 @@
 
     @if (exam.description) {
       <p class="description">{{ exam.description }}</p>
+    }
+
+    @if (exam.isPublished && exam.closesAt) {
+      <p class="ep-muted">Краен срок: {{ exam.closesAt | date: 'd MMMM y' }}</p>
     }
 
     <div class="variants">

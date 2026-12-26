@@ -149,8 +149,14 @@ textarea {
 
 .actions {
   display: flex;
+  align-items: flex-end;
   gap: 8px;
   flex-wrap: wrap;
+}
+
+.closes {
+  min-width: 160px;
+  margin: 0;
 }
 
 .description {
