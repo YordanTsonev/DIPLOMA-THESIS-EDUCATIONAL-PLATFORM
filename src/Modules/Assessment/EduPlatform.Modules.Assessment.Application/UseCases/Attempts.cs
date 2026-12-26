@@ -398,7 +398,7 @@ internal static class AttemptSheet
         string subjectName)
     {
         var byId = questions.ToDictionary(question => question.Id);
-        var ordered = Shuffle(exam.Items, attempt.Id);
+        var ordered = exam.ShuffleQuestions ? Shuffle(exam.Items, attempt.Id) : [.. exam.Items];
         var sheet = new List<ExamQuestionDto>(ordered.Count);
 
         foreach (var item in ordered)
@@ -415,7 +415,8 @@ internal static class AttemptSheet
                 question.Kind.ToString(),
                 question.Text,
                 item.Points,
-                [.. Shuffle(question.Options, attempt.Id).Select(option => new ExamOptionDto(option.Id, option.Text))],
+                [.. Order(question.Options, attempt.Id, exam.ShuffleOptions)
+                    .Select(option => new ExamOptionDto(option.Id, option.Text))],
                 given?.Text,
                 given?.SelectedOptionIds ?? []));
         }
@@ -433,6 +434,10 @@ internal static class AttemptSheet
             attempt.IsSubmitted,
             sheet);
     }
+
+    private static List<T> Order<T>(IReadOnlyList<T> source, Guid seed, bool shuffled)
+        where T : Entity =>
+        shuffled ? Shuffle(source, seed) : [.. source];
 
     private static List<T> Shuffle<T>(IReadOnlyList<T> source, Guid seed)
         where T : Entity

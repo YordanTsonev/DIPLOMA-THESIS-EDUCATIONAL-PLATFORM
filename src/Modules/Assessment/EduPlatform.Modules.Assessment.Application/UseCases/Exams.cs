@@ -75,7 +75,9 @@ public sealed record CreateExamCommand(
     string Title,
     string? Description,
     int DurationMinutes,
-    Guid TeacherUserId) : ICommand<ExamDto>;
+    Guid TeacherUserId,
+    bool ShuffleQuestions = false,
+    bool ShuffleOptions = false) : ICommand<ExamDto>;
 
 internal sealed class CreateExamValidator : AbstractValidator<CreateExamCommand>
 {
@@ -108,6 +110,8 @@ internal sealed class CreateExamHandler(
             command.Description,
             command.DurationMinutes,
             command.TeacherUserId);
+
+        exam.SetVariants(command.ShuffleQuestions, command.ShuffleOptions);
 
         repository.AddExam(exam);
         await repository.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
@@ -309,5 +313,35 @@ internal sealed class DeleteExamHandler(
 
         repository.RemoveExam(exam);
         await repository.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+    }
+}
+
+public sealed record SetExamVariantsCommand(
+    Guid ExamId,
+    bool ShuffleQuestions,
+    bool ShuffleOptions,
+    Guid TeacherUserId) : ICommand<ExamDto>;
+
+internal sealed class SetExamVariantsHandler(
+    IAssessmentRepository repository,
+    IAssessmentReadStore store,
+    ISchoolDirectory school) : ICommandHandler<SetExamVariantsCommand, ExamDto>
+{
+    public async Task<ExamDto> HandleAsync(SetExamVariantsCommand command, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(command);
+
+        var exam = await repository.FindExamAsync(command.ExamId, cancellationToken).ConfigureAwait(false)
+            ?? throw new DomainException("Test not found.");
+
+        await ListExamsHandler
+            .EnsureTeachesAsync(school, command.TeacherUserId, exam.TeachingAssignmentId, cancellationToken)
+            .ConfigureAwait(false);
+
+        exam.SetVariants(command.ShuffleQuestions, command.ShuffleOptions);
+        await repository.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+
+        return await store.FindExamAsync(exam.Id, cancellationToken).ConfigureAwait(false)
+            ?? throw new DomainException("The test could not be read back.");
     }
 }

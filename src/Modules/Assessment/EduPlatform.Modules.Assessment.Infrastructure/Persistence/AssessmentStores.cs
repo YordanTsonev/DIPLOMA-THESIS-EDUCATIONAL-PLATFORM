@@ -312,6 +312,8 @@ internal sealed class AssessmentReadStore(
             exam.OpensAt,
             exam.ClosesAt,
             exam.IsPublished,
+            exam.ShuffleQuestions,
+            exam.ShuffleOptions,
             exam.MaxScore,
             exam.Items.Count,
             attempts.Count,

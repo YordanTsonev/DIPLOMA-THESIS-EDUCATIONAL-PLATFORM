@@ -55,6 +55,8 @@ internal sealed class ExamConfiguration : IEntityTypeConfiguration<Exam>
         builder.Property(exam => exam.Description).HasMaxLength(Exam.MaxDescriptionLength);
         builder.Property(exam => exam.DurationMinutes).IsRequired();
         builder.Property(exam => exam.IsPublished).IsRequired();
+        builder.Property(exam => exam.ShuffleQuestions).IsRequired();
+        builder.Property(exam => exam.ShuffleOptions).IsRequired();
         builder.Property(exam => exam.CreatedByUserId).IsRequired();
         builder.Property(exam => exam.CreatedAt).IsRequired();
 
