@@ -9,7 +9,6 @@ import {
   GRADE_KIND_LABELS,
   GRADE_KINDS,
   GRADE_REASONS,
-  Grade,
   GradebookService,
   StudentRow,
 } from '../../core/gradebook/gradebook.service';
@@ -76,15 +75,6 @@ export class ClassGradebookComponent implements OnInit {
     } finally {
       this.loading.set(false);
     }
-  }
-
-  protected current(grades: readonly Grade[]): readonly Grade[] {
-    return grades.filter((grade) => grade.kind === 'Current');
-  }
-
-  protected summary(grades: readonly Grade[], kind: string): Grade | null {
-    const matching = grades.filter((grade) => grade.kind === kind);
-    return matching.at(-1) ?? null;
   }
 
   protected band(value: number): string {

@@ -37,15 +37,21 @@
   } @else {
     <section class="ep-card flush">
       <div class="ep-scroll">
-      <table class="ep-table">
+      <table class="ep-table terms-table">
         <thead>
           <tr>
-            <th scope="col">Ученик</th>
-            <th scope="col">Текущи оценки</th>
-            <th scope="col">Среден</th>
+            <th scope="col" rowspan="2" class="pupil-head">Ученик</th>
+            <th scope="colgroup" colspan="2" class="term-head">Първи срок</th>
+            <th scope="colgroup" colspan="2" class="term-head">Втори срок</th>
+            <th scope="col" rowspan="2" class="split">Годишна</th>
+            <th scope="col" rowspan="2">Среден</th>
+            <th scope="col" rowspan="2">Отсъствия</th>
+          </tr>
+          <tr>
+            <th scope="col">Текущи</th>
             <th scope="col">Срочна</th>
-            <th scope="col">Годишна</th>
-            <th scope="col">Отсъствия</th>
+            <th scope="col">Текущи</th>
+            <th scope="col">Срочна</th>
           </tr>
         </thead>
         <tbody>
@@ -56,17 +62,40 @@
               (click)="openStudent(student)"
             >
               <td class="name">{{ student.studentName }}</td>
-              <td>
-                @if (current(student.grades).length === 0) {
-                  <span class="ep-muted">няма</span>
-                } @else {
-                  @for (grade of current(student.grades); track grade.id) {
-                    <span class="ep-mark" [attr.data-band]="band(grade.value)">
-                      {{ grade.value | number: '1.0-2' }}
-                    </span>
+
+              @for (term of student.terms; track term.number) {
+                <td class="marks">
+                  @if (term.currentGrades.length === 0) {
+                    <span class="ep-muted">—</span>
+                  } @else {
+                    @for (grade of term.currentGrades; track grade.id) {
+                      <span class="ep-mark" [attr.data-band]="band(grade.value)">
+                        {{ grade.value | number: '1.0-2' }}
+                      </span>
+                    }
                   }
+                </td>
+                <td class="summary">
+                  @if (term.termGrade; as mark) {
+                    <span class="ep-mark" [attr.data-band]="band(mark.value)">
+                      {{ mark.value | number: '1.0-2' }}
+                    </span>
+                  } @else {
+                    <span class="ep-muted">—</span>
+                  }
+                </td>
+              }
+
+              <td class="summary split">
+                @if (student.annualGrade; as mark) {
+                  <span class="ep-mark" [attr.data-band]="band(mark.value)">
+                    {{ mark.value | number: '1.0-2' }}
+                  </span>
+                } @else {
+                  <span class="ep-muted">—</span>
                 }
               </td>
+
               <td class="average">
                 @if (student.average !== null) {
                   {{ student.average | number: '1.2-2' }}
@@ -74,24 +103,7 @@
                   <span class="ep-muted">—</span>
                 }
               </td>
-              <td>
-                @if (summary(student.grades, 'Term'); as term) {
-                  <span class="ep-mark" [attr.data-band]="band(term.value)">
-                    {{ term.value | number: '1.0-2' }}
-                  </span>
-                } @else {
-                  <span class="ep-muted">—</span>
-                }
-              </td>
-              <td>
-                @if (summary(student.grades, 'Annual'); as annual) {
-                  <span class="ep-mark" [attr.data-band]="band(annual.value)">
-                    {{ annual.value | number: '1.0-2' }}
-                  </span>
-                } @else {
-                  <span class="ep-muted">—</span>
-                }
-              </td>
+
               <td>
                 @if (student.unexcusedAbsences > 0) {
                   <span class="ep-chip is-bad is-small">{{ student.unexcusedAbsences }} неизв.</span>

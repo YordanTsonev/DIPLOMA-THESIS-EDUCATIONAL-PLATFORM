@@ -94,3 +94,31 @@ h3 {
 .grade-list li button {
   margin-left: auto;
 }
+
+.terms-table .term-head {
+  text-align: center;
+  border-left: 1px solid var(--ep-line);
+}
+
+.terms-table thead tr:last-child th {
+  font-weight: 500;
+  font-size: 0.75rem;
+}
+
+.terms-table thead th[rowspan] {
+  vertical-align: bottom;
+}
+
+.terms-table .marks {
+  border-left: 1px solid var(--ep-line);
+  min-width: 128px;
+}
+
+.terms-table .summary {
+  text-align: center;
+  white-space: nowrap;
+}
+
+.terms-table .split {
+  border-left: 1px solid var(--ep-line);
+}
