@@ -10,22 +10,69 @@
 @if (isEmpty()) {
   <p class="ep-muted blank">Още няма данни за този период.</p>
 } @else {
-  <svg [attr.viewBox]="'0 0 ' + width + ' ' + height" role="img" [attr.aria-label]="caption()">
-    @for (tick of ticks(); track tick.y) {
-      <line class="grid" x1="8" [attr.y1]="tick.y" [attr.x2]="width - 48" [attr.y2]="tick.y" />
-      <text class="tick" [attr.x]="width - 42" [attr.y]="tick.y + 4">{{ tick.text }}</text>
-    }
-
-    @for (mark of marks(); track mark.index) {
-      <text class="mark" [attr.x]="mark.x" [attr.y]="height - 8">{{ mark.text }}</text>
-    }
-
-    @for (entry of drawn(); track entry.name) {
-      <path class="line" [attr.d]="entry.path" [attr.stroke]="entry.colour" />
-
-      @for (dot of entry.dots; track $index) {
-        <circle class="dot" [attr.cx]="dot.x" [attr.cy]="dot.y" r="3" [attr.fill]="entry.colour" />
+  <div class="plot">
+    <svg
+      [attr.viewBox]="'0 0 ' + width + ' ' + height"
+      role="img"
+      tabindex="0"
+      [class.is-keys]="byKeys()"
+      [attr.aria-label]="caption()"
+      (pointermove)="point($event)"
+      (pointerdown)="point($event)"
+      (pointerleave)="clear()"
+      (keydown)="step($event)"
+      (blur)="clear()"
+    >
+      @for (tick of ticks(); track tick.y) {
+        <line class="grid" x1="8" [attr.y1]="tick.y" [attr.x2]="width - 48" [attr.y2]="tick.y" />
+        <text class="tick" [attr.x]="width - 42" [attr.y]="tick.y + 4">{{ tick.text }}</text>
       }
+
+      @if (crosshair(); as at) {
+        <line class="crosshair" [attr.x1]="at" y1="6" [attr.x2]="at" [attr.y2]="height - 26" />
+      }
+
+      @for (mark of marks(); track mark.index) {
+        <text class="mark" [attr.x]="mark.x" [attr.y]="height - 8">{{ mark.text }}</text>
+      }
+
+      @for (entry of drawn(); track entry.name) {
+        <path class="line" [attr.d]="entry.path" [attr.stroke]="entry.colour" />
+
+        @for (dot of entry.dots; track $index) {
+          <circle class="dot" [attr.cx]="dot.x" [attr.cy]="dot.y" r="3" [attr.fill]="entry.colour" />
+        }
+      }
+
+      @for (reading of readings(); track reading.name) {
+        <circle
+          class="halo"
+          [attr.cx]="reading.x"
+          [attr.cy]="reading.y"
+          r="7"
+          [attr.fill]="reading.colour"
+        />
+      }
+    </svg>
+
+    @if (readings().length > 0) {
+      <div
+        class="tip"
+        [class.is-flipped]="tipFlipped()"
+        [class.is-below]="tipBelow()"
+        [style.left.%]="tipLeft()"
+        [style.top.%]="tipTop()"
+        role="status"
+      >
+        <p class="tip-when">{{ tipLabel() }}</p>
+        @for (reading of readings(); track reading.name) {
+          <p class="tip-row">
+            <i [style.background]="reading.colour" aria-hidden="true"></i>
+            <span class="tip-name">{{ reading.name }}</span>
+            <b>{{ reading.text }}</b>
+          </p>
+        }
+      </div>
     }
-  </svg>
+  </div>
 }
