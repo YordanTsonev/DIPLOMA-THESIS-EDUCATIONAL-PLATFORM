@@ -38,14 +38,14 @@ internal sealed class ListAssignmentsForTeacherHandler(
 }
 
 public sealed record ListSubmissionsQuery(Guid AssignmentId, Guid TeacherUserId)
-    : IQuery<IReadOnlyList<SubmissionDto>>;
+    : IQuery<IReadOnlyList<HomeworkRosterRowDto>>;
 
 internal sealed class ListSubmissionsHandler(
     IHomeworkRepository repository,
     IHomeworkReadStore store,
-    ISchoolDirectory school) : IQueryHandler<ListSubmissionsQuery, IReadOnlyList<SubmissionDto>>
+    ISchoolDirectory school) : IQueryHandler<ListSubmissionsQuery, IReadOnlyList<HomeworkRosterRowDto>>
 {
-    public async Task<IReadOnlyList<SubmissionDto>> HandleAsync(
+    public async Task<IReadOnlyList<HomeworkRosterRowDto>> HandleAsync(
         ListSubmissionsQuery query,
         CancellationToken cancellationToken)
     {
@@ -58,7 +58,28 @@ internal sealed class ListSubmissionsHandler(
         await EnsureTeachesAsync(school, query.TeacherUserId, assignment.TeachingAssignmentId, cancellationToken)
             .ConfigureAwait(false);
 
-        return await store.ListSubmissionsAsync(query.AssignmentId, cancellationToken).ConfigureAwait(false);
+        var submissions = await store
+            .ListSubmissionsAsync(query.AssignmentId, cancellationToken)
+            .ConfigureAwait(false);
+
+        var teaching = await school
+            .FindAssignmentAsync(assignment.TeachingAssignmentId, cancellationToken)
+            .ConfigureAwait(false)
+            ?? throw new DomainException("Teaching assignment not found.");
+
+        var students = await school
+            .ListClassStudentsAsync(teaching.SchoolClassId, cancellationToken)
+            .ConfigureAwait(false);
+
+        var handed = submissions.ToDictionary(item => item.StudentUserId);
+
+        return students
+            .Select(student => new HomeworkRosterRowDto(
+                student.StudentUserId,
+                student.FullName,
+                handed.GetValueOrDefault(student.StudentUserId)))
+            .OrderBy(row => row.StudentName, StringComparer.CurrentCulture)
+            .ToList();
     }
 
     internal static async Task EnsureTeachesAsync(

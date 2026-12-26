@@ -152,14 +152,15 @@ internal sealed class SubmitAttemptHandler(
     }
 }
 
-public sealed record ListAttemptsQuery(Guid ExamId, Guid TeacherUserId) : IQuery<IReadOnlyList<AttemptDto>>;
+public sealed record ListAttemptsQuery(Guid ExamId, Guid TeacherUserId)
+    : IQuery<IReadOnlyList<ExamRosterRowDto>>;
 
 internal sealed class ListAttemptsHandler(
     IAssessmentRepository repository,
     IAssessmentReadStore store,
-    ISchoolDirectory school) : IQueryHandler<ListAttemptsQuery, IReadOnlyList<AttemptDto>>
+    ISchoolDirectory school) : IQueryHandler<ListAttemptsQuery, IReadOnlyList<ExamRosterRowDto>>
 {
-    public async Task<IReadOnlyList<AttemptDto>> HandleAsync(
+    public async Task<IReadOnlyList<ExamRosterRowDto>> HandleAsync(
         ListAttemptsQuery query,
         CancellationToken cancellationToken)
     {
@@ -172,7 +173,28 @@ internal sealed class ListAttemptsHandler(
             .EnsureTeachesAsync(school, query.TeacherUserId, exam.TeachingAssignmentId, cancellationToken)
             .ConfigureAwait(false);
 
-        return await store.ListAttemptsAsync(query.ExamId, cancellationToken).ConfigureAwait(false);
+        var attempts = await store.ListAttemptsAsync(query.ExamId, cancellationToken).ConfigureAwait(false);
+
+        var teaching = await school
+            .FindAssignmentAsync(exam.TeachingAssignmentId, cancellationToken)
+            .ConfigureAwait(false)
+            ?? throw new DomainException("Teaching assignment not found.");
+
+        var students = await school
+            .ListClassStudentsAsync(teaching.SchoolClassId, cancellationToken)
+            .ConfigureAwait(false);
+
+        var sat = attempts
+            .GroupBy(item => item.StudentUserId)
+            .ToDictionary(group => group.Key, group => group.First());
+
+        return students
+            .Select(student => new ExamRosterRowDto(
+                student.StudentUserId,
+                student.FullName,
+                sat.GetValueOrDefault(student.StudentUserId)))
+            .OrderBy(row => row.StudentName, StringComparer.CurrentCulture)
+            .ToList();
     }
 }
 

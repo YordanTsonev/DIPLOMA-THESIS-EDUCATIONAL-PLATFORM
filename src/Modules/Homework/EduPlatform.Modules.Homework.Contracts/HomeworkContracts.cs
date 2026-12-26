@@ -35,6 +35,11 @@ public sealed record SubmissionDto(
     string? FileName,
     long? SizeBytes);
 
+public sealed record HomeworkRosterRowDto(
+    Guid StudentUserId,
+    string StudentName,
+    SubmissionDto? Submission);
+
 public sealed record StudentAssignmentDto(
     Guid Id,
     Guid TeachingAssignmentId,

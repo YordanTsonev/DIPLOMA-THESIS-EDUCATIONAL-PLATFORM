@@ -85,6 +85,11 @@ public sealed record AttemptDto(
     Guid? GradeId,
     IReadOnlyList<AttemptAnswerDto> Answers);
 
+public sealed record ExamRosterRowDto(
+    Guid StudentUserId,
+    string StudentName,
+    AttemptDto? Attempt);
+
 public sealed record StudentExamDto(
     Guid ExamId,
     string Title,
