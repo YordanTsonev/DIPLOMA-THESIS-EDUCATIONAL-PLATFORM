@@ -62,6 +62,31 @@
   padding: 22px;
 }
 
+.edit {
+  display: grid;
+  gap: 14px;
+}
+
+.edit textarea {
+  resize: vertical;
+  font: inherit;
+}
+
+.edit-buttons {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.edit-window {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  flex-wrap: wrap;
+  font-size: 0.8125rem;
+}
+
 .facts {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));

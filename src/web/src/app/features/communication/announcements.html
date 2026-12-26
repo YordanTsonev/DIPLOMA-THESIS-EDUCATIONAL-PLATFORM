@@ -67,6 +67,9 @@
 
           <span class="ep-muted by">
             {{ announcement.authorName }} · {{ announcement.publishedAt | date: 'd MMMM, HH:mm' }}
+            @if (announcement.editedAt !== null) {
+              · поправено
+            }
             @if (mayPublish()) {
               · {{ announcement.recipientCount }} получатели
             }

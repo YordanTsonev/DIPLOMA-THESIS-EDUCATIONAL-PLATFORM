@@ -12,6 +12,8 @@ export interface Announcement {
   readonly title: string;
   readonly body: string;
   readonly publishedAt: string;
+  readonly editableUntil: string;
+  readonly editedAt: string | null;
   readonly recipientCount: number;
 }
 
@@ -31,6 +33,12 @@ export class CommunicationService {
   find(announcementId: string): Promise<Announcement> {
     return firstValueFrom(
       this.http.get<Announcement>(`/api/v1/announcements/${announcementId}`),
+    );
+  }
+
+  edit(announcementId: string, title: string, body: string): Promise<Announcement> {
+    return firstValueFrom(
+      this.http.put<Announcement>(`/api/v1/announcements/${announcementId}`, { title, body }),
     );
   }
 

@@ -11,13 +11,43 @@
     <header class="note-head">
       <div>
         <p class="ep-eyebrow">Съобщение</p>
-        <h1 class="ep-page-title">{{ item.title }}</h1>
+        @if (!editing()) {
+          <h1 class="ep-page-title">{{ item.title }}</h1>
+        }
       </div>
 
       <span class="ep-chip" [class.is-ok]="item.schoolClassId === null">{{ audience(item) }}</span>
     </header>
 
-    <p class="body">{{ item.body }}</p>
+    @if (editing()) {
+      <form class="edit" [formGroup]="form" (ngSubmit)="save()">
+        <label class="ep-field">
+          <span>Заглавие</span>
+          <input type="text" formControlName="title" maxlength="160" />
+        </label>
+
+        <label class="ep-field">
+          <span>Съобщение</span>
+          <textarea formControlName="body" rows="6" maxlength="4000"></textarea>
+        </label>
+
+        <div class="edit-buttons">
+          <button class="ep-button" type="submit" [disabled]="saving()">
+            {{ saving() ? 'Запазва се…' : 'Запазване' }}
+          </button>
+          <button class="ep-button-secondary" type="button" (click)="cancel()">Отказ</button>
+        </div>
+      </form>
+    } @else {
+      <p class="body">{{ item.body }}</p>
+
+      @if (mayEdit()) {
+        <p class="edit-window">
+          <button class="ep-button-secondary" type="button" (click)="start()">Редактиране</button>
+          <span class="ep-muted">Може да се поправя още {{ minutesLeft() }} мин.</span>
+        </p>
+      }
+    }
 
     <dl class="facts">
       <div>
@@ -32,6 +62,12 @@
         <dt>Изпратено на</dt>
         <dd>{{ item.publishedAt | date: 'd MMMM y, HH:mm' }}</dd>
       </div>
+      @if (item.editedAt; as edited) {
+        <div>
+          <dt>Поправено на</dt>
+          <dd>{{ edited | date: 'd MMMM y, HH:mm' }}</dd>
+        </div>
+      }
       @if (mayPublish()) {
         <div>
           <dt>Стигна до</dt>
