@@ -12,7 +12,9 @@
       <p class="ep-eyebrow">Програма</p>
       <h1 class="ep-page-title">{{ className() }}</h1>
       <p class="ep-muted">
-        @if (missing() > 0) {
+        @if (missing() === 1) {
+          Още един час чака място.
+        } @else if (missing() > 1) {
           Още {{ missing() }} часа чакат място.
         } @else {
           Всички часове са наместени.
