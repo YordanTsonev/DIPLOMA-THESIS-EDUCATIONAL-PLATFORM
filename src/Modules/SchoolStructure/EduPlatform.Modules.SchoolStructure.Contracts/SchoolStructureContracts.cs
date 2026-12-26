@@ -123,6 +123,10 @@ public interface ISchoolDirectory
         int fromGrade,
         CancellationToken cancellationToken = default);
 
+    Task<IReadOnlyList<Guid>> ListParentIdsOfStudentsAsync(
+        IReadOnlyCollection<Guid> studentUserIds,
+        CancellationToken cancellationToken = default);
+
     Task<AcademicYearDto?> FindCurrentAcademicYearAsync(CancellationToken cancellationToken = default);
 
     Task<int?> ResolveTermAsync(DateOnly day, CancellationToken cancellationToken = default);

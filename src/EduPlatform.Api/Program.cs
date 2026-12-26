@@ -14,6 +14,7 @@ using EduPlatform.BuildingBlocks.Infrastructure.Seeding;
 using EduPlatform.BuildingBlocks.Infrastructure.Storage;
 using EduPlatform.Modules.Identity.Infrastructure;
 using EduPlatform.Modules.Content.Infrastructure;
+using EduPlatform.Modules.Communication.Infrastructure;
 using EduPlatform.Modules.Gradebook.Infrastructure;
 using EduPlatform.Modules.Assessment.Infrastructure;
 using EduPlatform.Modules.Homework.Infrastructure;
@@ -76,6 +77,7 @@ try
     builder.Services.AddHomeworkModule(configuration);
     builder.Services.AddAssessmentModule(configuration);
     builder.Services.AddNotificationsModule(configuration);
+    builder.Services.AddCommunicationModule(configuration);
     builder.Services.AddIntelligenceModule(configuration);
     builder.Services.AddHostedService<ExpiredAttemptSweeper>();
     builder.Services.AddHostedService<OutboxDispatcher>();

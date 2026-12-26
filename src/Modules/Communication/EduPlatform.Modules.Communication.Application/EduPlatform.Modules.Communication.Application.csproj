@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\EduPlatform.Modules.Communication.Domain\EduPlatform.Modules.Communication.Domain.csproj" />
+    <ProjectReference Include="..\EduPlatform.Modules.Communication.Contracts\EduPlatform.Modules.Communication.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\BuildingBlocks\EduPlatform.BuildingBlocks.Application\EduPlatform.BuildingBlocks.Application.csproj" />
+    <ProjectReference Include="..\..\Identity\EduPlatform.Modules.Identity.Contracts\EduPlatform.Modules.Identity.Contracts.csproj" />
+    <ProjectReference Include="..\..\SchoolStructure\EduPlatform.Modules.SchoolStructure.Contracts\EduPlatform.Modules.SchoolStructure.Contracts.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="EduPlatform.Modules.Communication.UnitTests" />
+  </ItemGroup>
+</Project>

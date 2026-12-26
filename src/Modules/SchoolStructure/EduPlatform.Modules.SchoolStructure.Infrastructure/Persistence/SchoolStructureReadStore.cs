@@ -576,6 +576,28 @@ internal sealed class SchoolStructureReadStore(SchoolStructureDbContext dbContex
         CancellationToken cancellationToken = default) =>
         ListEnrolledStudentIdsAsync(schoolClass => schoolClass.Grade >= fromGrade, cancellationToken);
 
+    public async Task<IReadOnlyList<Guid>> ListParentIdsOfStudentsAsync(
+        IReadOnlyCollection<Guid> studentUserIds,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(studentUserIds);
+
+        if (studentUserIds.Count == 0)
+        {
+            return [];
+        }
+
+        var students = studentUserIds.ToList();
+
+        return await dbContext.ParentChildren
+            .AsNoTracking()
+            .Where(link => students.Contains(link.StudentUserId))
+            .Select(link => link.ParentUserId)
+            .Distinct()
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+    }
+
     private async Task<IReadOnlyList<Guid>> ListEnrolledStudentIdsAsync(
         Expression<Func<SchoolClass, bool>> matches,
         CancellationToken cancellationToken)

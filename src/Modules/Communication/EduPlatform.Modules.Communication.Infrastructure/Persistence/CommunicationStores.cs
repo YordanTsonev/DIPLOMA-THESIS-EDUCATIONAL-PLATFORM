@@ -1,0 +1,62 @@
+using EduPlatform.BuildingBlocks.Infrastructure.Persistence;
+using EduPlatform.Modules.Communication.Application.Abstractions;
+using EduPlatform.Modules.Communication.Contracts;
+using EduPlatform.Modules.Communication.Domain;
+using Microsoft.EntityFrameworkCore;
+
+namespace EduPlatform.Modules.Communication.Infrastructure.Persistence;
+
+internal sealed class AnnouncementRepository(CommunicationDbContext dbContext) : IAnnouncementRepository
+{
+    public void Add(Announcement announcement) => dbContext.Announcements.Add(announcement);
+
+    public void EnqueueNotification(
+        Guid recipientUserId,
+        string kind,
+        string title,
+        string? body,
+        string? link) =>
+        dbContext.EnqueueNotification(
+            new NotificationOutboxPayload(recipientUserId, kind, title, body, link));
+
+    public Task SaveChangesAsync(CancellationToken cancellationToken = default) =>
+        dbContext.SaveChangesAsync(cancellationToken);
+}
+
+internal sealed class AnnouncementReadStore(CommunicationDbContext dbContext) : IAnnouncementReadStore
+{
+    public async Task<IReadOnlyList<AnnouncementDto>> ListAsync(
+        IReadOnlyCollection<Guid> schoolClassIds,
+        bool everything,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(schoolClassIds);
+
+        var query = dbContext.Announcements.AsNoTracking();
+
+        if (!everything)
+        {
+            var classes = schoolClassIds.ToList();
+
+            query = query.Where(announcement =>
+                announcement.SchoolClassId == null
+                || classes.Contains(announcement.SchoolClassId.Value));
+        }
+
+        return await query
+            .OrderByDescending(announcement => announcement.PublishedAt)
+            .Select(announcement => new AnnouncementDto(
+                announcement.Id,
+                announcement.AuthorUserId,
+                announcement.AuthorName,
+                announcement.Audience == AnnouncementAudience.School ? "School" : "SchoolClass",
+                announcement.SchoolClassId,
+                announcement.SchoolClassName,
+                announcement.Title,
+                announcement.Body,
+                announcement.PublishedAt,
+                announcement.RecipientCount))
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+    }
+}

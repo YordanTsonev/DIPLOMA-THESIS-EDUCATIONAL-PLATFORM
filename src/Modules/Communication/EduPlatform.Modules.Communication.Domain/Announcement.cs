@@ -1,0 +1,119 @@
+using EduPlatform.BuildingBlocks.Domain;
+
+namespace EduPlatform.Modules.Communication.Domain;
+
+public enum AnnouncementAudience
+{
+    SchoolClass = 1,
+    School = 2,
+}
+
+public sealed class Announcement : AggregateRoot
+{
+    public const int MaxTitleLength = 160;
+    public const int MaxBodyLength = 4000;
+    public const int MaxNameLength = 200;
+
+    private Announcement(
+        Guid id,
+        Guid authorUserId,
+        string authorName,
+        AnnouncementAudience audience,
+        Guid? schoolClassId,
+        string? schoolClassName,
+        string title,
+        string body)
+        : base(id)
+    {
+        AuthorUserId = authorUserId;
+        AuthorName = authorName;
+        Audience = audience;
+        SchoolClassId = schoolClassId;
+        SchoolClassName = schoolClassName;
+        Title = title;
+        Body = body;
+        PublishedAt = DateTimeOffset.UtcNow;
+    }
+
+    private Announcement() { }
+
+    public Guid AuthorUserId { get; private set; }
+
+    public string AuthorName { get; private set; } = string.Empty;
+
+    public AnnouncementAudience Audience { get; private set; }
+
+    public Guid? SchoolClassId { get; private set; }
+
+    public string? SchoolClassName { get; private set; }
+
+    public string Title { get; private set; } = string.Empty;
+
+    public string Body { get; private set; } = string.Empty;
+
+    public DateTimeOffset PublishedAt { get; private set; }
+
+    public int RecipientCount { get; private set; }
+
+    public void RecordDelivery(int recipientCount)
+    {
+        if (recipientCount < 0)
+        {
+            throw new DomainException("The recipient count cannot be negative.");
+        }
+
+        RecipientCount = recipientCount;
+    }
+
+    public static Announcement ForClass(
+        Guid authorUserId,
+        string authorName,
+        Guid schoolClassId,
+        string schoolClassName,
+        string title,
+        string body)
+    {
+        if (schoolClassId == Guid.Empty)
+        {
+            throw new DomainException("A class is required.");
+        }
+
+        return new Announcement(
+            Guid.CreateVersion7(),
+            RequireAuthor(authorUserId),
+            Require(authorName, MaxNameLength, "An author name"),
+            AnnouncementAudience.SchoolClass,
+            schoolClassId,
+            Require(schoolClassName, MaxNameLength, "A class name"),
+            Require(title, MaxTitleLength, "A title"),
+            Require(body, MaxBodyLength, "A message"));
+    }
+
+    public static Announcement ForSchool(Guid authorUserId, string authorName, string title, string body) =>
+        new(
+            Guid.CreateVersion7(),
+            RequireAuthor(authorUserId),
+            Require(authorName, MaxNameLength, "An author name"),
+            AnnouncementAudience.School,
+            null,
+            null,
+            Require(title, MaxTitleLength, "A title"),
+            Require(body, MaxBodyLength, "A message"));
+
+    private static Guid RequireAuthor(Guid authorUserId) =>
+        authorUserId == Guid.Empty ? throw new DomainException("An author is required.") : authorUserId;
+
+    private static string Require(string value, int maxLength, string what)
+    {
+        var trimmed = value?.Trim();
+
+        if (string.IsNullOrEmpty(trimmed))
+        {
+            throw new DomainException($"{what} is required.");
+        }
+
+        return trimmed.Length > maxLength
+            ? throw new DomainException($"{what} must not exceed {maxLength} characters.")
+            : trimmed;
+    }
+}

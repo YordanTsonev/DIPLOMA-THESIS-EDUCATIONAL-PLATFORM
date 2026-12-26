@@ -21,6 +21,12 @@
     <Project Path="src/Modules/Content/EduPlatform.Modules.Content.Domain/EduPlatform.Modules.Content.Domain.csproj" />
     <Project Path="src/Modules/Content/EduPlatform.Modules.Content.Infrastructure/EduPlatform.Modules.Content.Infrastructure.csproj" />
   </Folder>
+  <Folder Name="/src/Modules/Communication/">
+    <Project Path="src/Modules/Communication/EduPlatform.Modules.Communication.Application/EduPlatform.Modules.Communication.Application.csproj" />
+    <Project Path="src/Modules/Communication/EduPlatform.Modules.Communication.Contracts/EduPlatform.Modules.Communication.Contracts.csproj" />
+    <Project Path="src/Modules/Communication/EduPlatform.Modules.Communication.Domain/EduPlatform.Modules.Communication.Domain.csproj" />
+    <Project Path="src/Modules/Communication/EduPlatform.Modules.Communication.Infrastructure/EduPlatform.Modules.Communication.Infrastructure.csproj" />
+  </Folder>
   <Folder Name="/src/Modules/Homework/">
     <Project Path="src/Modules/Homework/EduPlatform.Modules.Homework.Application/EduPlatform.Modules.Homework.Application.csproj" />
     <Project Path="src/Modules/Homework/EduPlatform.Modules.Homework.Contracts/EduPlatform.Modules.Homework.Contracts.csproj" />

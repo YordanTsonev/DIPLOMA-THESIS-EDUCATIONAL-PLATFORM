@@ -1,0 +1,21 @@
+using EduPlatform.Modules.Communication.Contracts;
+using EduPlatform.Modules.Communication.Domain;
+
+namespace EduPlatform.Modules.Communication.Application.Abstractions;
+
+public interface IAnnouncementRepository
+{
+    void Add(Announcement announcement);
+
+    void EnqueueNotification(Guid recipientUserId, string kind, string title, string? body, string? link);
+
+    Task SaveChangesAsync(CancellationToken cancellationToken = default);
+}
+
+public interface IAnnouncementReadStore
+{
+    Task<IReadOnlyList<AnnouncementDto>> ListAsync(
+        IReadOnlyCollection<Guid> schoolClassIds,
+        bool everything,
+        CancellationToken cancellationToken = default);
+}
