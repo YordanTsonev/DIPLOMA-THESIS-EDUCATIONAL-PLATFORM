@@ -158,6 +158,24 @@ export class ExamDetailComponent implements OnInit {
     });
   }
 
+  protected async toggleVariant(which: 'questions' | 'options'): Promise<void> {
+    const exam = this.exam();
+
+    if (exam === null || exam.isPublished) {
+      return;
+    }
+
+    await this.run(async () => {
+      this.exam.set(
+        await this.assessment.setVariants(
+          exam.id,
+          which === 'questions' ? !exam.shuffleQuestions : exam.shuffleQuestions,
+          which === 'options' ? !exam.shuffleOptions : exam.shuffleOptions,
+        ),
+      );
+    });
+  }
+
   protected async removeExam(): Promise<void> {
     this.busy.set(true);
     this.error.set(null);

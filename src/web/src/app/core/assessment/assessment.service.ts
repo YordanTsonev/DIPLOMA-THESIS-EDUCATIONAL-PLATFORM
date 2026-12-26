@@ -39,6 +39,8 @@ export interface Exam {
   readonly opensAt: string | null;
   readonly closesAt: string | null;
   readonly isPublished: boolean;
+  readonly shuffleQuestions: boolean;
+  readonly shuffleOptions: boolean;
   readonly maxScore: number;
   readonly questionCount: number;
   readonly attemptCount: number;
@@ -211,8 +213,16 @@ export class AssessmentService {
     title: string;
     description: string | null;
     durationMinutes: number;
+    shuffleQuestions: boolean;
+    shuffleOptions: boolean;
   }): Promise<Exam> {
     return firstValueFrom(this.http.post<Exam>('/api/v1/exams', payload));
+  }
+
+  setVariants(examId: string, shuffleQuestions: boolean, shuffleOptions: boolean): Promise<Exam> {
+    return firstValueFrom(
+      this.http.put<Exam>(`/api/v1/exams/${examId}/variants`, { shuffleQuestions, shuffleOptions }),
+    );
   }
 
   addQuestion(

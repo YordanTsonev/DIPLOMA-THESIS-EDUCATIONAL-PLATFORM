@@ -27,6 +27,40 @@
       <p class="description">{{ exam.description }}</p>
     }
 
+    <div class="variants">
+      @if (exam.isPublished) {
+        <p class="ep-muted variant-note">
+          @if (exam.shuffleQuestions || exam.shuffleOptions) {
+            Всеки ученик получава свой вариант:
+            {{ exam.shuffleQuestions ? 'разбъркан ред на въпросите' : '' }}{{
+              exam.shuffleQuestions && exam.shuffleOptions ? ' и ' : ''
+            }}{{ exam.shuffleOptions ? 'разбъркан ред на отговорите' : '' }}.
+          } @else {
+            Всички ученици получават въпросите в един и същ ред.
+          }
+        </p>
+      } @else {
+        <label class="switch">
+          <input
+            type="checkbox"
+            [checked]="exam.shuffleQuestions"
+            [disabled]="busy()"
+            (change)="toggleVariant('questions')"
+          />
+          Разбъркан ред на въпросите за всеки ученик
+        </label>
+        <label class="switch">
+          <input
+            type="checkbox"
+            [checked]="exam.shuffleOptions"
+            [disabled]="busy()"
+            (change)="toggleVariant('options')"
+          />
+          Разбъркан ред на отговорите за всеки ученик
+        </label>
+      }
+    </div>
+
     @if (!exam.isPublished) {
       <form class="question-form" [formGroup]="questionForm" (ngSubmit)="addQuestion()" novalidate>
         <div class="ep-field grow">

@@ -48,6 +48,17 @@
           maxlength="2000"
         ></textarea>
       </div>
+      <fieldset class="variants full">
+        <legend>Варианти</legend>
+        <label class="switch">
+          <input type="checkbox" formControlName="shuffleQuestions" />
+          Разбъркан ред на въпросите за всеки ученик
+        </label>
+        <label class="switch">
+          <input type="checkbox" formControlName="shuffleOptions" />
+          Разбъркан ред на отговорите за всеки ученик
+        </label>
+      </fieldset>
       <button class="ep-button" type="submit" [disabled]="busy()">Създаване</button>
     </form>
   }

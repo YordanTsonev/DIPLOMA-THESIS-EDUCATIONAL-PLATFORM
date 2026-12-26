@@ -39,6 +39,8 @@ export class ExamsComponent implements OnInit {
     title: ['', [Validators.required, Validators.maxLength(160)]],
     description: ['', Validators.maxLength(2000)],
     durationMinutes: [30, [Validators.required, Validators.min(5), Validators.max(240)]],
+    shuffleQuestions: [true],
+    shuffleOptions: [true],
   });
 
   private readonly route = inject(ActivatedRoute);
@@ -101,6 +103,8 @@ export class ExamsComponent implements OnInit {
         title: value.title,
         description: value.description.trim() || null,
         durationMinutes: value.durationMinutes,
+        shuffleQuestions: value.shuffleQuestions,
+        shuffleOptions: value.shuffleOptions,
       });
 
       this.createForm.patchValue({ title: '', description: '' });

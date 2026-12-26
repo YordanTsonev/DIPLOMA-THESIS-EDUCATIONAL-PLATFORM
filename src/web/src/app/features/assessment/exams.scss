@@ -248,3 +248,43 @@ textarea {
 .answers li.is-picked {
   outline: 2px solid var(--ep-accent);
 }
+
+.variants {
+  margin: 0;
+  display: grid;
+  gap: 2px;
+  padding: 12px 16px 14px;
+  border: 1px solid var(--ep-line);
+  border-radius: var(--ep-radius-control);
+  background: var(--ep-surface-alt);
+}
+
+.variants legend {
+  padding: 0 6px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ep-muted);
+}
+
+.switch {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 3px 0;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.switch input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--ep-accent);
+  cursor: pointer;
+}
+
+.variant-note {
+  margin: 0;
+  font-size: 0.875rem;
+}
