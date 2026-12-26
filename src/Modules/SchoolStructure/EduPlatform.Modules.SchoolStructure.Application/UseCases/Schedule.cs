@@ -239,6 +239,13 @@ internal sealed class MoveScheduleSlotHandler(
             && other.DayOfWeek == command.DayOfWeek
             && other.Period == command.Period);
 
+        if (standingThere?.TeachingAssignmentId == slot.TeachingAssignmentId)
+        {
+            return await store
+                .ListScheduleAsync(assignment.SchoolClassId, null, cancellationToken)
+                .ConfigureAwait(false);
+        }
+
         var from = (slot.DayOfWeek, slot.Period);
 
         await EnsureTeacherIsFreeAsync(
