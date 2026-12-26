@@ -1,0 +1,43 @@
+<a class="ep-back" routerLink="/announcements">← Всички съобщения</a>
+
+@if (error(); as message) {
+  <p class="ep-alert is-error">{{ message }}</p>
+}
+
+@if (loading()) {
+  <p class="ep-card is-busy ep-muted">Зарежда се…</p>
+} @else if (announcement(); as item) {
+  <article class="ep-card full-note">
+    <header class="note-head">
+      <div>
+        <p class="ep-eyebrow">Съобщение</p>
+        <h1 class="ep-page-title">{{ item.title }}</h1>
+      </div>
+
+      <span class="ep-chip" [class.is-ok]="item.schoolClassId === null">{{ audience(item) }}</span>
+    </header>
+
+    <p class="body">{{ item.body }}</p>
+
+    <dl class="facts">
+      <div>
+        <dt>Изпратил</dt>
+        <dd>{{ item.authorName }}</dd>
+      </div>
+      <div>
+        <dt>Получатели</dt>
+        <dd>{{ audience(item) }}</dd>
+      </div>
+      <div>
+        <dt>Изпратено на</dt>
+        <dd>{{ item.publishedAt | date: 'd MMMM y, HH:mm' }}</dd>
+      </div>
+      @if (mayPublish()) {
+        <div>
+          <dt>Стигна до</dt>
+          <dd>{{ item.recipientCount }} души</dd>
+        </div>
+      }
+    </dl>
+  </article>
+}

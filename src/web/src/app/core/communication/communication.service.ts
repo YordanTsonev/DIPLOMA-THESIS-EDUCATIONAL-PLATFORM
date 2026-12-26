@@ -28,6 +28,12 @@ export class CommunicationService {
     return firstValueFrom(this.http.get<Announcement[]>('/api/v1/announcements'));
   }
 
+  find(announcementId: string): Promise<Announcement> {
+    return firstValueFrom(
+      this.http.get<Announcement>(`/api/v1/announcements/${announcementId}`),
+    );
+  }
+
   targets(): Promise<AnnouncementTarget[]> {
     return firstValueFrom(this.http.get<AnnouncementTarget[]>('/api/v1/announcements/targets'));
   }

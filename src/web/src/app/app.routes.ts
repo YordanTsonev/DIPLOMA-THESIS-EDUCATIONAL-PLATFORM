@@ -312,6 +312,15 @@ export const routes: Routes = [
       },
 
       {
+        path: 'announcements/:announcementId',
+        loadComponent: () =>
+          import('./features/communication/announcement-detail').then(
+            (m) => m.AnnouncementDetailComponent,
+          ),
+        title: 'Съобщение — EduPlatform',
+      },
+
+      {
         path: 'settings',
         loadComponent: () =>
           import('./features/settings/settings').then((m) => m.SettingsComponent),
