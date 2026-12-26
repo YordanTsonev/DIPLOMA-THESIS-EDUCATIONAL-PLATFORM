@@ -144,6 +144,14 @@ public sealed class ListAnnouncementTargetsHandler(ISchoolDirectory directory)
             throw new ForbiddenException("Only a teacher or an administrator may publish an announcement.");
         }
 
+        if (Audiences.IsAdmin(query.CallerRole))
+        {
+            var every = await directory.ListClassesAsync(null, cancellationToken).ConfigureAwait(false);
+
+            return Sorted(every.Select(schoolClass =>
+                new AnnouncementTargetDto(schoolClass.Id, schoolClass.DisplayName)));
+        }
+
         var classes = await Audiences
             .ClassesOfAsync(directory, query.CallerUserId, query.CallerRole, cancellationToken)
             .ConfigureAwait(false);
@@ -160,6 +168,11 @@ public sealed class ListAnnouncementTargetsHandler(ISchoolDirectory directory)
             }
         }
 
+        return Sorted(targets);
+    }
+
+    private static IReadOnlyList<AnnouncementTargetDto> Sorted(IEnumerable<AnnouncementTargetDto> targets)
+    {
         return [.. targets.OrderBy(target => target.DisplayName, StringComparer.Ordinal)];
     }
 }
