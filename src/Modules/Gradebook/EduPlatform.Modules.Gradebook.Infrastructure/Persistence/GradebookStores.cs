@@ -84,7 +84,8 @@ internal sealed class GradebookReadStore(
             .AsNoTracking()
             .Where(grade => ids.Contains(grade.StudentUserId) && grade.Kind == GradeKind.Current)
             .OrderBy(grade => grade.GivenAt)
-            .Select(grade => new GradePointDto(grade.StudentUserId, grade.Value, grade.GivenAt))
+            .Select(grade => new GradePointDto(
+                grade.StudentUserId, grade.TeachingAssignmentId, grade.Value, grade.GivenAt))
             .ToListAsync(cancellationToken)
             .ConfigureAwait(false);
     }

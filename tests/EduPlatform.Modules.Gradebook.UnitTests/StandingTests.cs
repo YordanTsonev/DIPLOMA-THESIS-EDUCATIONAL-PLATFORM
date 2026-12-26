@@ -11,8 +11,15 @@ public sealed class StandingTests
     private static readonly Guid Worst = Guid.CreateVersion7();
     private static readonly Guid Ungraded = Guid.CreateVersion7();
 
-    private static GradePointDto Point(Guid student, decimal value, int dayOfYear) =>
-        new(student, value, new DateTimeOffset(new DateTime(2027, 1, 1).AddDays(dayOfYear - 1), TimeSpan.Zero));
+    private static readonly Guid Maths = Guid.CreateVersion7();
+    private static readonly Guid Reading = Guid.CreateVersion7();
+
+    private static GradePointDto Point(Guid student, decimal value, int dayOfYear, Guid? subject = null) =>
+        new(
+            student,
+            subject ?? Maths,
+            value,
+            new DateTimeOffset(new DateTime(2027, 1, 1).AddDays(dayOfYear - 1), TimeSpan.Zero));
 
     private static List<GradePointDto> Sample() =>
     [
@@ -72,6 +79,21 @@ public sealed class StandingTests
     }
 
     [Fact]
+    public void Every_subject_weighs_the_same_in_the_overall_average()
+    {
+        var points = new List<GradePointDto>
+        {
+            Point(Best, 6m, 1),
+            Point(Best, 6m, 2),
+            Point(Best, 6m, 3),
+            Point(Best, 3m, 4, Reading),
+        };
+
+        Standings.Overall(points).ShouldBe(4.5m);
+        Standings.Averages(points)[Best].ShouldBe(4.5m);
+    }
+
+    [Fact]
     public void A_count_is_spread_over_the_headcount()
     {
         Standings.Measure([Point(Best, 6m, 1), Point(Middle, 5m, 8), Point(Worst, 4m, 9)], 2, running: false)
@@ -103,8 +125,8 @@ public sealed class StandingTests
         var day = DateOnly.FromDateTime(DateTime.UtcNow);
         var points = new List<GradePointDto>
         {
-            new(Best, 6m, DateTime.UtcNow.AddDays(-20)),
-            new(Best, 4m, DateTime.UtcNow.AddDays(-6)),
+            new(Best, Maths, 6m, DateTime.UtcNow.AddDays(-20)),
+            new(Best, Maths, 4m, DateTime.UtcNow.AddDays(-6)),
         };
 
         var trend = Standings.Trend(Best, [Best], [Best], points, day.AddDays(-21), running: true);
@@ -120,8 +142,8 @@ public sealed class StandingTests
         var day = DateOnly.FromDateTime(DateTime.UtcNow);
         var points = new List<GradePointDto>
         {
-            new(Best, 6m, DateTime.UtcNow.AddDays(-3)),
-            new(Worst, 2m, DateTime.UtcNow.AddDays(-3)),
+            new(Best, Maths, 6m, DateTime.UtcNow.AddDays(-3)),
+            new(Worst, Maths, 2m, DateTime.UtcNow.AddDays(-3)),
         };
 
         var trend = Standings.Trend(Best, [Best], [Best, Worst], points, day.AddDays(-7), running: true);

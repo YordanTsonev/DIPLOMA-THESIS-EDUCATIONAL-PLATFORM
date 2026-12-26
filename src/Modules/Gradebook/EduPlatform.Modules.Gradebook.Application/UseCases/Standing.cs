@@ -111,9 +111,15 @@ internal static class Standings
     internal static Dictionary<Guid, decimal> Averages(List<GradePointDto> points) =>
         points
             .GroupBy(point => point.StudentUserId)
-            .ToDictionary(
-                group => group.Key,
-                group => Math.Round(group.Average(point => point.Value), 2, MidpointRounding.AwayFromZero));
+            .ToDictionary(group => group.Key, group => Overall(group));
+
+    internal static decimal Overall(IEnumerable<GradePointDto> points) =>
+        Math.Round(
+            points
+                .GroupBy(point => point.TeachingAssignmentId)
+                .Average(subject => subject.Average(point => point.Value)),
+            2,
+            MidpointRounding.AwayFromZero);
 
     internal static List<TrendPointDto> Trend(
         Guid studentUserId,
@@ -149,11 +155,15 @@ internal static class Standings
             return null;
         }
 
-        var value = running
-            ? points.Average(point => point.Value)
-            : (decimal)points.Count / headcount;
+        if (!running)
+        {
+            return Math.Round((decimal)points.Count / headcount, 2, MidpointRounding.AwayFromZero);
+        }
 
-        return Math.Round(value, 2, MidpointRounding.AwayFromZero);
+        return Math.Round(
+            points.GroupBy(point => point.StudentUserId).Average(student => Overall(student)),
+            2,
+            MidpointRounding.AwayFromZero);
     }
 
     internal static IEnumerable<DateOnly> Weeks(DateOnly from)

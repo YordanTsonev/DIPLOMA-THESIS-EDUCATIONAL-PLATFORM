@@ -27,7 +27,11 @@ public interface IGradebookRepository
     Task SaveChangesAsync(CancellationToken cancellationToken = default);
 }
 
-public sealed record GradePointDto(Guid StudentUserId, decimal Value, DateTimeOffset GivenAt);
+public sealed record GradePointDto(
+    Guid StudentUserId,
+    Guid TeachingAssignmentId,
+    decimal Value,
+    DateTimeOffset GivenAt);
 
 public interface IGradebookReadStore
 {
