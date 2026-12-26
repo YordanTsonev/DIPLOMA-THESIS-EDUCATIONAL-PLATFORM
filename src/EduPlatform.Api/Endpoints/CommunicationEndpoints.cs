@@ -2,6 +2,7 @@ using EduPlatform.Api.Authorization;
 using EduPlatform.BuildingBlocks.Application.Messaging;
 using EduPlatform.Modules.Communication.Application.UseCases;
 using EduPlatform.Modules.Communication.Contracts;
+using EduPlatform.Modules.Notifications.Contracts;
 using EduPlatform.Modules.Identity.Application.Abstractions;
 
 namespace EduPlatform.Api.Endpoints;
@@ -161,6 +162,51 @@ internal static class CommunicationEndpoints
             })
             .WithName("ReplyToAnnouncement")
             .Produces<AnnouncementReplyDto>(StatusCodes.Status201Created);
+
+        group.MapDelete("/{announcementId:guid}", async (
+                Guid announcementId,
+                ICurrentUser currentUser,
+                IDispatcher dispatcher,
+                INotificationWriter notifications,
+                CancellationToken cancellationToken) =>
+            {
+                if (currentUser.UserId is not { } userId)
+                {
+                    return Results.Unauthorized();
+                }
+
+                await dispatcher.SendAsync(
+                    new DeleteAnnouncementCommand(announcementId, userId),
+                    cancellationToken);
+
+                await notifications.WithdrawAsync($"/announcements/{announcementId}", cancellationToken);
+
+                return Results.NoContent();
+            })
+            .WithName("DeleteAnnouncement")
+            .RequireAuthorization(AuthorizationPolicies.TeacherOrAdmin)
+            .Produces(StatusCodes.Status204NoContent);
+
+        group.MapDelete("/{announcementId:guid}/replies/{replyId:guid}", async (
+                Guid announcementId,
+                Guid replyId,
+                ICurrentUser currentUser,
+                IDispatcher dispatcher,
+                CancellationToken cancellationToken) =>
+            {
+                if (currentUser.UserId is not { } userId)
+                {
+                    return Results.Unauthorized();
+                }
+
+                await dispatcher.SendAsync(
+                    new DeleteReplyCommand(announcementId, replyId, userId),
+                    cancellationToken);
+
+                return Results.NoContent();
+            })
+            .WithName("DeleteAnnouncementReply")
+            .Produces(StatusCodes.Status204NoContent);
 
         return endpoints;
     }
