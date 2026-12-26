@@ -1,3 +1,4 @@
+import { DeleteButtonComponent } from '../../shared/delete-button';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, inject, input, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -14,7 +15,7 @@ import { describeError } from '../../core/auth/problem-details';
 @Component({
   selector: 'app-exam-detail',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, DatePipe, DecimalPipe],
+  imports: [ReactiveFormsModule, DatePipe, DecimalPipe, DeleteButtonComponent],
   styleUrl: './exams.scss',
   templateUrl: './exam-detail.html',
 })

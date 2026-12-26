@@ -173,9 +173,7 @@
                   }
                 }
                 @if (canManage()) {
-                  <button class="ep-button ep-button-secondary" type="button" (click)="remove(item)">
-                    Изтриване
-                  </button>
+                  <app-delete-button label="Изтриване на материала" (press)="remove(item)" />
                 }
               </div>
             </li>

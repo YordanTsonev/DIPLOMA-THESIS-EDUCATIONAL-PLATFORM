@@ -1,3 +1,4 @@
+import { DeleteButtonComponent } from '../../shared/delete-button';
 import { DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
@@ -18,7 +19,7 @@ import { TeachingAssignment } from '../../core/school/school.models';
 @Component({
   selector: 'app-class-gradebook',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, DecimalPipe],
+  imports: [ReactiveFormsModule, DecimalPipe, DeleteButtonComponent],
   styleUrl: './class-gradebook.scss',
   templateUrl: './class-gradebook.html',
 })

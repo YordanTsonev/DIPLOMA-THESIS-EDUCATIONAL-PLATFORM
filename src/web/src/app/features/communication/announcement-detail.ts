@@ -1,3 +1,4 @@
+import { DeleteButtonComponent } from '../../shared/delete-button';
 import { DatePipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -23,7 +24,7 @@ import {
 @Component({
   selector: 'app-announcement-detail',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DatePipe, RouterLink, ReactiveFormsModule],
+  imports: [DatePipe, RouterLink, ReactiveFormsModule, DeleteButtonComponent],
   styleUrl: './announcements.scss',
   templateUrl: './announcement-detail.html',
 })

@@ -1,3 +1,4 @@
+import { DeleteButtonComponent } from '../../shared/delete-button';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -15,7 +16,7 @@ import { TeachingAssignment } from '../../core/school/school.models';
 @Component({
   selector: 'app-materials',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, DatePipe, DecimalPipe],
+  imports: [ReactiveFormsModule, DatePipe, DecimalPipe, DeleteButtonComponent],
   styleUrl: './materials.scss',
   templateUrl: './materials.html',
 })

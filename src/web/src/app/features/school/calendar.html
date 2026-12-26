@@ -179,9 +179,7 @@
                   <a class="ep-button" [routerLink]="materialsRoute()">Подготви се тук →</a>
                 }
                 @if (canManage()) {
-                  <button class="ep-button ep-button-secondary" type="button" (click)="remove(item)">
-                    Премахване
-                  </button>
+                  <app-delete-button label="Премахване от календара" (press)="remove(item)" />
                 }
               </div>
             </li>
@@ -211,14 +209,11 @@
             </button>
 
             @if (day.note) {
-              <button
-                class="ep-button ep-button-secondary"
-                type="button"
+              <app-delete-button
+                label="Изтриване на бележката"
                 [disabled]="savingNote()"
-                (click)="removeNote()"
-              >
-                Изтриване
-              </button>
+                (press)="removeNote()"
+              />
               <span class="ep-muted note-saved">запазена {{ day.note.updatedAt | date: 'dd.MM HH:mm' }}</span>
             }
           </div>

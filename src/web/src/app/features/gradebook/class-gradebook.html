@@ -211,9 +211,11 @@
             @if (grade.comment) {
               <span class="ep-muted">{{ grade.comment }}</span>
             }
-            <button class="ep-button ep-button-secondary" type="button" (click)="deleteGrade(grade.id)">
-              Премахване
-            </button>
+            <app-delete-button
+              label="Премахване на оценката"
+              [small]="true"
+              (press)="deleteGrade(grade.id)"
+            />
           </li>
         }
       </ul>

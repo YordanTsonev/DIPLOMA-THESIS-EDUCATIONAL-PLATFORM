@@ -17,9 +17,7 @@
             Публикуване
           </button>
         }
-        <button class="ep-button ep-button-secondary" type="button" (click)="removeExam()">
-          Премахване
-        </button>
+        <app-delete-button label="Изтриване на теста" (press)="removeExam()" />
       </div>
     </div>
 
@@ -135,13 +133,11 @@
               <span class="ep-chip is-small">{{ kindLabels[item.question.kind] ?? item.question.kind }}</span>
               <strong>{{ item.points }} т.</strong>
               @if (!exam.isPublished) {
-                <button
-                  class="ep-button ep-button-secondary"
-                  type="button"
-                  (click)="removeItem(item.questionId)"
-                >
-                  Премахване
-                </button>
+                <app-delete-button
+                  label="Премахване на въпроса"
+                  [small]="true"
+                  (press)="removeItem(item.questionId)"
+                />
               }
             </div>
             <p class="item-text">{{ item.question.text }}</p>

@@ -138,13 +138,12 @@
             <td>{{ item.submissionCount }} / {{ item.studentCount }}</td>
             <td>{{ item.reviewedCount }}</td>
             <td class="actions">
-              <button
-                class="ep-button ep-button-secondary"
-                type="button"
-                (click)="remove(item); $event.stopPropagation()"
-              >
-                Премахване
-              </button>
+              <app-delete-button
+                label="Изтриване на домашното"
+                [small]="true"
+                (click)="$event.stopPropagation()"
+                (press)="remove(item)"
+              />
             </td>
           </tr>
         }

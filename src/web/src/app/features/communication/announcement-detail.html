@@ -63,9 +63,7 @@
           </p>
         } @else {
           <p class="remove-ask">
-            <button class="ep-button-danger" type="button" (click)="confirming.set(true)">
-              Изтриване
-            </button>
+            <app-delete-button label="Изтриване на съобщението" (press)="confirming.set(true)" />
           </p>
         }
       }
@@ -112,7 +110,11 @@
             <p class="ep-muted reply-by">
               <span>{{ reply.authorName }} · {{ reply.postedAt | date: 'd MMMM, HH:mm' }}</span>
               @if (mine(reply)) {
-                <button class="drop" type="button" (click)="removeReply(reply)">Изтриване</button>
+                <app-delete-button
+                  label="Изтриване на отговора"
+                  [small]="true"
+                  (press)="removeReply(reply)"
+                />
               }
             </p>
           </li>

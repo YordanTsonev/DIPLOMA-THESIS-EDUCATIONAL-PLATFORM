@@ -199,13 +199,11 @@
             <strong>{{ child.fullName }}</strong>
             <span class="ep-muted">{{ child.schoolClassName ?? 'без клас' }}</span>
             <span class="ep-muted">{{ child.email }}</span>
-            <button
-              class="ep-button ep-button-secondary"
-              type="button"
-              (click)="unlinkChild(child)"
-            >
-              Премахване
-            </button>
+            <app-delete-button
+              label="Премахване на детето"
+              [small]="true"
+              (press)="unlinkChild(child)"
+            />
           </li>
         }
       </ul>
