@@ -162,6 +162,28 @@ internal static class CommunicationEndpoints
             .WithName("ReplyToAnnouncement")
             .Produces<AnnouncementReplyDto>(StatusCodes.Status201Created);
 
+        group.MapPost("/{announcementId:guid}/answers", async (
+                Guid announcementId,
+                AnswerReplyRequest request,
+                ICurrentUser currentUser,
+                IDispatcher dispatcher,
+                CancellationToken cancellationToken) =>
+            {
+                if (currentUser.UserId is not { } userId)
+                {
+                    return Results.Unauthorized();
+                }
+
+                var answer = await dispatcher.SendAsync(
+                    new AnswerReplyCommand(announcementId, userId, request.StudentUserId, request.Body),
+                    cancellationToken);
+
+                return Results.Created($"/api/v1/announcements/{announcementId}/replies/{answer.Id}", answer);
+            })
+            .WithName("AnswerAnnouncementReply")
+            .RequireAuthorization(AuthorizationPolicies.TeacherOrAdmin)
+            .Produces<AnnouncementReplyDto>(StatusCodes.Status201Created);
+
         return endpoints;
     }
 }
@@ -171,3 +193,5 @@ internal sealed record PublishAnnouncementRequest(Guid? SchoolClassId, string Ti
 internal sealed record EditAnnouncementRequest(string Title, string Body);
 
 internal sealed record ReplyToAnnouncementRequest(string Body);
+
+internal sealed record AnswerReplyRequest(Guid StudentUserId, string Body);
