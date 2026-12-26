@@ -28,6 +28,7 @@ internal sealed class AnnouncementConfiguration : IEntityTypeConfiguration<Annou
             .IsRequired();
         builder.Property(announcement => announcement.PublishedAt).IsRequired();
         builder.Property(announcement => announcement.RecipientCount).IsRequired();
+        builder.Property(announcement => announcement.EditedAt);
 
         builder.HasIndex(announcement => announcement.PublishedAt);
         builder.HasIndex(announcement => announcement.SchoolClassId);

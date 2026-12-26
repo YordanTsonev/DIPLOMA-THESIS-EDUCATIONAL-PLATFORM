@@ -99,8 +99,32 @@ internal static class CommunicationEndpoints
             .WithName("PublishAnnouncement")
             .Produces<AnnouncementDto>(StatusCodes.Status201Created);
 
+        group.MapPut("/{announcementId:guid}", async (
+                Guid announcementId,
+                EditAnnouncementRequest request,
+                ICurrentUser currentUser,
+                IDispatcher dispatcher,
+                CancellationToken cancellationToken) =>
+            {
+                if (currentUser.UserId is not { } userId)
+                {
+                    return Results.Unauthorized();
+                }
+
+                var announcement = await dispatcher.SendAsync(
+                    new EditAnnouncementCommand(announcementId, userId, request.Title, request.Body),
+                    cancellationToken);
+
+                return Results.Ok(announcement);
+            })
+            .RequireAuthorization(AuthorizationPolicies.TeacherOrAdmin)
+            .WithName("EditAnnouncement")
+            .Produces<AnnouncementDto>();
+
         return endpoints;
     }
 }
 
 internal sealed record PublishAnnouncementRequest(Guid? SchoolClassId, string Title, string Body);
+
+internal sealed record EditAnnouncementRequest(string Title, string Body);

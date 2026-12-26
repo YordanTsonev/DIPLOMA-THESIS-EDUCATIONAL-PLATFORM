@@ -15,6 +15,12 @@ public sealed record PublishAnnouncementCommand(
     string Title,
     string Body) : ICommand<AnnouncementDto>;
 
+public sealed record EditAnnouncementCommand(
+    Guid AnnouncementId,
+    Guid EditorUserId,
+    string Title,
+    string Body) : ICommand<AnnouncementDto>;
+
 public sealed record ListAnnouncementsQuery(Guid CallerUserId, string CallerRole)
     : IQuery<IReadOnlyList<AnnouncementDto>>;
 
@@ -95,6 +101,30 @@ public sealed class PublishAnnouncementHandler(
             schoolClass.DisplayName,
             command.Title,
             command.Body);
+    }
+}
+
+public sealed class EditAnnouncementHandler(
+    IAnnouncementRepository repository,
+    IAnnouncementReadStore readStore) : ICommandHandler<EditAnnouncementCommand, AnnouncementDto>
+{
+    public async Task<AnnouncementDto> HandleAsync(
+        EditAnnouncementCommand command,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(command);
+
+        var announcement = await repository
+            .FindAsync(command.AnnouncementId, cancellationToken)
+            .ConfigureAwait(false)
+            ?? throw new DomainException("The announcement was not found.");
+
+        announcement.Edit(command.EditorUserId, command.Title, command.Body, DateTimeOffset.UtcNow);
+
+        await repository.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+
+        return await readStore.FindAsync(announcement.Id, cancellationToken).ConfigureAwait(false)
+            ?? throw new DomainException("The announcement was not stored.");
     }
 }
 

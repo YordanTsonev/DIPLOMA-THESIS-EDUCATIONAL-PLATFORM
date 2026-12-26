@@ -92,6 +92,10 @@ namespace EduPlatform.Modules.Communication.Infrastructure.Persistence.Migration
                         .HasColumnType("character varying(4000)")
                         .HasColumnName("body");
 
+                    b.Property<DateTimeOffset?>("EditedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("edited_at");
+
                     b.Property<DateTimeOffset>("PublishedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("published_at");

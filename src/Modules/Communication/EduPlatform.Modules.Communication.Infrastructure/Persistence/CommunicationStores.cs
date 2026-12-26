@@ -10,6 +10,13 @@ internal sealed class AnnouncementRepository(CommunicationDbContext dbContext) :
 {
     public void Add(Announcement announcement) => dbContext.Announcements.Add(announcement);
 
+    public async Task<Announcement?> FindAsync(
+        Guid announcementId,
+        CancellationToken cancellationToken = default) =>
+        await dbContext.Announcements
+            .FirstOrDefaultAsync(announcement => announcement.Id == announcementId, cancellationToken)
+            .ConfigureAwait(false);
+
     public void EnqueueNotification(
         Guid recipientUserId,
         string kind,
@@ -65,5 +72,7 @@ internal sealed class AnnouncementReadStore(CommunicationDbContext dbContext) : 
             announcement.Title,
             announcement.Body,
             announcement.PublishedAt,
+            announcement.PublishedAt.AddMinutes(Announcement.EditWindowMinutes),
+            announcement.EditedAt,
             announcement.RecipientCount));
 }

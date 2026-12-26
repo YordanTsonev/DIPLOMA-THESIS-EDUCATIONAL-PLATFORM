@@ -7,6 +7,8 @@ public interface IAnnouncementRepository
 {
     void Add(Announcement announcement);
 
+    Task<Announcement?> FindAsync(Guid announcementId, CancellationToken cancellationToken = default);
+
     void EnqueueNotification(Guid recipientUserId, string kind, string title, string? body, string? link);
 
     Task SaveChangesAsync(CancellationToken cancellationToken = default);
