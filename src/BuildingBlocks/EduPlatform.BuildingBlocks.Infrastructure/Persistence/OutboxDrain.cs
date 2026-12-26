@@ -22,6 +22,29 @@ public static class OutboxDrain
             OutboxMessage.Create(NotificationType, JsonSerializer.Serialize(payload)));
     }
 
+    public static async Task DiscardNotificationsAsync(
+        ModuleDbContext dbContext,
+        string link,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(dbContext);
+
+        var pending = await dbContext.Set<OutboxMessage>()
+            .Where(message => message.ProcessedAt == null && message.Type == NotificationType)
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+
+        var stale = pending
+            .Where(message =>
+                JsonSerializer.Deserialize<NotificationOutboxPayload>(message.Payload)?.Link == link)
+            .ToList();
+
+        if (stale.Count > 0)
+        {
+            dbContext.Set<OutboxMessage>().RemoveRange(stale);
+        }
+    }
+
     public static async Task<int> DrainAsync(
         ModuleDbContext dbContext,
         Func<NotificationOutboxPayload, CancellationToken, Task> send,

@@ -116,6 +116,14 @@ internal sealed class NotificationWriter(
         }
     }
 
+    public async Task WithdrawAsync(string link, CancellationToken cancellationToken = default)
+    {
+        await dbContext.Notifications
+            .Where(notification => notification.Link == link)
+            .ExecuteDeleteAsync(cancellationToken)
+            .ConfigureAwait(false);
+    }
+
     private static NotificationDto Describe(Notification notification) => new(
         notification.Id,
         notification.Kind.ToString(),

@@ -28,4 +28,6 @@ public interface INotificationWriter
         string? body = null,
         string? link = null,
         CancellationToken cancellationToken = default);
+
+    Task WithdrawAsync(string link, CancellationToken cancellationToken = default);
 }
