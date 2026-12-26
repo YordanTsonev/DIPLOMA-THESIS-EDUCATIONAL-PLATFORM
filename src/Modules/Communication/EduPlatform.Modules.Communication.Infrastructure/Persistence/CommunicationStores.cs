@@ -73,7 +73,7 @@ internal sealed class AnnouncementReadStore(CommunicationDbContext dbContext) : 
 
         if (onlyFromUserId is { } authorUserId)
         {
-            query = query.Where(reply => reply.AuthorUserId == authorUserId);
+            query = query.Where(reply => reply.StudentUserId == authorUserId);
         }
 
         return await query
@@ -81,6 +81,7 @@ internal sealed class AnnouncementReadStore(CommunicationDbContext dbContext) : 
             .Select(reply => new AnnouncementReplyDto(
                 reply.Id,
                 reply.AnnouncementId,
+                reply.StudentUserId,
                 reply.AuthorUserId,
                 reply.AuthorName,
                 reply.Body,

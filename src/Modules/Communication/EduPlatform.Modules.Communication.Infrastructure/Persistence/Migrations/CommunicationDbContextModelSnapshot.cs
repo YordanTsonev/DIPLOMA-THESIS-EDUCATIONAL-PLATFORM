@@ -161,14 +161,18 @@ namespace EduPlatform.Modules.Communication.Infrastructure.Persistence.Migration
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("posted_at");
 
+                    b.Property<Guid>("StudentUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("student_user_id");
+
                     b.HasKey("Id")
                         .HasName("pk_announcement_replies");
 
-                    b.HasIndex("AuthorUserId")
-                        .HasDatabaseName("ix_announcement_replies_author_user_id");
-
                     b.HasIndex("AnnouncementId", "PostedAt")
                         .HasDatabaseName("ix_announcement_replies_announcement_id_posted_at");
+
+                    b.HasIndex("AnnouncementId", "StudentUserId")
+                        .HasDatabaseName("ix_announcement_replies_announcement_id_student_user_id");
 
                     b.ToTable("announcement_replies", "communication");
                 });
