@@ -65,6 +65,10 @@ export class ShellComponent implements OnInit {
     { initialValue: this.router.url },
   );
 
+  protected readonly home = computed(() => this.navigation()[0]?.route ?? '/');
+
+  protected readonly atHome = computed(() => this.url().split('?')[0] === this.home());
+
   protected readonly section = computed(() => {
     const current = this.url().split('?')[0];
     const match = [...this.navigation()]

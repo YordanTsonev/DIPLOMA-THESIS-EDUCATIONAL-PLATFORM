@@ -50,6 +50,14 @@
 
   <div class="content">
     <header class="page-head">
+      @if (!atHome()) {
+        <a class="go-home" [routerLink]="home()" aria-label="Назад към началото" title="Назад към началото">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M15 5l-7 7 7 7" />
+          </svg>
+        </a>
+      }
+
       <p class="compact-brand">EduPlatform</p>
 
       <div class="where">
