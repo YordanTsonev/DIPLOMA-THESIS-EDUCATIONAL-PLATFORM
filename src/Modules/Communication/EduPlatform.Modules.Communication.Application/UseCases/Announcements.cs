@@ -21,6 +21,15 @@ public sealed record EditAnnouncementCommand(
     string Title,
     string Body) : ICommand<AnnouncementDto>;
 
+public sealed record ReplyToAnnouncementCommand(
+    Guid AnnouncementId,
+    Guid AuthorUserId,
+    string AuthorRole,
+    string Body) : ICommand<AnnouncementReplyDto>;
+
+public sealed record ListRepliesQuery(Guid AnnouncementId, Guid CallerUserId, string CallerRole)
+    : IQuery<IReadOnlyList<AnnouncementReplyDto>>;
+
 public sealed record ListAnnouncementsQuery(Guid CallerUserId, string CallerRole)
     : IQuery<IReadOnlyList<AnnouncementDto>>;
 
@@ -128,6 +137,75 @@ public sealed class EditAnnouncementHandler(
     }
 }
 
+public sealed class ReplyToAnnouncementHandler(
+    IAnnouncementRepository repository,
+    IAnnouncementReadStore readStore,
+    IUserDirectory users) : ICommandHandler<ReplyToAnnouncementCommand, AnnouncementReplyDto>
+{
+    public async Task<AnnouncementReplyDto> HandleAsync(
+        ReplyToAnnouncementCommand command,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(command);
+
+        if (!Audiences.MayReply(command.AuthorRole))
+        {
+            throw new ForbiddenException("Only a student may reply to an announcement.");
+        }
+
+        var announcement = await repository
+            .FindAsync(command.AnnouncementId, cancellationToken)
+            .ConfigureAwait(false)
+            ?? throw new DomainException("The announcement was not found.");
+
+        var author = await users.FindByIdAsync(command.AuthorUserId, cancellationToken).ConfigureAwait(false)
+            ?? throw new DomainException("The author was not found.");
+
+        var reply = announcement.Reply(command.AuthorUserId, author.FullName, command.Body);
+
+        repository.EnqueueNotification(
+            announcement.AuthorUserId,
+            "Announcement",
+            $"Отговор на „{announcement.Title}“",
+            $"{author.FullName} · {Audiences.Describe(announcement)}",
+            $"/announcements/{announcement.Id}");
+
+        await repository.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+
+        var replies = await readStore
+            .ListRepliesAsync(announcement.Id, command.AuthorUserId, cancellationToken)
+            .ConfigureAwait(false);
+
+        return replies.First(item => item.Id == reply.Id);
+    }
+}
+
+public sealed class ListRepliesHandler(
+    IAnnouncementReadStore readStore) : IQueryHandler<ListRepliesQuery, IReadOnlyList<AnnouncementReplyDto>>
+{
+    public async Task<IReadOnlyList<AnnouncementReplyDto>> HandleAsync(
+        ListRepliesQuery query,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(query);
+
+        var announcement = await readStore
+            .FindAsync(query.AnnouncementId, cancellationToken)
+            .ConfigureAwait(false)
+            ?? throw new DomainException("The announcement was not found.");
+
+        var seesEveryone = announcement.AuthorUserId == query.CallerUserId
+            || string.Equals(query.CallerRole, "Admin", StringComparison.Ordinal);
+
+        return await readStore
+            .ListRepliesAsync(
+                query.AnnouncementId,
+                seesEveryone ? null : query.CallerUserId,
+                cancellationToken)
+            .ConfigureAwait(false);
+    }
+}
+
 public sealed class ListAnnouncementsHandler(
     IAnnouncementReadStore readStore,
     ISchoolDirectory directory) : IQueryHandler<ListAnnouncementsQuery, IReadOnlyList<AnnouncementDto>>
@@ -209,6 +287,8 @@ internal static class Audiences
     internal static bool MayPublish(string role) =>
         string.Equals(role, "Admin", StringComparison.Ordinal)
         || string.Equals(role, "Teacher", StringComparison.Ordinal);
+
+    internal static bool MayReply(string role) => string.Equals(role, "Student", StringComparison.Ordinal);
 
     internal static string Describe(Announcement announcement) =>
         announcement.SchoolClassName ?? "До цялото училище";

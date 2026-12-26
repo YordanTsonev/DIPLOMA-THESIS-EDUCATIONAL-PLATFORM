@@ -15,3 +15,11 @@ public sealed record AnnouncementDto(
     int RecipientCount);
 
 public sealed record AnnouncementTargetDto(Guid SchoolClassId, string DisplayName);
+
+public sealed record AnnouncementReplyDto(
+    Guid Id,
+    Guid AnnouncementId,
+    Guid AuthorUserId,
+    string AuthorName,
+    string Body,
+    DateTimeOffset PostedAt);

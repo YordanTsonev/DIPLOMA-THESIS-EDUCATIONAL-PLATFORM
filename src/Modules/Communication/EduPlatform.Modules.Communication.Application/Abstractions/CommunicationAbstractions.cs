@@ -18,6 +18,11 @@ public interface IAnnouncementReadStore
 {
     Task<AnnouncementDto?> FindAsync(Guid announcementId, CancellationToken cancellationToken = default);
 
+    Task<IReadOnlyList<AnnouncementReplyDto>> ListRepliesAsync(
+        Guid announcementId,
+        Guid? onlyFromUserId,
+        CancellationToken cancellationToken = default);
+
     Task<IReadOnlyList<AnnouncementDto>> ListAsync(
         IReadOnlyCollection<Guid> schoolClassIds,
         bool everything,
