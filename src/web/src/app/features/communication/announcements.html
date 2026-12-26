@@ -1,0 +1,76 @@
+<header class="head">
+  <div>
+    <h1 class="ep-page-title">Съобщения</h1>
+    <p class="ep-muted">Обявите от учителите и ръководството на училището.</p>
+  </div>
+
+  @if (mayPublish()) {
+    <button class="ep-button" type="button" (click)="toggle()">
+      {{ composing() ? 'Отказ' : 'Ново съобщение' }}
+    </button>
+  }
+</header>
+
+@if (error(); as message) {
+  <p class="ep-alert is-error">{{ message }}</p>
+}
+
+@if (flash(); as message) {
+  <p class="ep-flash">{{ message }}</p>
+}
+
+@if (composing()) {
+  <form class="ep-card compose" [formGroup]="form" (ngSubmit)="publish()">
+    <label class="ep-field">
+      <span>До кого</span>
+      <select formControlName="target">
+        <option [value]="school">Цялото училище</option>
+        @for (target of targets(); track target.schoolClassId) {
+          <option [value]="target.schoolClassId">{{ target.displayName }}</option>
+        }
+      </select>
+    </label>
+
+    <label class="ep-field">
+      <span>Заглавие</span>
+      <input type="text" formControlName="title" maxlength="160" placeholder="Родителска среща" />
+    </label>
+
+    <label class="ep-field full">
+      <span>Съобщение</span>
+      <textarea formControlName="body" rows="5" maxlength="4000"></textarea>
+    </label>
+
+    <button class="ep-button full" type="submit" [disabled]="saving()">
+      {{ saving() ? 'Изпраща се…' : 'Изпращане' }}
+    </button>
+  </form>
+}
+
+@if (loading()) {
+  <p class="ep-card is-busy ep-muted">Зарежда се…</p>
+} @else if (announcements().length === 0) {
+  <p class="ep-card ep-muted">Още няма съобщения.</p>
+} @else {
+  <ul class="feed">
+    @for (announcement of announcements(); track announcement.id) {
+      <li class="ep-card note">
+        <div class="note-head">
+          <h2>{{ announcement.title }}</h2>
+          <span class="ep-chip" [class.is-ok]="announcement.schoolClassId === null">
+            {{ audience(announcement) }}
+          </span>
+        </div>
+
+        <p class="body">{{ announcement.body }}</p>
+
+        <p class="ep-muted by">
+          {{ announcement.authorName }} · {{ announcement.publishedAt | date: 'd MMMM, HH:mm' }}
+          @if (mayPublish()) {
+            · {{ announcement.recipientCount }} получатели
+          }
+        </p>
+      </li>
+    }
+  </ul>
+}

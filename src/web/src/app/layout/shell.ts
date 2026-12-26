@@ -79,6 +79,10 @@ export class ShellComponent implements OnInit {
       return match.label;
     }
 
+    if (current.startsWith('/announcements')) {
+      return 'Съобщения';
+    }
+
     return current.startsWith('/settings') ? 'Настройки' : '';
   });
 
@@ -187,6 +191,7 @@ const NAVIGATION: Readonly<Record<UserRole, readonly NavItem[]>> = {
     { label: 'Тестове', route: '/student/exams', icon: '◷' },
     { label: 'Оценки', route: '/student/grades', icon: '★' },
     { label: 'Моето място', route: '/student/standing', icon: '◮' },
+    { label: 'Съобщения', route: '/announcements', icon: '✉' },
   ],
   [UserRole.Teacher]: [
     { label: 'Начало', route: '/teacher', icon: '◆' },
@@ -198,12 +203,14 @@ const NAVIGATION: Readonly<Record<UserRole, readonly NavItem[]>> = {
     { label: 'Тестове', route: '/teacher/exams', icon: '◷' },
     { label: 'Дневник', route: '/teacher/gradebook', icon: '★' },
     { label: 'Моят клас', route: '/teacher/homeroom', icon: '◍' },
+    { label: 'Съобщения', route: '/announcements', icon: '✉' },
   ],
   [UserRole.Parent]: [
     { label: 'Начало', route: '/parent', icon: '◆' },
     { label: 'Моите деца', route: '/parent/children', icon: '◍' },
     { label: 'Материали', route: '/parent/materials', icon: '▣' },
     { label: 'Календар', route: '/parent/calendar', icon: '▤' },
+    { label: 'Съобщения', route: '/announcements', icon: '✉' },
   ],
   [UserRole.Admin]: [
     { label: 'Начало', route: '/admin', icon: '◆' },
@@ -213,5 +220,6 @@ const NAVIGATION: Readonly<Record<UserRole, readonly NavItem[]>> = {
     { label: 'Срокове', route: '/admin/academic-years', icon: '◳' },
     { label: 'Календар', route: '/admin/calendar', icon: '▤' },
     { label: 'Състояние', route: '/admin/system', icon: '◷' },
+    { label: 'Съобщения', route: '/announcements', icon: '✉' },
   ],
 };

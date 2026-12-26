@@ -1,0 +1,74 @@
+:host {
+  display: grid;
+  gap: 18px;
+}
+
+.head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.compose {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  padding: 18px;
+}
+
+.compose .full {
+  grid-column: 1 / -1;
+}
+
+.compose textarea {
+  resize: vertical;
+  font: inherit;
+}
+
+.feed {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.note {
+  display: grid;
+  gap: 10px;
+  padding: 18px;
+}
+
+.note-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.note-head h2 {
+  margin: 0;
+  font-family: var(--ep-serif);
+  font-size: 1.125rem;
+  color: var(--ep-ink);
+}
+
+.body {
+  margin: 0;
+  white-space: pre-wrap;
+  line-height: 1.6;
+}
+
+.by {
+  margin: 0;
+  font-size: 0.8125rem;
+}
+
+@media (max-width: 720px) {
+  .compose {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
