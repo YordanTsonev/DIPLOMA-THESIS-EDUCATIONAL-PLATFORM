@@ -482,6 +482,21 @@ internal sealed class ReviewSubmissionHandler(
             submission.AttachGrade(grade.Id);
         }
 
+        var lesson = await school
+            .FindAssignmentAsync(assignment.TeachingAssignmentId, cancellationToken)
+            .ConfigureAwait(false);
+
+        repository.EnqueueNotification(
+            submission.StudentUserId,
+            "Homework",
+            submission.Mark is { } given
+                ? $"Проверено домашно по {lesson?.SubjectName}"
+                : $"Коментар по домашното по {lesson?.SubjectName}",
+            submission.Mark is { } value
+                ? $"{assignment.Title} · оценка {value:0.##}"
+                : $"{assignment.Title} · {Shorten(submission.Feedback)}",
+            "/student/homework");
+
         await repository.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
 
         if (superseded is { } old)
@@ -491,6 +506,18 @@ internal sealed class ReviewSubmissionHandler(
 
         return await store.FindSubmissionAsync(submission.Id, cancellationToken).ConfigureAwait(false)
             ?? throw new DomainException("The submission could not be read back.");
+    }
+
+    private static string Shorten(string? feedback)
+    {
+        var text = feedback?.Trim();
+
+        if (string.IsNullOrEmpty(text))
+        {
+            return "вижте бележката";
+        }
+
+        return text.Length <= 80 ? text : string.Concat(text.AsSpan(0, 79), "…");
     }
 }
 
