@@ -7,11 +7,11 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
   imports: [DatePipe, DecimalPipe],
   template: `
     <span class="holder">
-      <span class="ep-mark" [attr.data-band]="band()" [title]="reason()">
+      <span class="ep-mark" [attr.data-band]="band()" [title]="hint()">
         {{ value() | number: '1.0-2' }}
       </span>
       @if (givenAt()) {
-        <span class="when">{{ givenAt() | date: 'dd.MM.yy' }}</span>
+        <span class="when" [title]="hint()">{{ givenAt() | date: 'dd.MM' }}</span>
       }
     </span>
   `,
@@ -34,6 +34,16 @@ export class GradeMarkComponent {
   readonly value = input.required<number>();
   readonly givenAt = input<string | null>(null);
   readonly reason = input('');
+
+  protected readonly hint = computed(() => {
+    const parts = [this.reason(), this.given()].filter((part) => part !== '');
+    return parts.join(' · ');
+  });
+
+  private readonly given = computed(() => {
+    const moment = this.givenAt();
+    return moment === null ? '' : new Date(moment).toLocaleDateString('bg-BG');
+  });
 
   protected readonly band = computed(() => {
     const value = this.value();

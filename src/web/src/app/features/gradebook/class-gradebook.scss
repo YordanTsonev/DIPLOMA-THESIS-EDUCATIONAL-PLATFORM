@@ -110,8 +110,12 @@ h3 {
 }
 
 .terms-table .marks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px 10px;
   border-left: 1px solid var(--ep-line);
-  min-width: 128px;
+  min-width: 190px;
 }
 
 .terms-table .summary {
