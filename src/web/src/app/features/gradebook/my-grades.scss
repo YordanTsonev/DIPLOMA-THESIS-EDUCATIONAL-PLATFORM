@@ -57,6 +57,9 @@
 }
 
 .terms-table .marks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px 8px;
   border-left: 1px solid var(--ep-line);
   min-width: 128px;
 }

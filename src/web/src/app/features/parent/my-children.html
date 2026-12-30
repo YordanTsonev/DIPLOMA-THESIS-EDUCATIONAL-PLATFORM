@@ -67,7 +67,7 @@
             @for (subject of data.subjects; track subject.teachingAssignmentId) {
               <tr>
                 <td>{{ subject.subjectName }}</td>
-                <td>
+                <td class="marks">
                   @if (subject.grades.length === 0) {
                     <span class="ep-muted">няма</span>
                   } @else {

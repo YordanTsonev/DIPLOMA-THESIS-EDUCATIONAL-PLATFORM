@@ -46,6 +46,12 @@
   font-variant-numeric: tabular-nums;
 }
 
+.marks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px 8px;
+}
+
 .note-row td {
   padding: 0 0 10px;
   border-top: 0;
