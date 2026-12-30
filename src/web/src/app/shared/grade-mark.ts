@@ -1,49 +1,38 @@
-import { DatePipe, DecimalPipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { DecimalPipe } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 
 @Component({
   selector: 'app-grade-mark',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DatePipe, DecimalPipe],
+  imports: [DecimalPipe],
   template: `
-    <span class="holder">
-      <span class="ep-mark" [attr.data-band]="band()" [title]="hint()">
-        {{ value() | number: '1.0-2' }}
-      </span>
-      @if (givenAt()) {
-        <span class="when" [title]="hint()">{{ givenAt() | date: 'dd.MM' }}</span>
-      }
-    </span>
+    <button
+      class="ep-mark"
+      type="button"
+      [attr.data-band]="band()"
+      [class.is-open]="open()"
+      [attr.aria-expanded]="open()"
+      (click)="pick.emit($event)"
+    >
+      {{ value() | number: '1.0-2' }}
+    </button>
   `,
   styles: `
-    .holder {
-      display: inline-flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2px;
+    :host { display: inline-flex; }
+    .ep-mark {
+      font: inherit;
+      cursor: pointer;
+      border: 1px solid transparent;
     }
-    .when {
-      font-size: 0.68rem;
-      line-height: 1;
-      color: var(--ep-muted);
-      white-space: nowrap;
-    }
+    .ep-mark:hover { filter: brightness(1.12); }
+    .ep-mark.is-open { border-color: var(--ep-ink); }
   `,
 })
 export class GradeMarkComponent {
   readonly value = input.required<number>();
-  readonly givenAt = input<string | null>(null);
-  readonly reason = input('');
+  readonly open = input(false);
 
-  protected readonly hint = computed(() => {
-    const parts = [this.reason(), this.given()].filter((part) => part !== '');
-    return parts.join(' · ');
-  });
-
-  private readonly given = computed(() => {
-    const moment = this.givenAt();
-    return moment === null ? '' : new Date(moment).toLocaleDateString('bg-BG');
-  });
+  readonly pick = output<MouseEvent>();
 
   protected readonly band = computed(() => {
     const value = this.value();
