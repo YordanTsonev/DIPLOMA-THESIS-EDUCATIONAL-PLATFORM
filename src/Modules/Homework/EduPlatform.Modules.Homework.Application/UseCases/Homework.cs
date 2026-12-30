@@ -415,6 +415,56 @@ internal sealed class SubmitHomeworkHandler(
     }
 }
 
+public sealed record WithdrawSubmissionCommand(Guid AssignmentId, Guid StudentUserId) : ICommand;
+
+internal sealed class WithdrawSubmissionValidator : AbstractValidator<WithdrawSubmissionCommand>
+{
+    public WithdrawSubmissionValidator()
+    {
+        RuleFor(command => command.AssignmentId).NotEmpty();
+        RuleFor(command => command.StudentUserId).NotEmpty();
+    }
+}
+
+internal sealed class WithdrawSubmissionHandler(
+    IHomeworkRepository repository,
+    IFileStorage storage,
+    ILogger<WithdrawSubmissionHandler> logger) : CommandHandler<WithdrawSubmissionCommand>
+{
+    protected override async Task HandleCoreAsync(
+        WithdrawSubmissionCommand command,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(command);
+
+        var assignment = await repository.FindAssignmentAsync(command.AssignmentId, cancellationToken)
+            .ConfigureAwait(false)
+            ?? throw new DomainException("Homework assignment not found.");
+
+        var submission = await repository
+            .FindSubmissionOfStudentAsync(command.AssignmentId, command.StudentUserId, cancellationToken)
+            .ConfigureAwait(false)
+            ?? throw new DomainException("You have not handed in this homework.");
+
+        if (submission.IsReviewed)
+        {
+            throw new DomainException("The teacher has already checked this homework.");
+        }
+
+        if (DateOnly.FromDateTime(DateTime.UtcNow) > assignment.DueOn)
+        {
+            throw new DomainException("The deadline has passed.");
+        }
+
+        var stored = submission.DetachFile();
+
+        repository.RemoveSubmission(submission);
+        await repository.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+
+        await OrphanFiles.DiscardAsync(storage, logger, stored, cancellationToken).ConfigureAwait(false);
+    }
+}
+
 public sealed record ReviewSubmissionCommand(
     Guid SubmissionId,
     decimal? Mark,

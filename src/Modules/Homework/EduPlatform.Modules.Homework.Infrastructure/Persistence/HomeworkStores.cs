@@ -31,6 +31,8 @@ internal sealed class HomeworkRepository(HomeworkDbContext dbContext) : IHomewor
 
     public void AddSubmission(Submission submission) => dbContext.Submissions.Add(submission);
 
+    public void RemoveSubmission(Submission submission) => dbContext.Submissions.Remove(submission);
+
     public void EnqueueNotification(
         Guid recipientUserId,
         string kind,
