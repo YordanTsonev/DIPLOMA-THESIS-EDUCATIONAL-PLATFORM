@@ -34,9 +34,9 @@
               <th scope="col" rowspan="2">Отсъствия</th>
             </tr>
             <tr>
-              <th scope="col">Текущи</th>
+              <th scope="col" class="term-start">Текущи</th>
               <th scope="col">Срочна</th>
-              <th scope="col">Текущи</th>
+              <th scope="col" class="term-start">Текущи</th>
               <th scope="col">Срочна</th>
             </tr>
           </thead>
@@ -72,7 +72,7 @@
                   </td>
                 }
 
-                <td class="summary">
+                <td class="summary year-head">
                   @if (subject.annualGrade; as mark) {
                     <app-grade-mark
                       [value]="mark.value"
