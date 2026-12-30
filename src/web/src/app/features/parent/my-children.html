@@ -72,13 +72,11 @@
                     <span class="ep-muted">няма</span>
                   } @else {
                     @for (grade of subject.grades; track grade.id) {
-                      <span
-                        class="ep-mark"
-                        [attr.data-band]="band(grade.value)"
-                        [attr.title]="reasonLabels[grade.reason] ?? grade.reason"
-                      >
-                        {{ grade.value | number: '1.0-2' }}
-                      </span>
+                      <app-grade-mark
+                        [value]="grade.value"
+                        [givenAt]="grade.givenAt"
+                        [reason]="reasonLabels[grade.reason] ?? grade.reason"
+                      />
                     }
                   }
                 </td>

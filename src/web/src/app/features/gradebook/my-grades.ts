@@ -1,5 +1,6 @@
 import { DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import { GradeMarkComponent } from '../../shared/grade-mark';
 import { Router } from '@angular/router';
 import { describeError } from '../../core/auth/problem-details';
 import {
@@ -11,7 +12,7 @@ import {
 @Component({
   selector: 'app-my-grades',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DecimalPipe],
+  imports: [GradeMarkComponent, DecimalPipe],
   styleUrl: './my-grades.scss',
   templateUrl: './my-grades.html',
 })

@@ -1,5 +1,6 @@
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import { GradeMarkComponent } from '../../shared/grade-mark';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { describeError } from '../../core/auth/problem-details';
@@ -10,7 +11,7 @@ import { Child, GuardiansService } from '../../core/school/guardians.service';
 @Component({
   selector: 'app-my-children',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DatePipe, DecimalPipe],
+  imports: [GradeMarkComponent, DatePipe, DecimalPipe],
   styleUrl: './my-children.scss',
   templateUrl: './my-children.html',
 })

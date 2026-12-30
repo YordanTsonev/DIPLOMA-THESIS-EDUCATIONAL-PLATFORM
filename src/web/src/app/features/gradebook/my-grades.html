@@ -51,17 +51,17 @@
                       <span class="ep-muted">—</span>
                     } @else {
                       @for (grade of term.currentGrades; track grade.id) {
-                        <span class="ep-mark" [attr.data-band]="band(grade.value)">
-                          {{ grade.value | number: '1.0-2' }}
-                        </span>
+                        <app-grade-mark
+                          [value]="grade.value"
+                          [givenAt]="grade.givenAt"
+                          [reason]="grade.reason"
+                        />
                       }
                     }
                   </td>
                   <td class="summary">
                     @if (term.termGrade; as mark) {
-                      <span class="ep-mark" [attr.data-band]="band(mark.value)">
-                        {{ mark.value | number: '1.0-2' }}
-                      </span>
+                      <app-grade-mark [value]="mark.value" [givenAt]="mark.givenAt" [reason]="mark.reason" />
                     } @else {
                       <span class="ep-muted">—</span>
                     }
@@ -70,9 +70,7 @@
 
                 <td class="summary">
                   @if (subject.annualGrade; as mark) {
-                    <span class="ep-mark" [attr.data-band]="band(mark.value)">
-                      {{ mark.value | number: '1.0-2' }}
-                    </span>
+                    <app-grade-mark [value]="mark.value" [givenAt]="mark.givenAt" [reason]="mark.reason" />
                   } @else {
                     <span class="ep-muted">—</span>
                   }
