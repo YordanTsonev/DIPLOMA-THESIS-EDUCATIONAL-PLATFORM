@@ -37,6 +37,11 @@ namespace EduPlatform.Modules.Assessment.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("exam_id");
 
+                    b.Property<string>("Feedback")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("feedback");
+
                     b.Property<Guid?>("GradeId")
                         .HasColumnType("uuid")
                         .HasColumnName("grade_id");

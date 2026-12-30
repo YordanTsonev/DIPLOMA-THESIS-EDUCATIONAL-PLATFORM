@@ -83,6 +83,7 @@ public sealed record AttemptDto(
     bool IsFullyScored,
     bool IsReleased,
     Guid? GradeId,
+    string? Feedback,
     IReadOnlyList<AttemptAnswerDto> Answers);
 
 public sealed record ExamRosterRowDto(
@@ -104,7 +105,8 @@ public sealed record StudentExamDto(
     bool IsSubmitted,
     int? Score,
     decimal? Mark,
-    bool IsReleased);
+    bool IsReleased,
+    string? Feedback);
 
 public sealed record ExamSummaryDto(
     Guid Id,
@@ -158,4 +160,5 @@ public sealed record AttemptReviewDto(
     int MaxScore,
     decimal Mark,
     DateTimeOffset ReleasedAt,
+    string? Feedback,
     IReadOnlyList<ReviewedAnswerDto> Answers);

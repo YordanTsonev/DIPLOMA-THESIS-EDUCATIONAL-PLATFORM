@@ -232,7 +232,8 @@ internal sealed class AssessmentReadStore(
                 attempt?.IsSubmitted ?? false,
                 attempt?.IsReleased == true ? attempt.Score : null,
                 attempt?.IsReleased == true ? attempt.Mark : null,
-                attempt?.IsReleased ?? false));
+                attempt?.IsReleased ?? false,
+                attempt?.Feedback));
         }
 
         return result;
@@ -378,6 +379,7 @@ internal sealed class AssessmentReadStore(
             attempt.IsFullyScored,
             attempt.IsReleased,
             attempt.GradeId,
+            attempt.Feedback,
             answers);
     }
 

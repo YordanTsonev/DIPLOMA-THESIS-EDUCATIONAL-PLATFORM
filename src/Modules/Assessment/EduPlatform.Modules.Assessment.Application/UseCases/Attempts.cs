@@ -4,7 +4,9 @@ using EduPlatform.Modules.Assessment.Application.Abstractions;
 using EduPlatform.Modules.Assessment.Contracts;
 using EduPlatform.Modules.Assessment.Domain;
 using EduPlatform.Modules.Gradebook.Contracts;
+using EduPlatform.Modules.Notifications.Contracts;
 using EduPlatform.Modules.SchoolStructure.Contracts;
+using FluentValidation;
 
 namespace EduPlatform.Modules.Assessment.Application.UseCases;
 
@@ -235,6 +237,59 @@ internal sealed class ReviewAnswerHandler(
 
         attempt.Review(command.QuestionId, command.Points, command.Feedback);
         await repository.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+
+        return await store.FindAttemptAsync(attempt.Id, cancellationToken).ConfigureAwait(false)
+            ?? throw new DomainException("The attempt could not be read back.");
+    }
+}
+
+public sealed record CommentAttemptCommand(Guid AttemptId, string? Feedback, Guid TeacherUserId)
+    : ICommand<AttemptDto>;
+
+internal sealed class CommentAttemptValidator : AbstractValidator<CommentAttemptCommand>
+{
+    public CommentAttemptValidator()
+    {
+        RuleFor(command => command.AttemptId).NotEmpty();
+        RuleFor(command => command.Feedback).MaximumLength(Attempt.MaxFeedbackLength);
+    }
+}
+
+internal sealed class CommentAttemptHandler(
+    IAssessmentRepository repository,
+    IAssessmentReadStore store,
+    ISchoolDirectory school,
+    INotificationWriter notifications) : ICommandHandler<CommentAttemptCommand, AttemptDto>
+{
+    public async Task<AttemptDto> HandleAsync(CommentAttemptCommand command, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(command);
+
+        var attempt = await repository.FindAttemptAsync(command.AttemptId, cancellationToken)
+            .ConfigureAwait(false)
+            ?? throw new DomainException("Attempt not found.");
+
+        var exam = await repository.FindExamAsync(attempt.ExamId, cancellationToken).ConfigureAwait(false)
+            ?? throw new DomainException("Test not found.");
+
+        await ListExamsHandler
+            .EnsureTeachesAsync(school, command.TeacherUserId, exam.TeachingAssignmentId, cancellationToken)
+            .ConfigureAwait(false);
+
+        attempt.Comment(command.Feedback);
+        await repository.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+
+        if (attempt.Feedback is { } note)
+        {
+            await notifications.SendAsync(
+                    attempt.StudentUserId,
+                    "Exam",
+                    $"Коментар по теста „{exam.Title}“",
+                    note.Length <= 80 ? note : string.Concat(note.AsSpan(0, 79), "…"),
+                    "/student/exams",
+                    cancellationToken)
+                .ConfigureAwait(false);
+        }
 
         return await store.FindAttemptAsync(attempt.Id, cancellationToken).ConfigureAwait(false)
             ?? throw new DomainException("The attempt could not be read back.");
@@ -558,6 +613,7 @@ internal sealed class GetMyResultHandler(
             attempt.MaxScore,
             attempt.Mark!.Value,
             attempt.ReleasedAt!.Value,
+            attempt.Feedback,
             answers);
     }
 }
