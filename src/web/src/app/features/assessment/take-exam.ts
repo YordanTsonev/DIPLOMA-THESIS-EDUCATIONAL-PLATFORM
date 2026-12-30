@@ -1,3 +1,4 @@
+import { ConfirmButtonComponent } from '../../shared/confirm-button';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -22,6 +23,7 @@ const FINAL_SAVE_AT_SECONDS = 5;
 @Component({
   selector: 'app-take-exam',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [ConfirmButtonComponent],
   styleUrl: './take-exam.scss',
   templateUrl: './take-exam.html',
 })

@@ -176,7 +176,7 @@
         }
       </div>
     } @else if (!selected()?.submission?.reviewedAt) {
-      <form [formGroup]="submitForm" (ngSubmit)="submit()" novalidate>
+      <form [formGroup]="submitForm" novalidate>
         <div class="ep-field">
           <label for="text">Вашият отговор</label>
           <textarea id="text" rows="8" formControlName="text" maxlength="8000"></textarea>
@@ -191,9 +191,19 @@
             <input id="file" type="file" (change)="pick($event)" />
           </div>
         </div>
-        <button class="ep-button" type="submit" [disabled]="busy()">
-          {{ item.submission ? 'Презаписване' : 'Предаване' }}
-        </button>
+        <app-confirm-button
+          [label]="item.submission ? 'Презаписване' : 'Предаване'"
+          [question]="
+            item.submission
+              ? 'Сигурни ли сте, че искате да презапишете предаденото домашно „' +
+                item.title +
+                '“?'
+              : 'Сигурни ли сте, че искате да предадете домашното „' + item.title + '“?'
+          "
+          note="След предаване няма да можете да го променяте, щом учителят го провери."
+          [disabled]="busy()"
+          (press)="submit()"
+        />
       </form>
     }
   </section>

@@ -39,3 +39,13 @@
   text-align: right;
   white-space: nowrap;
 }
+
+.note {
+  display: block;
+  margin-top: 6px;
+  padding-left: 9px;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--ep-text);
+  border-left: 3px solid var(--ep-brass);
+}

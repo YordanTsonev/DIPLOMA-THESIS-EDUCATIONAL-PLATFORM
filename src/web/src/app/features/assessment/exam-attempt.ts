@@ -39,6 +39,10 @@ export class ExamAttemptComponent implements OnInit {
     feedback: ['', Validators.maxLength(1000)],
   });
 
+  protected readonly noteForm = this.formBuilder.nonNullable.group({
+    feedback: ['', Validators.maxLength(1000)],
+  });
+
   protected readonly releaseForm = this.formBuilder.nonNullable.group({
     attemptId: [''],
     mark: [0, [Validators.required, Validators.min(2), Validators.max(6)]],
@@ -56,6 +60,7 @@ export class ExamAttemptComponent implements OnInit {
       }
 
       this.attempt.set(current);
+      this.noteForm.setValue({ feedback: current.feedback ?? '' });
     } catch (error) {
       this.error.set(describeError(error));
     }
@@ -95,6 +100,27 @@ export class ExamAttemptComponent implements OnInit {
       this.attempt.set(updated);
       this.reviewForm.reset({ questionId: '', points: 0, feedback: '' });
       this.flash('Отговорът е оценен.');
+    } catch (error) {
+      this.error.set(describeError(error));
+    } finally {
+      this.busy.set(false);
+    }
+  }
+
+  protected async comment(): Promise<void> {
+    if (this.busy()) {
+      return;
+    }
+
+    this.busy.set(true);
+    this.error.set(null);
+
+    try {
+      const { feedback } = this.noteForm.getRawValue();
+      const saved = await this.assessment.comment(this.attemptId(), feedback.trim() || null);
+
+      this.attempt.set(saved);
+      this.flash(saved.feedback ? 'Бележката е изпратена на ученика.' : 'Бележката е премахната.');
     } catch (error) {
       this.error.set(describeError(error));
     } finally {

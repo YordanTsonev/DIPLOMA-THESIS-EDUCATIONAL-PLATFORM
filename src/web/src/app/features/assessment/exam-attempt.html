@@ -39,6 +39,22 @@
       }
     </p>
 
+    <form class="note-form" [formGroup]="noteForm" (ngSubmit)="comment()" novalidate>
+      <div class="ep-field">
+        <label for="note">Бележка към ученика</label>
+        <textarea
+          id="note"
+          rows="3"
+          formControlName="feedback"
+          maxlength="1000"
+          placeholder="Съвет или поправка, без да слагате оценка."
+        ></textarea>
+      </div>
+      <button class="ep-button ep-button-secondary" type="submit" [disabled]="busy()">
+        Изпращане на бележката
+      </button>
+    </form>
+
     <ul class="answer-list">
       @for (answer of attempt.answers; track answer.questionId) {
         <li>

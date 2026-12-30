@@ -1,3 +1,4 @@
+import { ConfirmButtonComponent } from '../../shared/confirm-button';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -15,7 +16,7 @@ import { HomeworkService, StudentAssignment } from '../../core/homework/homework
 @Component({
   selector: 'app-my-homework',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, DatePipe, DecimalPipe],
+  imports: [ConfirmButtonComponent, ReactiveFormsModule, DatePipe, DecimalPipe],
   styleUrl: './my-homework.scss',
   templateUrl: './my-homework.html',
 })

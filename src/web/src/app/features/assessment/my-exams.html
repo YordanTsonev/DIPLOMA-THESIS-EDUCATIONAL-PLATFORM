@@ -44,6 +44,9 @@
               <td>
                 <span class="title">{{ exam.title }}</span>
                 <span class="subject ep-muted">{{ exam.subjectName }}</span>
+                @if (exam.feedback) {
+                  <span class="note">{{ exam.feedback }}</span>
+                }
               </td>
               <td class="numeric">{{ exam.durationMinutes }} мин</td>
               <td class="numeric">{{ exam.questionCount }}</td>
