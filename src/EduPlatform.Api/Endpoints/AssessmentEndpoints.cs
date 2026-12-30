@@ -392,6 +392,25 @@ internal static class AssessmentEndpoints
             .WithName("ReviewAttemptAnswer")
             .Produces<AttemptDto>();
 
+        group.MapPut("/{id:guid}/comment", async (
+                Guid id,
+                CommentAttemptRequest request,
+                ICurrentUser currentUser,
+                IDispatcher dispatcher,
+                CancellationToken cancellationToken) =>
+            {
+                if (currentUser.UserId is not { } userId)
+                {
+                    return Results.Unauthorized();
+                }
+
+                return Results.Ok(await dispatcher.SendAsync(
+                    new CommentAttemptCommand(id, request.Feedback, userId), cancellationToken));
+            })
+            .RequireAuthorization(AuthorizationPolicies.TeacherOrAdmin)
+            .WithName("CommentAttempt")
+            .Produces<AttemptDto>();
+
         group.MapPut("/{id:guid}/release", async (
                 Guid id,
                 ReleaseAttemptRequest request,
@@ -446,3 +465,5 @@ internal sealed record SaveAnswersRequest(IReadOnlyList<AnswerInput>? Answers);
 internal sealed record ReviewAnswerRequest(Guid QuestionId, int Points, string? Feedback);
 
 internal sealed record ReleaseAttemptRequest(decimal? Mark);
+
+internal sealed record CommentAttemptRequest(string? Feedback);
