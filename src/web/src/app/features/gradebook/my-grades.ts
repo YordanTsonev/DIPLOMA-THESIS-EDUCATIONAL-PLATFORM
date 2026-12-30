@@ -1,9 +1,11 @@
 import { DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { GradeMarkComponent } from '../../shared/grade-mark';
+import { GradeNoteComponent } from '../../shared/grade-note';
 import { Router } from '@angular/router';
 import { describeError } from '../../core/auth/problem-details';
 import {
+  Grade,
   GradebookService,
   StudentReport,
   SubjectPerformance,
@@ -12,7 +14,7 @@ import {
 @Component({
   selector: 'app-my-grades',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [GradeMarkComponent, DecimalPipe],
+  imports: [GradeMarkComponent, GradeNoteComponent, DecimalPipe],
   styleUrl: './my-grades.scss',
   templateUrl: './my-grades.html',
 })
@@ -23,6 +25,7 @@ export class MyGradesComponent implements OnInit {
   protected readonly report = signal<StudentReport | null>(null);
   protected readonly loading = signal(false);
   protected readonly error = signal<string | null>(null);
+  protected readonly picked = signal<Grade | null>(null);
 
   async ngOnInit(): Promise<void> {
     this.loading.set(true);
@@ -34,6 +37,26 @@ export class MyGradesComponent implements OnInit {
     } finally {
       this.loading.set(false);
     }
+  }
+
+  protected show(grade: Grade, event: Event): void {
+    event.stopPropagation();
+    this.picked.set(this.picked()?.id === grade.id ? null : grade);
+  }
+
+  protected pickedIn(subject: SubjectPerformance): Grade | null {
+    const grade = this.picked();
+
+    if (grade === null) {
+      return null;
+    }
+
+    const all = [
+      ...subject.terms.flatMap((term) => [...term.currentGrades, term.termGrade]),
+      subject.annualGrade,
+    ];
+
+    return all.some((item) => item?.id === grade.id) ? grade : null;
   }
 
   protected band(value: number): string {

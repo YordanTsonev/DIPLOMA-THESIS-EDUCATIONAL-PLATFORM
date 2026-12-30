@@ -71,8 +71,8 @@
                     @for (grade of term.currentGrades; track grade.id) {
                       <app-grade-mark
                         [value]="grade.value"
-                        [givenAt]="grade.givenAt"
-                        [reason]="grade.reason"
+                        [open]="picked()?.id === grade.id"
+                        (pick)="show(grade, $event)"
                       />
                     }
                   }
@@ -81,8 +81,8 @@
                   @if (term.termGrade; as mark) {
                     <app-grade-mark
                       [value]="mark.value"
-                      [givenAt]="mark.givenAt"
-                      [reason]="mark.reason"
+                      [open]="picked()?.id === mark.id"
+                      (pick)="show(mark, $event)"
                     />
                   } @else {
                     <span class="ep-muted">—</span>
@@ -94,8 +94,8 @@
                 @if (student.annualGrade; as mark) {
                   <app-grade-mark
                     [value]="mark.value"
-                    [givenAt]="mark.givenAt"
-                    [reason]="mark.reason"
+                    [open]="picked()?.id === mark.id"
+                    (pick)="show(mark, $event)"
                   />
                 } @else {
                   <span class="ep-muted">—</span>
@@ -127,6 +127,12 @@
                 }
               </td>
             </tr>
+
+            @if (pickedIn(student); as grade) {
+              <tr class="note-row">
+                <td [attr.colspan]="8"><app-grade-note [grade]="grade" /></td>
+              </tr>
+            }
           }
         </tbody>
       </table>
@@ -210,8 +216,8 @@
           <li>
             <app-grade-mark
               [value]="grade.value"
-              [givenAt]="grade.givenAt"
-              [reason]="grade.reason"
+              [open]="picked()?.id === grade.id"
+              (pick)="show(grade, $event)"
             />
             <span class="grade-reason">
               {{ grade.kind === 'Current' ? grade.reason : kindLabels[grade.kind] }}

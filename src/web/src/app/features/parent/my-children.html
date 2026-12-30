@@ -74,8 +74,8 @@
                     @for (grade of subject.grades; track grade.id) {
                       <app-grade-mark
                         [value]="grade.value"
-                        [givenAt]="grade.givenAt"
-                        [reason]="reasonLabels[grade.reason] ?? grade.reason"
+                        [open]="picked()?.id === grade.id"
+                        (pick)="show(grade, $event)"
                       />
                     }
                   }
@@ -99,6 +99,12 @@
                   }
                 </td>
               </tr>
+
+              @if (pickedIn(subject.grades); as grade) {
+                <tr class="note-row">
+                  <td [attr.colspan]="4"><app-grade-note [grade]="grade" /></td>
+                </tr>
+              }
             }
           </tbody>
         </table>

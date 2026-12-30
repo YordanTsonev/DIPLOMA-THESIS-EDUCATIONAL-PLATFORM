@@ -2,6 +2,7 @@ import { DeleteButtonComponent } from '../../shared/delete-button';
 import { DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { GradeMarkComponent } from '../../shared/grade-mark';
+import { GradeNoteComponent } from '../../shared/grade-note';
 import { ActivatedRoute } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { describeError } from '../../core/auth/problem-details';
@@ -11,6 +12,7 @@ import {
   GRADE_KIND_LABELS,
   GRADE_KINDS,
   GRADE_REASONS,
+  Grade,
   GradebookService,
   StudentRow,
 } from '../../core/gradebook/gradebook.service';
@@ -20,7 +22,13 @@ import { TeachingAssignment } from '../../core/school/school.models';
 @Component({
   selector: 'app-class-gradebook',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [GradeMarkComponent, ReactiveFormsModule, DecimalPipe, DeleteButtonComponent],
+  imports: [
+    GradeMarkComponent,
+    GradeNoteComponent,
+    ReactiveFormsModule,
+    DecimalPipe,
+    DeleteButtonComponent,
+  ],
   styleUrl: './class-gradebook.scss',
   templateUrl: './class-gradebook.html',
 })
@@ -45,6 +53,7 @@ export class ClassGradebookComponent implements OnInit {
   protected readonly error = signal<string | null>(null);
   protected readonly notice = signal<string | null>(null);
   protected readonly activeStudent = signal<StudentRow | null>(null);
+  protected readonly picked = signal<Grade | null>(null);
 
   protected readonly gradeForm = this.formBuilder.nonNullable.group({
     value: [5, [Validators.required, Validators.min(2), Validators.max(6)]],
@@ -114,6 +123,16 @@ export class ClassGradebookComponent implements OnInit {
         this.notice.set(null);
       }
     }, 4000);
+  }
+
+  protected show(grade: Grade, event: MouseEvent): void {
+    event.stopPropagation();
+    this.picked.set(this.picked()?.id === grade.id ? null : grade);
+  }
+
+  protected pickedIn(student: StudentRow): Grade | null {
+    const grade = this.picked();
+    return grade !== null && student.grades.some((item) => item.id === grade.id) ? grade : null;
   }
 
   protected openStudent(student: StudentRow): void {

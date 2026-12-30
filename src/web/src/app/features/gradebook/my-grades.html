@@ -53,15 +53,19 @@
                       @for (grade of term.currentGrades; track grade.id) {
                         <app-grade-mark
                           [value]="grade.value"
-                          [givenAt]="grade.givenAt"
-                          [reason]="grade.reason"
+                          [open]="picked()?.id === grade.id"
+                          (pick)="show(grade, $event)"
                         />
                       }
                     }
                   </td>
                   <td class="summary">
                     @if (term.termGrade; as mark) {
-                      <app-grade-mark [value]="mark.value" [givenAt]="mark.givenAt" [reason]="mark.reason" />
+                      <app-grade-mark
+                        [value]="mark.value"
+                        [open]="picked()?.id === mark.id"
+                        (pick)="show(mark, $event)"
+                      />
                     } @else {
                       <span class="ep-muted">—</span>
                     }
@@ -70,7 +74,11 @@
 
                 <td class="summary">
                   @if (subject.annualGrade; as mark) {
-                    <app-grade-mark [value]="mark.value" [givenAt]="mark.givenAt" [reason]="mark.reason" />
+                    <app-grade-mark
+                      [value]="mark.value"
+                      [open]="picked()?.id === mark.id"
+                      (pick)="show(mark, $event)"
+                    />
                   } @else {
                     <span class="ep-muted">—</span>
                   }
@@ -93,6 +101,12 @@
                   }
                 </td>
               </tr>
+
+              @if (pickedIn(subject); as grade) {
+                <tr class="note-row">
+                  <td [attr.colspan]="7"><app-grade-note [grade]="grade" /></td>
+                </tr>
+              }
             }
           </tbody>
         </table>

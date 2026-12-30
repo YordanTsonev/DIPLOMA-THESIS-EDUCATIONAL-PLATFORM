@@ -110,12 +110,8 @@ h3 {
 }
 
 .terms-table .marks {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 8px 10px;
   border-left: 1px solid var(--ep-line);
-  min-width: 190px;
+  min-width: 128px;
 }
 
 .terms-table .summary {
@@ -125,4 +121,9 @@ h3 {
 
 .terms-table .split {
   border-left: 1px solid var(--ep-line);
+}
+
+.note-row td {
+  padding: 0 0 10px;
+  border-top: 0;
 }
