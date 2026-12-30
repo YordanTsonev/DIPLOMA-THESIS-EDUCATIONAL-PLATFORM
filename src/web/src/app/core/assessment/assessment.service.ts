@@ -76,6 +76,7 @@ export interface Attempt {
   readonly isFullyScored: boolean;
   readonly isReleased: boolean;
   readonly gradeId: string | null;
+  readonly feedback: string | null;
   readonly answers: readonly AttemptAnswer[];
 }
 
@@ -152,6 +153,7 @@ export interface StudentExam {
   readonly score: number | null;
   readonly mark: number | null;
   readonly isReleased: boolean;
+  readonly feedback: string | null;
 }
 
 export const QUESTION_KINDS = [
@@ -270,6 +272,12 @@ export class AssessmentService {
 
   deleteExam(examId: string): Promise<void> {
     return firstValueFrom(this.http.delete<void>(`/api/v1/exams/${examId}`));
+  }
+
+  comment(attemptId: string, feedback: string | null): Promise<Attempt> {
+    return firstValueFrom(
+      this.http.put<Attempt>(`/api/v1/attempts/${attemptId}/comment`, { feedback }),
+    );
   }
 
   attempts(examId: string): Promise<ExamRosterRow[]> {
