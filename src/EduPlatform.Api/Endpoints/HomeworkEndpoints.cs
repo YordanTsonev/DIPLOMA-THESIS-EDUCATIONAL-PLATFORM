@@ -194,6 +194,24 @@ internal static class HomeworkEndpoints
             .WithName("SubmitHomework")
             .Produces<SubmissionDto>();
 
+        group.MapDelete("/{id:guid}/submissions/me", async (
+                Guid id,
+                ICurrentUser currentUser,
+                IDispatcher dispatcher,
+                CancellationToken cancellationToken) =>
+            {
+                if (currentUser.UserId is not { } userId)
+                {
+                    return Results.Unauthorized();
+                }
+
+                await dispatcher.SendAsync(new WithdrawSubmissionCommand(id, userId), cancellationToken);
+
+                return Results.NoContent();
+            })
+            .WithName("WithdrawHomework")
+            .Produces(StatusCodes.Status204NoContent);
+
         group.MapGet("/{id:guid}/file", async (
                 Guid id,
                 ICurrentUser currentUser,
