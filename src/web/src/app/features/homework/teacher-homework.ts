@@ -226,13 +226,15 @@ export class TeacherHomeworkComponent implements OnInit {
     }
 
     await this.run(async () => {
+      const given = `${mark ?? ''}`.trim();
+
       await this.homework.review(
         submissionId,
-        mark === '' ? null : Number(mark),
+        given === '' ? null : Number(given),
         feedback.trim() || null,
       );
       this.reviewForm.reset({ submissionId: '', mark: '', feedback: '' });
-      this.flash('Проверката е записана.');
+      this.flash(given === '' ? 'Коментарът е изпратен на ученика.' : 'Проверката е записана.');
     });
   }
 

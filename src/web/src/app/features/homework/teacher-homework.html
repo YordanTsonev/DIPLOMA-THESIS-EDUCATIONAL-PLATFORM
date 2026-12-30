@@ -221,13 +221,14 @@
               <form class="review-form" [formGroup]="reviewForm" (ngSubmit)="review()" novalidate>
                 @if (assignment.isGraded) {
                   <div class="ep-field narrow">
-                    <label [attr.for]="'mark-' + submission.id">Оценка</label>
+                    <label [attr.for]="'mark-' + submission.id">Оценка (по избор)</label>
                     <input
                       [id]="'mark-' + submission.id"
                       type="number"
                       min="2"
                       max="6"
                       step="0.25"
+                      placeholder="без"
                       formControlName="mark"
                     />
                   </div>
