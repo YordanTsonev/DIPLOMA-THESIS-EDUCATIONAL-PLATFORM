@@ -242,6 +242,15 @@ a.ep-button-secondary:focus {
   }
 }
 
+.ep-button-go {
+  background: var(--ep-pass);
+  color: #ffffff;
+
+  &:hover:not(:disabled) {
+    background: #2f6b47;
+  }
+}
+
 .ep-button-danger {
   background: var(--ep-fail);
   color: #ffffff;
@@ -650,6 +659,7 @@ app-shell main > * {
 
   .ep-button,
   .ep-button-secondary,
+  .ep-button-go,
   .ep-button-danger {
     transition:
       transform 120ms ease,
