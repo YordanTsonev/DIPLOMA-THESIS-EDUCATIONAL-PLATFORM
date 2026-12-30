@@ -11,7 +11,13 @@ import {
   selector: 'app-confirm-button',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <button class="ep-button" type="button" [disabled]="disabled()" (click)="open()">
+    <button
+      class="ep-button"
+      type="button"
+      [class.ep-button-secondary]="tone() === 'quiet'"
+      [disabled]="disabled()"
+      (click)="open()"
+    >
       {{ label() }}
     </button>
 
@@ -45,6 +51,7 @@ export class ConfirmButtonComponent {
   readonly label = input('Предаване');
   readonly question = input('Сигурни ли сте, че искате да предадете?');
   readonly note = input('');
+  readonly tone = input<'go' | 'quiet'>('go');
   readonly disabled = input(false);
 
   readonly press = output<void>();

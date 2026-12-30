@@ -133,6 +133,18 @@
             {{ submission.fileName }}
           </button>
         }
+        @if (!submission.reviewedAt && !item.isOverdue) {
+          <app-confirm-button
+            label="Отмяна на предаването"
+            tone="quiet"
+            [question]="
+              'Сигурни ли сте, че искате да отмените предаденото домашно „' + item.title + '“?'
+            "
+            note="Отговорът и прикаченият файл се изтриват. Можете да предадете отново до срока."
+            [disabled]="busy()"
+            (press)="withdraw(item)"
+          />
+        }
       </div>
 
       @if (submission.reviewedAt) {

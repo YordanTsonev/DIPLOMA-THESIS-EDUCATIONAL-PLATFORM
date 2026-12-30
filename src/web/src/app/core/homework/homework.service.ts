@@ -119,6 +119,12 @@ export class HomeworkService {
     return firstValueFrom(this.http.delete<void>(`/api/v1/homework/${assignmentId}`));
   }
 
+  withdraw(assignmentId: string): Promise<void> {
+    return firstValueFrom(
+      this.http.delete<void>(`/api/v1/homework/${assignmentId}/submissions/me`),
+    );
+  }
+
   submit(assignmentId: string, text: string, file: File | null): Promise<Submission> {
     const form = new FormData();
     form.append('text', text);

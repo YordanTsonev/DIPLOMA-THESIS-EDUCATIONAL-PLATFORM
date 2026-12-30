@@ -177,6 +177,29 @@ export class MyHomeworkComponent implements OnInit {
     }
   }
 
+  protected async withdraw(item: StudentAssignment): Promise<void> {
+    if (this.busy()) {
+      return;
+    }
+
+    this.busy.set(true);
+    this.error.set(null);
+    this.notice.set(null);
+
+    try {
+      await this.homework.withdraw(item.id);
+      this.chosenFile.set(null);
+      this.submitForm.setValue({ text: '' });
+      this.assignments.set(await this.homework.mine());
+      this.selected.set(this.assignments().find((entry) => entry.id === item.id) ?? null);
+      this.flash('Предаването е отменено.');
+    } catch (error) {
+      this.error.set(describeError(error));
+    } finally {
+      this.busy.set(false);
+    }
+  }
+
   protected async submit(): Promise<void> {
     const item = this.selected();
 
