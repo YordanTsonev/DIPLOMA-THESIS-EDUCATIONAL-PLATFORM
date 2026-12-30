@@ -489,10 +489,10 @@ internal sealed class ReviewSubmissionHandler(
         repository.EnqueueNotification(
             submission.StudentUserId,
             "Homework",
-            submission.Mark is { } given
-                ? $"Проверено домашно по {lesson?.SubjectName}"
-                : $"Коментар по домашното по {lesson?.SubjectName}",
-            submission.Mark is { } value
+            command.Mark is null
+                ? $"Коментар по домашното по {lesson?.SubjectName}"
+                : $"Проверено домашно по {lesson?.SubjectName}",
+            command.Mark is { } value
                 ? $"{assignment.Title} · оценка {value:0.##}"
                 : $"{assignment.Title} · {Shorten(submission.Feedback)}",
             "/student/homework");
