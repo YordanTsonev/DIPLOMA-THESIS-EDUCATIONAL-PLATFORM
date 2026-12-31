@@ -38,33 +38,50 @@ internal sealed class AnnouncementRepository(CommunicationDbContext dbContext) :
 
 internal sealed class AnnouncementReadStore(CommunicationDbContext dbContext) : IAnnouncementReadStore
 {
-    public Task<AnnouncementDto?> FindAsync(
+    public async Task<AnnouncementDto?> FindAsync(
         Guid announcementId,
-        CancellationToken cancellationToken = default) =>
-        Project(dbContext.Announcements.AsNoTracking().Where(item => item.Id == announcementId))
-            .FirstOrDefaultAsync(cancellationToken);
-
-    public async Task<IReadOnlyList<AnnouncementDto>> ListAsync(
-        IReadOnlyCollection<Guid> schoolClassIds,
-        bool everything,
         CancellationToken cancellationToken = default)
     {
-        ArgumentNullException.ThrowIfNull(schoolClassIds);
+        var found = await dbContext.Announcements
+            .AsNoTracking()
+            .FirstOrDefaultAsync(item => item.Id == announcementId, cancellationToken)
+            .ConfigureAwait(false);
 
-        var query = dbContext.Announcements.AsNoTracking();
+        return found is null ? null : Project(found);
+    }
 
-        if (!everything)
-        {
-            var classes = schoolClassIds.ToList();
+    public async Task<IReadOnlyList<AnnouncementDto>> ListAsync(
+        AnnouncementViewer viewer,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(viewer);
 
-            query = query.Where(announcement =>
-                announcement.SchoolClassId == null
-                || classes.Contains(announcement.SchoolClassId.Value));
-        }
+        var classes = viewer.SchoolClassIds.ToList();
+        var students = viewer.StudentUserIds.ToList();
+        var staff = viewer.Role is "Admin" or "Teacher";
+        var family = viewer.Role is "Student" or "Parent";
 
-        return await Project(query.OrderByDescending(announcement => announcement.PublishedAt))
+        var query = dbContext.Announcements
+            .AsNoTracking()
+            .Where(announcement =>
+                announcement.AuthorUserId == viewer.UserId
+                || announcement.Audience == AnnouncementAudience.School
+                || (announcement.Audience == AnnouncementAudience.Teachers && staff)
+                || (announcement.Audience == AnnouncementAudience.Students && family)
+                || (announcement.Audience == AnnouncementAudience.SchoolClass
+                    && (staff || classes.Contains(announcement.SchoolClassId!.Value)))
+                || (announcement.Audience == AnnouncementAudience.Teacher
+                    && announcement.RecipientUserId == viewer.UserId)
+                || (announcement.Audience == AnnouncementAudience.Student
+                    && (announcement.RecipientUserId == viewer.UserId
+                        || students.Contains(announcement.RecipientUserId!.Value))));
+
+        var rows = await query
+            .OrderByDescending(announcement => announcement.PublishedAt)
             .ToListAsync(cancellationToken)
             .ConfigureAwait(false);
+
+        return [.. rows.Select(Project)];
     }
 
     public async Task<IReadOnlyList<AnnouncementReplyDto>> ListRepliesAsync(
@@ -84,18 +101,20 @@ internal sealed class AnnouncementReadStore(CommunicationDbContext dbContext) : 
             .ToListAsync(cancellationToken)
             .ConfigureAwait(false);
 
-    private static IQueryable<AnnouncementDto> Project(IQueryable<Announcement> announcements) =>
-        announcements.Select(announcement => new AnnouncementDto(
+    private static AnnouncementDto Project(Announcement announcement) =>
+        new(
             announcement.Id,
             announcement.AuthorUserId,
             announcement.AuthorName,
-            announcement.Audience == AnnouncementAudience.School ? "School" : "SchoolClass",
+            announcement.Audience.ToString(),
             announcement.SchoolClassId,
             announcement.SchoolClassName,
+            announcement.RecipientUserId,
+            announcement.RecipientName,
             announcement.Title,
             announcement.Body,
             announcement.PublishedAt,
             announcement.PublishedAt.AddMinutes(Announcement.EditWindowMinutes),
             announcement.EditedAt,
-            announcement.RecipientCount));
+            announcement.RecipientCount);
 }

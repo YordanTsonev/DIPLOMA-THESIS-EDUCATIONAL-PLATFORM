@@ -6,6 +6,10 @@ public enum AnnouncementAudience
 {
     SchoolClass = 1,
     School = 2,
+    Teachers = 3,
+    Students = 4,
+    Teacher = 5,
+    Student = 6,
 }
 
 public sealed class Announcement : AggregateRoot
@@ -22,6 +26,8 @@ public sealed class Announcement : AggregateRoot
         AnnouncementAudience audience,
         Guid? schoolClassId,
         string? schoolClassName,
+        Guid? recipientUserId,
+        string? recipientName,
         string title,
         string body)
         : base(id)
@@ -31,6 +37,8 @@ public sealed class Announcement : AggregateRoot
         Audience = audience;
         SchoolClassId = schoolClassId;
         SchoolClassName = schoolClassName;
+        RecipientUserId = recipientUserId;
+        RecipientName = recipientName;
         Title = title;
         Body = body;
         PublishedAt = DateTimeOffset.UtcNow;
@@ -51,6 +59,10 @@ public sealed class Announcement : AggregateRoot
     public Guid? SchoolClassId { get; private set; }
 
     public string? SchoolClassName { get; private set; }
+
+    public Guid? RecipientUserId { get; private set; }
+
+    public string? RecipientName { get; private set; }
 
     public string Title { get; private set; } = string.Empty;
 
@@ -110,20 +122,73 @@ public sealed class Announcement : AggregateRoot
             AnnouncementAudience.SchoolClass,
             schoolClassId,
             Require(schoolClassName, MaxNameLength, "A class name"),
+            null,
+            null,
+            Require(title, MaxTitleLength, "A title"),
+            Require(body, MaxBodyLength, "A message"));
+    }
+
+    public static Announcement ForEveryone(
+        Guid authorUserId,
+        string authorName,
+        AnnouncementAudience audience,
+        string title,
+        string body)
+    {
+        if (audience is not (AnnouncementAudience.School
+            or AnnouncementAudience.Teachers
+            or AnnouncementAudience.Students))
+        {
+            throw new DomainException("This audience needs a recipient.");
+        }
+
+        return new Announcement(
+            Guid.CreateVersion7(),
+            RequireAuthor(authorUserId),
+            Require(authorName, MaxNameLength, "An author name"),
+            audience,
+            null,
+            null,
+            null,
+            null,
             Require(title, MaxTitleLength, "A title"),
             Require(body, MaxBodyLength, "A message"));
     }
 
     public static Announcement ForSchool(Guid authorUserId, string authorName, string title, string body) =>
-        new(
+        ForEveryone(authorUserId, authorName, AnnouncementAudience.School, title, body);
+
+    public static Announcement ForPerson(
+        Guid authorUserId,
+        string authorName,
+        AnnouncementAudience audience,
+        Guid recipientUserId,
+        string recipientName,
+        string title,
+        string body)
+    {
+        if (audience is not (AnnouncementAudience.Teacher or AnnouncementAudience.Student))
+        {
+            throw new DomainException("This audience is not a single person.");
+        }
+
+        if (recipientUserId == Guid.Empty)
+        {
+            throw new DomainException("A recipient is required.");
+        }
+
+        return new Announcement(
             Guid.CreateVersion7(),
             RequireAuthor(authorUserId),
             Require(authorName, MaxNameLength, "An author name"),
-            AnnouncementAudience.School,
+            audience,
             null,
             null,
+            recipientUserId,
+            Require(recipientName, MaxNameLength, "A recipient name"),
             Require(title, MaxTitleLength, "A title"),
             Require(body, MaxBodyLength, "A message"));
+    }
 
     public AnnouncementReply Reply(Guid authorUserId, string authorName, string body)
     {

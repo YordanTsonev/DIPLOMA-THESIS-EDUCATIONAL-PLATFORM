@@ -18,6 +18,12 @@ public interface IAnnouncementRepository
     Task SaveChangesAsync(CancellationToken cancellationToken = default);
 }
 
+public sealed record AnnouncementViewer(
+    Guid UserId,
+    string Role,
+    IReadOnlyCollection<Guid> SchoolClassIds,
+    IReadOnlyCollection<Guid> StudentUserIds);
+
 public interface IAnnouncementReadStore
 {
     Task<AnnouncementDto?> FindAsync(Guid announcementId, CancellationToken cancellationToken = default);
@@ -27,7 +33,6 @@ public interface IAnnouncementReadStore
         CancellationToken cancellationToken = default);
 
     Task<IReadOnlyList<AnnouncementDto>> ListAsync(
-        IReadOnlyCollection<Guid> schoolClassIds,
-        bool everything,
+        AnnouncementViewer viewer,
         CancellationToken cancellationToken = default);
 }

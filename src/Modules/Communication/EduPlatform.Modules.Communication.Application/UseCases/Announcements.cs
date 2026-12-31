@@ -11,7 +11,9 @@ namespace EduPlatform.Modules.Communication.Application.UseCases;
 public sealed record PublishAnnouncementCommand(
     Guid AuthorUserId,
     string AuthorRole,
+    AnnouncementAudience Audience,
     Guid? SchoolClassId,
+    Guid? RecipientUserId,
     string Title,
     string Body) : ICommand<AnnouncementDto>;
 
@@ -41,7 +43,7 @@ public sealed record GetAnnouncementQuery(Guid AnnouncementId, Guid CallerUserId
     : IQuery<AnnouncementDto>;
 
 public sealed record ListAnnouncementTargetsQuery(Guid CallerUserId, string CallerRole)
-    : IQuery<IReadOnlyList<AnnouncementTargetDto>>;
+    : IQuery<AnnouncementTargetsDto>;
 
 public sealed class PublishAnnouncementHandler(
     IAnnouncementRepository repository,
@@ -55,29 +57,16 @@ public sealed class PublishAnnouncementHandler(
     {
         ArgumentNullException.ThrowIfNull(command);
 
-        if (!Audiences.MayPublish(command.AuthorRole))
+        if (!Audiences.MayPublishTo(command.AuthorRole, command.Audience))
         {
-            throw new ForbiddenException("Only a teacher or an administrator may publish an announcement.");
+            throw new ForbiddenException("You may not write to this audience.");
         }
 
         var author = await users.FindByIdAsync(command.AuthorUserId, cancellationToken).ConfigureAwait(false)
             ?? throw new DomainException("The author was not found.");
 
-        var announcement = command.SchoolClassId is { } schoolClassId
-            ? await ForClassAsync(command, author, schoolClassId, cancellationToken).ConfigureAwait(false)
-            : Announcement.ForSchool(command.AuthorUserId, author.FullName, command.Title, command.Body);
-
-        var students = announcement.SchoolClassId is { } classId
-            ? (await directory.ListClassStudentsAsync(classId, cancellationToken).ConfigureAwait(false))
-                .Select(student => student.StudentUserId)
-                .ToList()
-            : [.. await directory.ListStudentIdsOfSchoolAsync(1, cancellationToken).ConfigureAwait(false)];
-
-        var parents = await directory
-            .ListParentIdsOfStudentsAsync(students, cancellationToken)
-            .ConfigureAwait(false);
-
-        var recipients = students.Union(parents).Where(id => id != command.AuthorUserId).ToList();
+        var announcement = await BuildAsync(command, author.FullName, cancellationToken).ConfigureAwait(false);
+        var recipients = await RecipientsOfAsync(command, announcement, cancellationToken).ConfigureAwait(false);
 
         announcement.RecordDelivery(recipients.Count);
         repository.Add(announcement);
@@ -98,22 +87,95 @@ public sealed class PublishAnnouncementHandler(
             ?? throw new DomainException("The announcement was not stored.");
     }
 
-    private async Task<Announcement> ForClassAsync(
+    private async Task<Announcement> BuildAsync(
         PublishAnnouncementCommand command,
-        UserDto author,
-        Guid schoolClassId,
+        string authorName,
         CancellationToken cancellationToken)
     {
-        var schoolClass = await directory.FindClassAsync(schoolClassId, cancellationToken).ConfigureAwait(false)
-            ?? throw new DomainException("The class was not found.");
+        if (command.Audience == AnnouncementAudience.SchoolClass)
+        {
+            var schoolClassId = command.SchoolClassId
+                ?? throw new DomainException("A class is required.");
 
-        return Announcement.ForClass(
+            var schoolClass = await directory.FindClassAsync(schoolClassId, cancellationToken).ConfigureAwait(false)
+                ?? throw new DomainException("The class was not found.");
+
+            return Announcement.ForClass(
+                command.AuthorUserId,
+                authorName,
+                schoolClassId,
+                schoolClass.DisplayName,
+                command.Title,
+                command.Body);
+        }
+
+        if (command.Audience is AnnouncementAudience.Teacher or AnnouncementAudience.Student)
+        {
+            var recipientUserId = command.RecipientUserId
+                ?? throw new DomainException("A recipient is required.");
+
+            var recipient = await users.FindByIdAsync(recipientUserId, cancellationToken).ConfigureAwait(false)
+                ?? throw new DomainException("The recipient was not found.");
+
+            var expected = command.Audience == AnnouncementAudience.Teacher ? "Teacher" : "Student";
+
+            if (!string.Equals(recipient.Role, expected, StringComparison.Ordinal))
+            {
+                throw new DomainException("The recipient does not have the expected role.");
+            }
+
+            return Announcement.ForPerson(
+                command.AuthorUserId,
+                authorName,
+                command.Audience,
+                recipientUserId,
+                recipient.FullName,
+                command.Title,
+                command.Body);
+        }
+
+        return Announcement.ForEveryone(
             command.AuthorUserId,
-            author.FullName,
-            schoolClassId,
-            schoolClass.DisplayName,
+            authorName,
+            command.Audience,
             command.Title,
             command.Body);
+    }
+
+    private async Task<IReadOnlyList<Guid>> RecipientsOfAsync(
+        PublishAnnouncementCommand command,
+        Announcement announcement,
+        CancellationToken cancellationToken)
+    {
+        if (announcement.Audience == AnnouncementAudience.Teachers)
+        {
+            var teachers = await users.ListByRoleAsync("Teacher", cancellationToken).ConfigureAwait(false);
+
+            return [.. teachers.Select(teacher => teacher.Id).Where(id => id != command.AuthorUserId)];
+        }
+
+        if (announcement.Audience is AnnouncementAudience.Teacher)
+        {
+            return announcement.RecipientUserId is { } only && only != command.AuthorUserId ? [only] : [];
+        }
+
+        var students = announcement.Audience switch
+        {
+            AnnouncementAudience.SchoolClass =>
+                (await directory
+                    .ListClassStudentsAsync(announcement.SchoolClassId!.Value, cancellationToken)
+                    .ConfigureAwait(false))
+                .Select(student => student.StudentUserId)
+                .ToList(),
+            AnnouncementAudience.Student => [announcement.RecipientUserId!.Value],
+            _ => [.. await directory.ListStudentIdsOfSchoolAsync(1, cancellationToken).ConfigureAwait(false)],
+        };
+
+        var parents = await directory
+            .ListParentIdsOfStudentsAsync(students, cancellationToken)
+            .ConfigureAwait(false);
+
+        return [.. students.Union(parents).Where(id => id != command.AuthorUserId)];
     }
 }
 
@@ -266,16 +328,11 @@ public sealed class ListAnnouncementsHandler(
     {
         ArgumentNullException.ThrowIfNull(query);
 
-        if (Audiences.MayPublish(query.CallerRole))
-        {
-            return await readStore.ListAsync([], true, cancellationToken).ConfigureAwait(false);
-        }
-
-        var classes = await Audiences
-            .ClassesOfAsync(directory, query.CallerUserId, query.CallerRole, cancellationToken)
+        var viewer = await Audiences
+            .ViewerOfAsync(directory, query.CallerUserId, query.CallerRole, cancellationToken)
             .ConfigureAwait(false);
 
-        return await readStore.ListAsync(classes, false, cancellationToken).ConfigureAwait(false);
+        return await readStore.ListAsync(viewer, cancellationToken).ConfigureAwait(false);
     }
 }
 
@@ -292,51 +349,80 @@ public sealed class GetAnnouncementHandler(
         var announcement = await readStore.FindAsync(query.AnnouncementId, cancellationToken).ConfigureAwait(false)
             ?? throw new DomainException("The announcement was not found.");
 
-        if (Audiences.MayPublish(query.CallerRole) || announcement.SchoolClassId is null)
-        {
-            return announcement;
-        }
-
-        var classes = await Audiences
-            .ClassesOfAsync(directory, query.CallerUserId, query.CallerRole, cancellationToken)
+        await Audiences
+            .EnsureMaySeeAsync(directory, announcement, query.CallerUserId, query.CallerRole, cancellationToken)
             .ConfigureAwait(false);
 
-        return classes.Contains(announcement.SchoolClassId.Value)
-            ? announcement
-            : throw new ForbiddenException("This announcement is not yours to read.");
+        return announcement;
     }
 }
 
-public sealed class ListAnnouncementTargetsHandler(ISchoolDirectory directory)
-    : IQueryHandler<ListAnnouncementTargetsQuery, IReadOnlyList<AnnouncementTargetDto>>
+public sealed class ListAnnouncementTargetsHandler(
+    ISchoolDirectory directory,
+    IUserDirectory users) : IQueryHandler<ListAnnouncementTargetsQuery, AnnouncementTargetsDto>
 {
-    public async Task<IReadOnlyList<AnnouncementTargetDto>> HandleAsync(
+    public async Task<AnnouncementTargetsDto> HandleAsync(
         ListAnnouncementTargetsQuery query,
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(query);
 
-        if (!Audiences.MayPublish(query.CallerRole))
+        var allowed = Audiences.AllowedFor(query.CallerRole);
+
+        if (allowed.Count == 0)
         {
-            throw new ForbiddenException("Only a teacher or an administrator may publish an announcement.");
+            throw new ForbiddenException("You may not write an announcement.");
         }
 
-        var every = await directory.ListClassesAsync(null, cancellationToken).ConfigureAwait(false);
+        var teachers = await users.ListByRoleAsync("Teacher", cancellationToken).ConfigureAwait(false);
 
-        return
-        [
-            .. every
-                .Select(schoolClass => new AnnouncementTargetDto(schoolClass.Id, schoolClass.DisplayName))
-                .OrderBy(target => target.DisplayName, StringComparer.Ordinal),
-        ];
+        var classes = allowed.Contains(nameof(AnnouncementAudience.SchoolClass))
+            ? await directory.ListClassesAsync(null, cancellationToken).ConfigureAwait(false)
+            : [];
+
+        return new AnnouncementTargetsDto(
+            allowed,
+            [
+                .. classes
+                    .Select(schoolClass => new AnnouncementTargetDto(schoolClass.Id, schoolClass.DisplayName))
+                    .OrderBy(target => target.DisplayName, StringComparer.Ordinal),
+            ],
+            [
+                .. teachers
+                    .Where(teacher => teacher.Id != query.CallerUserId)
+                    .Select(teacher => new AnnouncementPersonDto(teacher.Id, teacher.FullName))
+                    .OrderBy(person => person.FullName, StringComparer.Ordinal),
+            ]);
     }
 }
 
 internal static class Audiences
 {
-    internal static bool MayPublish(string role) =>
-        string.Equals(role, "Admin", StringComparison.Ordinal)
-        || string.Equals(role, "Teacher", StringComparison.Ordinal);
+    private static readonly string[] Staff =
+    [
+        nameof(AnnouncementAudience.School),
+        nameof(AnnouncementAudience.SchoolClass),
+        nameof(AnnouncementAudience.Teachers),
+        nameof(AnnouncementAudience.Students),
+        nameof(AnnouncementAudience.Teacher),
+        nameof(AnnouncementAudience.Student),
+    ];
+
+    private static readonly string[] Family =
+    [
+        nameof(AnnouncementAudience.Teachers),
+        nameof(AnnouncementAudience.Teacher),
+    ];
+
+    internal static IReadOnlyList<string> AllowedFor(string role) => role switch
+    {
+        "Admin" or "Teacher" => Staff,
+        "Student" or "Parent" => Family,
+        _ => [],
+    };
+
+    internal static bool MayPublishTo(string role, AnnouncementAudience audience) =>
+        AllowedFor(role).Contains(audience.ToString(), StringComparer.Ordinal);
 
     internal static IEnumerable<Guid> ListenersOf(Announcement announcement, Guid writerUserId) =>
         announcement.Replies
@@ -345,6 +431,16 @@ internal static class Audiences
             .Distinct()
             .Where(listener => listener != writerUserId);
 
+    internal static string Describe(Announcement announcement) => announcement.Audience switch
+    {
+        AnnouncementAudience.SchoolClass => announcement.SchoolClassName ?? "До класа",
+        AnnouncementAudience.Teachers => "До всички учители",
+        AnnouncementAudience.Students => "До всички ученици",
+        AnnouncementAudience.Teacher or AnnouncementAudience.Student =>
+            $"Лично до {announcement.RecipientName}",
+        _ => "До цялото училище",
+    };
+
     internal static async Task EnsureMaySeeAsync(
         ISchoolDirectory directory,
         AnnouncementDto announcement,
@@ -352,15 +448,10 @@ internal static class Audiences
         string callerRole,
         CancellationToken cancellationToken)
     {
-        if (MayPublish(callerRole) || announcement.SchoolClassId is null)
-        {
-            return;
-        }
-
-        var classes = await ClassesOfAsync(directory, callerUserId, callerRole, cancellationToken)
+        var viewer = await ViewerOfAsync(directory, callerUserId, callerRole, cancellationToken)
             .ConfigureAwait(false);
 
-        if (!classes.Contains(announcement.SchoolClassId.Value))
+        if (!MaySee(viewer, announcement.AuthorUserId, announcement.Audience, announcement.SchoolClassId, announcement.RecipientUserId))
         {
             throw new ForbiddenException("This announcement is not yours to read.");
         }
@@ -373,24 +464,21 @@ internal static class Audiences
         string callerRole,
         CancellationToken cancellationToken)
     {
-        if (MayPublish(callerRole) || announcement.SchoolClassId is null)
-        {
-            return;
-        }
-
-        var classes = await ClassesOfAsync(directory, callerUserId, callerRole, cancellationToken)
+        var viewer = await ViewerOfAsync(directory, callerUserId, callerRole, cancellationToken)
             .ConfigureAwait(false);
 
-        if (!classes.Contains(announcement.SchoolClassId.Value))
+        if (!MaySee(
+            viewer,
+            announcement.AuthorUserId,
+            announcement.Audience.ToString(),
+            announcement.SchoolClassId,
+            announcement.RecipientUserId))
         {
             throw new ForbiddenException("This announcement is not yours to read.");
         }
     }
 
-    internal static string Describe(Announcement announcement) =>
-        announcement.SchoolClassName ?? "До цялото училище";
-
-    internal static async Task<HashSet<Guid>> ClassesOfAsync(
+    internal static async Task<AnnouncementViewer> ViewerOfAsync(
         ISchoolDirectory directory,
         Guid userId,
         string role,
@@ -400,16 +488,48 @@ internal static class Audiences
         {
             var children = await directory.ListChildrenAsync(userId, cancellationToken).ConfigureAwait(false);
 
-            return
-            [
-                .. children
-                    .Where(child => child.SchoolClassId is not null)
-                    .Select(child => child.SchoolClassId!.Value),
-            ];
+            return new AnnouncementViewer(
+                userId,
+                role,
+                [.. children.Where(child => child.SchoolClassId is not null).Select(child => child.SchoolClassId!.Value)],
+                [.. children.Select(child => child.StudentUserId)]);
         }
 
-        var own = await directory.FindClassOfStudentAsync(userId, cancellationToken).ConfigureAwait(false);
+        if (string.Equals(role, "Student", StringComparison.Ordinal))
+        {
+            var own = await directory.FindClassOfStudentAsync(userId, cancellationToken).ConfigureAwait(false);
 
-        return own is null ? [] : [own.Value];
+            return new AnnouncementViewer(userId, role, own is null ? [] : [own.Value], [userId]);
+        }
+
+        return new AnnouncementViewer(userId, role, [], []);
+    }
+
+    private static bool MaySee(
+        AnnouncementViewer viewer,
+        Guid authorUserId,
+        string audience,
+        Guid? schoolClassId,
+        Guid? recipientUserId)
+    {
+        if (authorUserId == viewer.UserId || audience == nameof(AnnouncementAudience.School))
+        {
+            return true;
+        }
+
+        var staff = viewer.Role is "Admin" or "Teacher";
+
+        return audience switch
+        {
+            nameof(AnnouncementAudience.Teachers) => staff,
+            nameof(AnnouncementAudience.Students) => viewer.Role is "Student" or "Parent",
+            nameof(AnnouncementAudience.SchoolClass) =>
+                staff || (schoolClassId is { } id && viewer.SchoolClassIds.Contains(id)),
+            nameof(AnnouncementAudience.Teacher) => recipientUserId == viewer.UserId,
+            nameof(AnnouncementAudience.Student) =>
+                recipientUserId == viewer.UserId
+                || (recipientUserId is { } student && viewer.StudentUserIds.Contains(student)),
+            _ => false,
+        };
     }
 }

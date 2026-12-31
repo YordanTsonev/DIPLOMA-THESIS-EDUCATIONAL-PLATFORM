@@ -104,6 +104,15 @@ namespace EduPlatform.Modules.Communication.Infrastructure.Persistence.Migration
                         .HasColumnType("integer")
                         .HasColumnName("recipient_count");
 
+                    b.Property<string>("RecipientName")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("recipient_name");
+
+                    b.Property<Guid?>("RecipientUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("recipient_user_id");
+
                     b.Property<Guid?>("SchoolClassId")
                         .HasColumnType("uuid")
                         .HasColumnName("school_class_id");
@@ -124,6 +133,9 @@ namespace EduPlatform.Modules.Communication.Infrastructure.Persistence.Migration
 
                     b.HasIndex("PublishedAt")
                         .HasDatabaseName("ix_announcements_published_at");
+
+                    b.HasIndex("RecipientUserId")
+                        .HasDatabaseName("ix_announcements_recipient_user_id");
 
                     b.HasIndex("SchoolClassId")
                         .HasDatabaseName("ix_announcements_school_class_id");

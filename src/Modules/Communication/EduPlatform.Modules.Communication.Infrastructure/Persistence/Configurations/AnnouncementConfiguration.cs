@@ -20,6 +20,8 @@ internal sealed class AnnouncementConfiguration : IEntityTypeConfiguration<Annou
         builder.Property(announcement => announcement.Audience).HasConversion<int>().IsRequired();
         builder.Property(announcement => announcement.SchoolClassId);
         builder.Property(announcement => announcement.SchoolClassName).HasMaxLength(Announcement.MaxNameLength);
+        builder.Property(announcement => announcement.RecipientUserId);
+        builder.Property(announcement => announcement.RecipientName).HasMaxLength(Announcement.MaxNameLength);
         builder.Property(announcement => announcement.Title)
             .HasMaxLength(Announcement.MaxTitleLength)
             .IsRequired();
@@ -32,6 +34,7 @@ internal sealed class AnnouncementConfiguration : IEntityTypeConfiguration<Annou
 
         builder.HasIndex(announcement => announcement.PublishedAt);
         builder.HasIndex(announcement => announcement.SchoolClassId);
+        builder.HasIndex(announcement => announcement.RecipientUserId);
 
         builder.HasMany(announcement => announcement.Replies)
             .WithOne()
