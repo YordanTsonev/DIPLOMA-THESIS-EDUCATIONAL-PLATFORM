@@ -1,5 +1,5 @@
 import { DeleteButtonComponent } from '../../shared/delete-button';
-import { DecimalPipe } from '@angular/common';
+import { DatePipe, DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { GradeMarkComponent } from '../../shared/grade-mark';
 import { GradeNoteComponent } from '../../shared/grade-note';
@@ -14,6 +14,8 @@ import {
   GRADE_REASONS,
   Grade,
   GradebookService,
+  REMARK_KINDS,
+  Remark,
   StudentRow,
 } from '../../core/gradebook/gradebook.service';
 import { SchoolService } from '../../core/school/school.service';
@@ -26,6 +28,7 @@ import { TeachingAssignment } from '../../core/school/school.models';
     GradeMarkComponent,
     GradeNoteComponent,
     ReactiveFormsModule,
+    DatePipe,
     DecimalPipe,
     DeleteButtonComponent,
   ],
@@ -41,6 +44,7 @@ export class ClassGradebookComponent implements OnInit {
   protected readonly kinds = GRADE_KINDS;
   protected readonly kindLabels = GRADE_KIND_LABELS;
   protected readonly absenceKinds = ABSENCE_KINDS;
+  protected readonly remarkKinds = REMARK_KINDS;
   protected readonly periods = [1, 2, 3, 4, 5, 6, 7, 8];
 
   private readonly route = inject(ActivatedRoute);
@@ -54,6 +58,7 @@ export class ClassGradebookComponent implements OnInit {
   protected readonly notice = signal<string | null>(null);
   protected readonly activeStudent = signal<StudentRow | null>(null);
   protected readonly picked = signal<Grade | null>(null);
+  protected readonly remarks = signal<readonly Remark[]>([]);
 
   protected readonly gradeForm = this.formBuilder.nonNullable.group({
     value: [5, [Validators.required, Validators.min(2), Validators.max(6)]],
@@ -67,6 +72,11 @@ export class ClassGradebookComponent implements OnInit {
     period: [1, Validators.required],
     kind: ['Unexcused', Validators.required],
     note: [''],
+  });
+
+  protected readonly remarkForm = this.formBuilder.nonNullable.group({
+    kind: ['Warning', Validators.required],
+    text: ['', [Validators.required, Validators.maxLength(600)]],
   });
 
   async ngOnInit(): Promise<void> {
@@ -136,7 +146,58 @@ export class ClassGradebookComponent implements OnInit {
   }
 
   protected openStudent(student: StudentRow): void {
-    this.activeStudent.set(this.activeStudent()?.studentUserId === student.studentUserId ? null : student);
+    const same = this.activeStudent()?.studentUserId === student.studentUserId;
+
+    this.activeStudent.set(same ? null : student);
+    this.remarkForm.reset({ kind: 'Warning', text: '' });
+
+    void this.loadRemarks();
+  }
+
+  protected async writeRemark(): Promise<void> {
+    const student = this.activeStudent();
+
+    if (!student || this.remarkForm.invalid || this.busy()) {
+      this.remarkForm.markAllAsTouched();
+      return;
+    }
+
+    await this.run(async () => {
+      const { kind, text } = this.remarkForm.getRawValue();
+
+      await this.gradebook.writeRemark({
+        studentUserId: student.studentUserId,
+        teachingAssignmentId: this.selectedId(),
+        kind,
+        text: text.trim(),
+      });
+
+      this.remarkForm.reset({ kind: 'Warning', text: '' });
+      this.flash('Отзивът е записан.');
+    });
+  }
+
+  protected async deleteRemark(remarkId: string): Promise<void> {
+    await this.run(async () => {
+      await this.gradebook.deleteRemark(remarkId);
+      this.flash('Отзивът е премахнат.');
+    });
+  }
+
+  private async loadRemarks(): Promise<void> {
+    const student = this.activeStudent();
+
+    if (!student || this.selectedId() === '') {
+      this.remarks.set([]);
+      return;
+    }
+
+    try {
+      const all = await this.gradebook.classRemarks(this.selectedId());
+      this.remarks.set(all.filter((item) => item.studentUserId === student.studentUserId));
+    } catch (error) {
+      this.error.set(describeError(error));
+    }
   }
 
   protected async giveGrade(): Promise<void> {
@@ -208,6 +269,7 @@ export class ClassGradebookComponent implements OnInit {
       if (current) {
         const refreshed = this.view()?.students.find((item) => item.studentUserId === current);
         this.activeStudent.set(refreshed ?? null);
+        await this.loadRemarks();
       }
     } catch (error) {
       this.error.set(describeError(error));

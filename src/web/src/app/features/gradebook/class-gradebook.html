@@ -209,6 +209,43 @@
       <button class="ep-button" type="submit" [disabled]="busy()">Записване</button>
     </form>
 
+    <h3>Отзив</h3>
+    <form class="inline-form" [formGroup]="remarkForm" (ngSubmit)="writeRemark()" novalidate>
+      <div class="ep-field grow">
+        <label for="remarkKind">Вид</label>
+        <select id="remarkKind" formControlName="kind">
+          @for (option of remarkKinds; track option.value) {
+            <option [value]="option.value">{{ option.label }}</option>
+          }
+        </select>
+      </div>
+      <div class="ep-field grow">
+        <label for="remarkText">За какво става въпрос</label>
+        <input id="remarkText" formControlName="text" maxlength="600" />
+      </div>
+      <button class="ep-button" type="submit" [disabled]="busy()">Записване</button>
+    </form>
+
+    @if (remarks().length > 0) {
+      <ul class="remark-list">
+        @for (remark of remarks(); track remark.id) {
+          <li>
+            <span class="ep-chip" [class.is-ok]="remark.kind === 'Praise'" [class.is-bad]="remark.kind === 'Warning'">
+              {{ remark.kind === 'Praise' ? 'Похвала' : 'Забележка' }}
+            </span>
+            <span>{{ remark.text }}</span>
+            <span class="ep-muted">{{ remark.givenAt | date: 'shortDate' }}</span>
+            <app-delete-button
+              label="Премахване на отзива"
+              what="отзива"
+              [small]="true"
+              (press)="deleteRemark(remark.id)"
+            />
+          </li>
+        }
+      </ul>
+    }
+
     @if (student.grades.length > 0) {
       <h3>Нанесени оценки</h3>
       <ul class="grade-list">
