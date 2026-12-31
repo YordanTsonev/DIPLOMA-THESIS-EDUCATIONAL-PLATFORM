@@ -26,8 +26,8 @@ interface NavItem {
   styleUrl: './shell.scss',
   templateUrl: './shell.html',
   host: {
-    '(document:click)': 'closeAccount()',
-    '(document:keydown.escape)': 'closeAccount()',
+    '(document:click)': 'closeMenus()',
+    '(document:keydown.escape)': 'closeMenus()',
   },
 })
 export class ShellComponent implements OnInit {
@@ -104,8 +104,9 @@ export class ShellComponent implements OnInit {
     this.accountOpen.set(!this.accountOpen());
   }
 
-  protected closeAccount(): void {
+  protected closeMenus(): void {
     this.accountOpen.set(false);
+    this.panelOpen.set(false);
   }
 
   protected toggleMore(): void {
@@ -129,9 +130,12 @@ export class ShellComponent implements OnInit {
     }
   }
 
-  protected async togglePanel(): Promise<void> {
+  protected async togglePanel(event: Event): Promise<void> {
+    event.stopPropagation();
+
     const open = !this.panelOpen();
     this.panelOpen.set(open);
+    this.accountOpen.set(false);
 
     if (open) {
       await this.reload();
