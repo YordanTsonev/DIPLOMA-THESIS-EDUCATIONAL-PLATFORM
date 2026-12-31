@@ -90,6 +90,39 @@ export interface SubjectPerformance {
   readonly annualGrade: Grade | null;
 }
 
+export interface Remark {
+  readonly id: string;
+  readonly studentUserId: string;
+  readonly studentName: string;
+  readonly teachingAssignmentId: string;
+  readonly subjectName: string;
+  readonly kind: string;
+  readonly text: string;
+  readonly teacherUserId: string;
+  readonly teacherName: string;
+  readonly givenAt: string;
+}
+
+export interface SubjectRemarks {
+  readonly teachingAssignmentId: string;
+  readonly subjectName: string;
+  readonly teacherName: string;
+  readonly warnings: number;
+  readonly praises: number;
+  readonly remarks: readonly Remark[];
+}
+
+export interface StudentRemarks {
+  readonly studentUserId: string;
+  readonly studentName: string;
+  readonly subjects: readonly SubjectRemarks[];
+}
+
+export const REMARK_KINDS = [
+  { value: 'Praise', label: 'Похвала' },
+  { value: 'Warning', label: 'Забележка' },
+];
+
 export interface StudentReport {
   readonly studentUserId: string;
   readonly studentName: string;
@@ -146,6 +179,35 @@ export class GradebookService {
 
   myReport(): Promise<StudentReport> {
     return firstValueFrom(this.http.get<StudentReport>('/api/v1/gradebook/me'));
+  }
+
+  myRemarks(): Promise<StudentRemarks> {
+    return firstValueFrom(this.http.get<StudentRemarks>('/api/v1/gradebook/remarks/me'));
+  }
+
+  studentRemarks(studentUserId: string): Promise<StudentRemarks> {
+    return firstValueFrom(
+      this.http.get<StudentRemarks>(`/api/v1/gradebook/remarks/students/${studentUserId}`),
+    );
+  }
+
+  classRemarks(teachingAssignmentId: string): Promise<Remark[]> {
+    return firstValueFrom(
+      this.http.get<Remark[]>(`/api/v1/gradebook/remarks/class/${teachingAssignmentId}`),
+    );
+  }
+
+  writeRemark(payload: {
+    studentUserId: string;
+    teachingAssignmentId: string;
+    kind: string;
+    text: string;
+  }): Promise<Remark> {
+    return firstValueFrom(this.http.post<Remark>('/api/v1/gradebook/remarks', payload));
+  }
+
+  deleteRemark(id: string): Promise<void> {
+    return firstValueFrom(this.http.delete<void>(`/api/v1/gradebook/remarks/${id}`));
   }
 
   studentReport(studentUserId: string): Promise<StudentReport> {
