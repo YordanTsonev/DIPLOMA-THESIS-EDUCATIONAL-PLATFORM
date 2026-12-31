@@ -20,10 +20,10 @@
         @if (accountOpen()) {
           <div class="account-menu ep-popover">
             <p class="menu-mail">{{ current.email }}</p>
-            <a routerLink="/profile" routerLinkActive="is-active" (click)="closeAccount()">
+            <a routerLink="/profile" routerLinkActive="is-active" (click)="closeMenus()">
               Профил
             </a>
-            <a routerLink="/settings" routerLinkActive="is-active" (click)="closeAccount()">
+            <a routerLink="/settings" routerLinkActive="is-active" (click)="closeMenus()">
               Настройки
             </a>
             <button type="button" class="menu-out" (click)="signOut()">Изход</button>
@@ -74,7 +74,7 @@
             type="button"
             [attr.aria-expanded]="panelOpen()"
             aria-label="Известия"
-            (click)="togglePanel()"
+            (click)="togglePanel($event)"
           >
             Известия
             @if (unreadCount() > 0) {
@@ -83,7 +83,7 @@
           </button>
 
           @if (panelOpen()) {
-            <div class="panel ep-popover">
+            <div class="panel ep-popover" (click)="$event.stopPropagation()">
               <div class="panel-head">
                 <strong>Известия</strong>
                 @if (unreadCount() > 0) {

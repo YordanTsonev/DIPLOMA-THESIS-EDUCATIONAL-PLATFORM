@@ -15,12 +15,12 @@
     </section>
   } @else if (summaryError(); as message) {
     <section class="ep-card summary-panel">
-      <button class="ep-back" type="button" (click)="closeSummary()">← Всички материали</button>
+      <button class="ep-back" type="button" (click)="closeSummary()">Всички материали</button>
       <p class="ep-alert is-error" role="alert">{{ message }}</p>
     </section>
   } @else if (summary(); as result) {
     <section class="ep-card summary-panel">
-      <button class="ep-back" type="button" (click)="closeSummary()">← Всички материали</button>
+      <button class="ep-back" type="button" (click)="closeSummary()">Всички материали</button>
 
       <div class="summary-head">
         <div>
