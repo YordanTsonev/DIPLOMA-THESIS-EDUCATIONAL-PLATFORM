@@ -12,7 +12,7 @@ internal static class EmailTemplates
     public static string ConfirmEmail(string firstName, string clientBaseUrl, string token) =>
         Wrap(
             $"Здравейте, {WebUtility.HtmlEncode(firstName)}!",
-            "Благодарим ви за регистрацията в EduPlatform. Остава само да потвърдите адреса си.",
+            "Благодарим ви за регистрацията в EduNova. Остава само да потвърдите адреса си.",
             "Потвърждаване на адреса",
             $"{clientBaseUrl.TrimEnd('/')}/auth/confirm-email?token={WebUtility.UrlEncode(token)}",
             "Ако не сте се регистрирали, просто пренебрегнете това съобщение.");

@@ -20,7 +20,7 @@ public sealed class IdentitySettings
     /// <summary>Base address of the Angular client, used to build the links inside e-mails.</summary>
     public string ClientBaseUrl { get; set; } = "http://localhost:4200";
 
-    public string FromAddress { get; set; } = "no-reply@eduplatform.local";
+    public string FromAddress { get; set; } = "no-reply@edunova.local";
 
-    public string FromName { get; set; } = "EduPlatform";
+    public string FromName { get; set; } = "EduNova";
 }
