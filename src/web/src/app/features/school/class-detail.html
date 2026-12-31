@@ -134,7 +134,10 @@
           </thead>
           <tbody>
             @for (student of students(); track student.studentUserId) {
-              <tr>
+              <tr
+                [class.is-open]="isAdmin()"
+                (click)="openStudent(student)"
+              >
                 <td>{{ student.fullName }}</td>
                 <td>{{ student.email }}</td>
                 <td>{{ student.enrolledAt | date: 'shortDate' }}</td>
@@ -143,7 +146,7 @@
                     <button
                       class="ep-button ep-button-secondary"
                       type="button"
-                      (click)="withdraw(student)"
+                      (click)="withdraw(student); $event.stopPropagation()"
                     >
                       Отписване
                     </button>

@@ -1,0 +1,80 @@
+.subtitle {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.overall {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.overall b {
+  font-family: var(--ep-serif);
+  font-size: 2.25rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--ep-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.overall span {
+  font-size: 0.8125rem;
+}
+
+.flush {
+  padding: 0;
+  overflow: hidden;
+}
+
+.terms-table .name {
+  font-weight: 500;
+}
+
+.totals .chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.terms-table .term-head {
+  text-align: center;
+  border-left: 1px solid var(--ep-line);
+}
+
+.terms-table .term-start {
+  border-left: 1px solid var(--ep-line);
+}
+
+.terms-table thead tr:last-child th {
+  font-weight: 500;
+  font-size: 0.75rem;
+}
+
+.terms-table .marks {
+  border-left: 1px solid var(--ep-line);
+  min-width: 128px;
+}
+
+.terms-table .marks app-grade-mark {
+  margin: 3px 6px 3px 0;
+}
+
+.terms-table .summary {
+  text-align: center;
+  white-space: nowrap;
+}
+
+.terms-table thead th[rowspan] {
+  vertical-align: bottom;
+}
+
+.terms-table .year-head {
+  border-left: 1px solid var(--ep-line);
+}
+
+.note-row td {
+  padding: 0 0 10px;
+  border-top: 0;
+}

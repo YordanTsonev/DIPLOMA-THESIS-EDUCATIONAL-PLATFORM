@@ -169,6 +169,19 @@ export class SchoolClassDetailComponent implements OnInit {
     }
   }
 
+  protected openStudent(student: ClassStudent): void {
+    if (!this.isAdmin()) {
+      return;
+    }
+
+    void this.router.navigate([
+      '/admin/classes',
+      this.classId(),
+      'students',
+      student.studentUserId,
+    ]);
+  }
+
   protected async withdraw(student: ClassStudent): Promise<void> {
     this.error.set(null);
 

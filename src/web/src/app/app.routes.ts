@@ -254,6 +254,12 @@ export const routes: Routes = [
             title: 'Потребители — EduPlatform',
           },
           {
+            path: 'users/:parentUserId/children',
+            loadComponent: () =>
+              import('./features/admin/parent-children').then((m) => m.ParentChildrenComponent),
+            title: 'Деца — EduPlatform',
+          },
+          {
             path: 'classes',
             loadComponent: () =>
               import('./features/school/classes').then((m) => m.SchoolClassesComponent),
@@ -264,6 +270,12 @@ export const routes: Routes = [
             loadComponent: () =>
               import('./features/school/class-detail').then((m) => m.SchoolClassDetailComponent),
             title: 'Клас — EduPlatform',
+          },
+          {
+            path: 'classes/:classId/students/:studentUserId',
+            loadComponent: () =>
+              import('./features/school/student-record').then((m) => m.StudentRecordComponent),
+            title: 'Ученик — EduPlatform',
           },
           {
             path: 'classes/:classId/schedule',

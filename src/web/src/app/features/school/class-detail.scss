@@ -68,3 +68,11 @@
 .to-schedule {
   margin: 0 0 14px;
 }
+
+tbody tr.is-open {
+  cursor: pointer;
+}
+
+tbody tr.is-open:hover {
+  background: var(--ep-surface-alt);
+}
