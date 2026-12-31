@@ -29,6 +29,17 @@ internal sealed class SchoolStructureRepository(SchoolStructureDbContext dbConte
             .Include(schoolClass => schoolClass.Enrollments)
             .SingleOrDefaultAsync(schoolClass => schoolClass.Id == id, cancellationToken);
 
+    public Task<SchoolClass?> FindClassOfStudentAsync(
+        Guid academicYearId,
+        Guid studentUserId,
+        CancellationToken cancellationToken = default) =>
+        dbContext.SchoolClasses
+            .Where(schoolClass => schoolClass.AcademicYearId == academicYearId)
+            .FirstOrDefaultAsync(
+                schoolClass => schoolClass.Enrollments.Any(enrollment =>
+                    enrollment.StudentUserId == studentUserId && enrollment.WithdrawnAt == null),
+                cancellationToken);
+
     public Task<bool> ClassExistsAsync(
         Guid academicYearId,
         int grade,

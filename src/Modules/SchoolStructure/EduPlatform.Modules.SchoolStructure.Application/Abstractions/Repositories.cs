@@ -19,6 +19,11 @@ public interface ISchoolStructureRepository
 
     Task<bool> ClassExistsAsync(Guid academicYearId, int grade, string section, CancellationToken cancellationToken = default);
 
+    Task<SchoolClass?> FindClassOfStudentAsync(
+        Guid academicYearId,
+        Guid studentUserId,
+        CancellationToken cancellationToken = default);
+
     Task<bool> AssignmentExistsAsync(Guid subjectId, Guid schoolClassId, CancellationToken cancellationToken = default);
 
     Task<TeachingAssignment?> FindAssignmentAsync(Guid id, CancellationToken cancellationToken = default);
