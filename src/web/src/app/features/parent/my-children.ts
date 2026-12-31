@@ -1,4 +1,5 @@
 import { DatePipe, DecimalPipe } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { GradeMarkComponent } from '../../shared/grade-mark';
 import { GradeNoteComponent } from '../../shared/grade-note';
@@ -12,7 +13,7 @@ import { Child, GuardiansService } from '../../core/school/guardians.service';
 @Component({
   selector: 'app-my-children',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [GradeMarkComponent, GradeNoteComponent, DatePipe, DecimalPipe],
+  imports: [GradeMarkComponent, GradeNoteComponent, RouterLink, DatePipe, DecimalPipe],
   styleUrl: './my-children.scss',
   templateUrl: './my-children.html',
 })

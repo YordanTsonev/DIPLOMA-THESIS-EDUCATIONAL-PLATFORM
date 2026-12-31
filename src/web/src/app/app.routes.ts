@@ -117,6 +117,12 @@ export const routes: Routes = [
             title: 'Моето място — EduPlatform',
           },
           {
+            path: 'remarks',
+            loadComponent: () =>
+              import('./features/gradebook/remarks').then((m) => m.RemarksComponent),
+            title: 'Отзиви — EduPlatform',
+          },
+          {
             path: 'grades/:assignmentId',
             loadComponent: () =>
               import('./features/gradebook/subject-grades').then((m) => m.SubjectGradesComponent),
@@ -221,6 +227,12 @@ export const routes: Routes = [
             loadComponent: () =>
               import('./features/parent/my-children').then((m) => m.MyChildrenComponent),
             title: 'Моите деца — EduPlatform',
+          },
+          {
+            path: 'children/:studentUserId/remarks',
+            loadComponent: () =>
+              import('./features/gradebook/remarks').then((m) => m.RemarksComponent),
+            title: 'Отзиви — EduPlatform',
           },
           {
             path: 'calendar',

@@ -35,7 +35,13 @@
   <section class="ep-card">
     <p class="ep-muted empty">Зареждане…</p>
   </section>
-} @else if (selected()) {
+} @else if (selected(); as child) {
+  <p class="to-remarks">
+    <a class="ep-button ep-button-secondary" [routerLink]="['/parent/children', child.studentUserId, 'remarks']">
+      Отзиви →
+    </a>
+  </p>
+
   @if (report(); as data) {
     <section class="ep-card">
       <div class="head">

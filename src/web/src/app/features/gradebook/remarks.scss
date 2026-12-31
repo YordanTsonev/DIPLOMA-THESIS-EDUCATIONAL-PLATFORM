@@ -1,0 +1,88 @@
+.subtitle {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.empty {
+  margin: 0;
+}
+
+.flush {
+  padding: 0;
+  overflow: hidden;
+}
+
+.subject {
+  font-weight: 500;
+}
+
+.count {
+  width: 120px;
+  text-align: center;
+}
+
+tbody tr.is-open {
+  cursor: pointer;
+}
+
+tbody tr.is-open:hover {
+  background: var(--ep-surface-alt);
+}
+
+.tally {
+  display: inline-block;
+  min-width: 38px;
+  padding: 4px 10px;
+  border-radius: var(--ep-radius-control);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: #fff;
+}
+
+.tally.is-warning {
+  background: var(--ep-brass);
+  color: var(--ep-brass-text);
+}
+
+.tally.is-praise {
+  background: var(--ep-pass);
+}
+
+.tally.is-zero {
+  background: var(--ep-surface-alt);
+  color: var(--ep-muted);
+}
+
+.note-row td {
+  padding: 0 16px 12px;
+  border-top: 0;
+}
+
+.remark-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.remark-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 12px;
+  border-left: 3px solid var(--ep-fail);
+  background: var(--ep-fail-wash);
+  border-radius: 0 var(--ep-radius-control) var(--ep-radius-control) 0;
+}
+
+.remark-list li.is-praise {
+  border-left-color: var(--ep-pass);
+  background: var(--ep-pass-wash);
+}
+
+.remark-list .text {
+  flex: 1;
+  min-width: 200px;
+}
