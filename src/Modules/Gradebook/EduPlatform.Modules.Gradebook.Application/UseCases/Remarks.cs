@@ -64,19 +64,29 @@ internal sealed class WriteRemarkHandler(
             .FindAssignmentAsync(command.TeachingAssignmentId, cancellationToken)
             .ConfigureAwait(false);
 
-        var recipients = await RecipientsOfAsync(school, command.StudentUserId, cancellationToken)
+        var title = command.Kind == RemarkKind.Praise
+            ? $"Похвала по {lesson?.SubjectName}"
+            : $"Забележка по {lesson?.SubjectName}";
+
+        repository.EnqueueNotification(
+            command.StudentUserId,
+            "Remark",
+            title,
+            remark.Text,
+            "/student/remarks");
+
+        var parents = await school
+            .ListParentIdsOfStudentsAsync([command.StudentUserId], cancellationToken)
             .ConfigureAwait(false);
 
-        foreach (var recipient in recipients)
+        foreach (var parent in parents)
         {
             repository.EnqueueNotification(
-                recipient,
+                parent,
                 "Remark",
-                command.Kind == RemarkKind.Praise
-                    ? $"Похвала по {lesson?.SubjectName}"
-                    : $"Забележка по {lesson?.SubjectName}",
+                title,
                 remark.Text,
-                "/remarks");
+                $"/parent/children/{command.StudentUserId}/remarks");
         }
 
         await repository.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
@@ -87,18 +97,6 @@ internal sealed class WriteRemarkHandler(
 
         return written.SingleOrDefault(item => item.Id == remark.Id)
             ?? throw new DomainException("The remark could not be read back.");
-    }
-
-    internal static async Task<IReadOnlyList<Guid>> RecipientsOfAsync(
-        ISchoolDirectory school,
-        Guid studentUserId,
-        CancellationToken cancellationToken)
-    {
-        var parents = await school
-            .ListParentIdsOfStudentsAsync([studentUserId], cancellationToken)
-            .ConfigureAwait(false);
-
-        return [studentUserId, .. parents];
     }
 }
 
