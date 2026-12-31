@@ -56,4 +56,6 @@ public interface IUserDirectory
     Task<IReadOnlyList<UserDto>> FindByIdsAsync(IReadOnlyCollection<Guid> userIds, CancellationToken cancellationToken = default);
 
     Task<UserDto?> FindByEmailAsync(string email, CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<UserDto>> ListByRoleAsync(string role, CancellationToken cancellationToken = default);
 }
