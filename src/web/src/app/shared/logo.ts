@@ -25,7 +25,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
       display: inline-flex;
       align-items: center;
       gap: 10px;
-      color: var(--ep-ink);
+      color: inherit;
       font-family: var(--ep-sans);
       line-height: 1;
     }
