@@ -19,6 +19,10 @@ export class GuardiansService {
     return firstValueFrom(this.http.get<Child[]>('/api/v1/guardians/me/children'));
   }
 
+  parent(parentUserId: string): Promise<User> {
+    return firstValueFrom(this.http.get<User>(`/api/v1/users/${parentUserId}`));
+  }
+
   childrenOf(parentUserId: string): Promise<Child[]> {
     return firstValueFrom(this.http.get<Child[]>(`/api/v1/guardians/${parentUserId}/children`));
   }

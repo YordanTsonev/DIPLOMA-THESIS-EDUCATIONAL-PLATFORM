@@ -148,6 +148,12 @@ export class GradebookService {
     return firstValueFrom(this.http.get<StudentReport>('/api/v1/gradebook/me'));
   }
 
+  studentReport(studentUserId: string): Promise<StudentReport> {
+    return firstValueFrom(
+      this.http.get<StudentReport>(`/api/v1/gradebook/students/${studentUserId}`),
+    );
+  }
+
   giveGrade(payload: {
     studentUserId: string;
     teachingAssignmentId: string;
