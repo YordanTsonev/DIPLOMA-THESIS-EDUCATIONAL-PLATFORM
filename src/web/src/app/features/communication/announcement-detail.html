@@ -1,4 +1,4 @@
-<a class="ep-back" routerLink="/announcements">← Всички съобщения</a>
+<a class="ep-back" routerLink="/announcements">Всички съобщения</a>
 
 @if (error(); as message) {
   <p class="ep-alert is-error">{{ message }}</p>
@@ -35,7 +35,7 @@
           <button class="ep-button" type="submit" [disabled]="saving()">
             {{ saving() ? 'Запазва се…' : 'Запазване' }}
           </button>
-          <button class="ep-button-secondary" type="button" (click)="cancel()">Отказ</button>
+          <button class="ep-button ep-button-secondary" type="button" (click)="cancel()">Отказ</button>
         </div>
       </form>
     } @else {
@@ -43,7 +43,7 @@
 
       @if (mayEdit()) {
         <p class="edit-window">
-          <button class="ep-button-secondary" type="button" (click)="start()">Редактиране</button>
+          <button class="ep-button ep-button-secondary" type="button" (click)="start()">Редактиране</button>
           <span class="ep-muted">Може да се поправя още {{ minutesLeft() }} мин.</span>
         </p>
       }

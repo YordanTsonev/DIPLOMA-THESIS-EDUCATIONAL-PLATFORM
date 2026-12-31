@@ -47,7 +47,7 @@
           {{ copied() === 'secret' ? 'Копиран' : 'Копиране' }}
         </button>
         <button
-          class="ep-button-secondary"
+          class="ep-button ep-button-secondary"
           type="button"
           [disabled]="checking()"
           (click)="check(fresh.key)"
@@ -140,7 +140,7 @@
   <div class="value">
     <span class="value-label">Адрес на платформата</span>
     <code>{{ mcpUrl }}</code>
-    <button class="ep-button-secondary" type="button" (click)="copy(mcpUrl, 'url')">
+    <button class="ep-button ep-button-secondary" type="button" (click)="copy(mcpUrl, 'url')">
       {{ copied() === 'url' ? 'Копиран' : 'Копиране' }}
     </button>
   </div>
