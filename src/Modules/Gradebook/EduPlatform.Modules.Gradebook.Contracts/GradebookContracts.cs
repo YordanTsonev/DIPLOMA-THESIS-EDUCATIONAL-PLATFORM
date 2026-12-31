@@ -24,6 +24,31 @@ public sealed record AbsenceDto(
     string Kind,
     string? Note);
 
+public sealed record RemarkDto(
+    Guid Id,
+    Guid StudentUserId,
+    string StudentName,
+    Guid TeachingAssignmentId,
+    string SubjectName,
+    string Kind,
+    string Text,
+    Guid TeacherUserId,
+    string TeacherName,
+    DateTimeOffset GivenAt);
+
+public sealed record SubjectRemarksDto(
+    Guid TeachingAssignmentId,
+    string SubjectName,
+    string TeacherName,
+    int Warnings,
+    int Praises,
+    IReadOnlyList<RemarkDto> Remarks);
+
+public sealed record StudentRemarksDto(
+    Guid StudentUserId,
+    string StudentName,
+    IReadOnlyList<SubjectRemarksDto> Subjects);
+
 public sealed record TermPerformanceDto(
     int Number,
     IReadOnlyList<GradeDto> CurrentGrades,

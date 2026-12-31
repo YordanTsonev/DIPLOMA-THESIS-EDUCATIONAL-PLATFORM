@@ -22,6 +22,12 @@ public interface IGradebookRepository
 
     void AddAbsence(Absence absence);
 
+    Task<Remark?> FindRemarkAsync(Guid id, CancellationToken cancellationToken = default);
+
+    void AddRemark(Remark remark);
+
+    void RemoveRemark(Remark remark);
+
     void EnqueueNotification(Guid recipientUserId, string kind, string title, string? body, string? link);
 
     Task SaveChangesAsync(CancellationToken cancellationToken = default);
@@ -62,4 +68,12 @@ public interface IGradebookReadStore
     Task<GradeDto?> FindGradeAsync(Guid id, CancellationToken cancellationToken = default);
 
     Task<AbsenceDto?> FindAbsenceAsync(Guid id, CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<RemarkDto>> ListRemarksForStudentAsync(
+        Guid studentUserId,
+        CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<RemarkDto>> ListRemarksAsync(
+        Guid teachingAssignmentId,
+        CancellationToken cancellationToken = default);
 }

@@ -170,6 +170,50 @@ namespace EduPlatform.Modules.Gradebook.Infrastructure.Persistence.Migrations
 
                     b.ToTable("grades", "gradebook");
                 });
+
+            modelBuilder.Entity("EduPlatform.Modules.Gradebook.Domain.Remark", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("GivenAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("given_at");
+
+                    b.Property<int>("Kind")
+                        .HasColumnType("integer")
+                        .HasColumnName("kind");
+
+                    b.Property<Guid>("StudentUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("student_user_id");
+
+                    b.Property<Guid>("TeacherUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("teacher_user_id");
+
+                    b.Property<Guid>("TeachingAssignmentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("teaching_assignment_id");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasMaxLength(600)
+                        .HasColumnType("character varying(600)")
+                        .HasColumnName("text");
+
+                    b.HasKey("Id")
+                        .HasName("pk_remarks");
+
+                    b.HasIndex("TeachingAssignmentId")
+                        .HasDatabaseName("ix_remarks_teaching_assignment_id");
+
+                    b.HasIndex("StudentUserId", "TeachingAssignmentId")
+                        .HasDatabaseName("ix_remarks_student_user_id_teaching_assignment_id");
+
+                    b.ToTable("remarks", "gradebook");
+                });
 #pragma warning restore 612, 618
         }
     }

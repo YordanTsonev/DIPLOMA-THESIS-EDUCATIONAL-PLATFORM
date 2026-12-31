@@ -35,6 +35,13 @@ internal sealed class GradebookRepository(GradebookDbContext dbContext) : IGrade
 
     public void AddAbsence(Absence absence) => dbContext.Absences.Add(absence);
 
+    public Task<Remark?> FindRemarkAsync(Guid id, CancellationToken cancellationToken = default) =>
+        dbContext.Remarks.SingleOrDefaultAsync(remark => remark.Id == id, cancellationToken);
+
+    public void AddRemark(Remark remark) => dbContext.Remarks.Add(remark);
+
+    public void RemoveRemark(Remark remark) => dbContext.Remarks.Remove(remark);
+
     public void EnqueueNotification(
         Guid recipientUserId,
         string kind,
@@ -133,6 +140,54 @@ internal sealed class GradebookReadStore(
             dbContext.Absences.AsNoTracking().Where(item => item.Id == id), cancellationToken).ConfigureAwait(false);
 
         return mapped.SingleOrDefault();
+    }
+
+    public Task<IReadOnlyList<RemarkDto>> ListRemarksForStudentAsync(
+        Guid studentUserId,
+        CancellationToken cancellationToken = default) =>
+        MapRemarksAsync(
+            dbContext.Remarks.AsNoTracking().Where(remark => remark.StudentUserId == studentUserId),
+            cancellationToken);
+
+    public Task<IReadOnlyList<RemarkDto>> ListRemarksAsync(
+        Guid teachingAssignmentId,
+        CancellationToken cancellationToken = default) =>
+        MapRemarksAsync(
+            dbContext.Remarks.AsNoTracking().Where(remark => remark.TeachingAssignmentId == teachingAssignmentId),
+            cancellationToken);
+
+    private async Task<IReadOnlyList<RemarkDto>> MapRemarksAsync(
+        IQueryable<Remark> query,
+        CancellationToken cancellationToken)
+    {
+        var rows = await query
+            .OrderByDescending(remark => remark.GivenAt)
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+
+        if (rows.Count == 0)
+        {
+            return [];
+        }
+
+        var names = await ResolveStudentNamesAsync(
+            rows.SelectMany(remark => new[] { remark.StudentUserId, remark.TeacherUserId }),
+            cancellationToken).ConfigureAwait(false);
+
+        var subjects = await ResolveSubjectNamesAsync(
+            rows.Select(remark => remark.TeachingAssignmentId), cancellationToken).ConfigureAwait(false);
+
+        return rows.Select(remark => new RemarkDto(
+            remark.Id,
+            remark.StudentUserId,
+            names.GetValueOrDefault(remark.StudentUserId, string.Empty),
+            remark.TeachingAssignmentId,
+            subjects.GetValueOrDefault(remark.TeachingAssignmentId, string.Empty),
+            remark.Kind.ToString(),
+            remark.Text,
+            remark.TeacherUserId,
+            names.GetValueOrDefault(remark.TeacherUserId, string.Empty),
+            remark.GivenAt)).ToList();
     }
 
     private async Task<IReadOnlyList<GradeDto>> MapGradesAsync(

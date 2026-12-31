@@ -60,3 +60,26 @@ internal sealed class AbsenceConfiguration : IEntityTypeConfiguration<Absence>
         }).IsUnique();
     }
 }
+
+internal sealed class RemarkConfiguration : IEntityTypeConfiguration<Remark>
+{
+    public void Configure(EntityTypeBuilder<Remark> builder)
+    {
+        ArgumentNullException.ThrowIfNull(builder);
+
+        builder.ToTable("remarks");
+        builder.HasKey(remark => remark.Id);
+
+        builder.Property(remark => remark.StudentUserId).IsRequired();
+        builder.Property(remark => remark.TeachingAssignmentId).IsRequired();
+        builder.Property(remark => remark.Kind).HasConversion<int>().IsRequired();
+        builder.Property(remark => remark.Text).HasMaxLength(Remark.MaxTextLength).IsRequired();
+        builder.Property(remark => remark.TeacherUserId).IsRequired();
+        builder.Property(remark => remark.GivenAt).IsRequired();
+
+        builder.Ignore(remark => remark.DomainEvents);
+
+        builder.HasIndex(remark => new { remark.StudentUserId, remark.TeachingAssignmentId });
+        builder.HasIndex(remark => remark.TeachingAssignmentId);
+    }
+}
