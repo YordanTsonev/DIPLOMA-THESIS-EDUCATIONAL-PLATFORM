@@ -143,15 +143,17 @@ export class AnnouncementsComponent implements OnInit {
   }
 
   private reset(): void {
+    const first = this.targets()?.audiences[0] ?? 'School';
+
     this.form.reset({
-      audience: 'School',
+      audience: first,
       schoolClassId: '',
       recipientUserId: '',
       title: '',
       body: '',
     });
 
-    this.audience.set('School');
+    this.audience.set(first);
     this.pickedClass.set('');
     this.classStudents.set([]);
   }
@@ -168,6 +170,11 @@ export class AnnouncementsComponent implements OnInit {
 
       this.announcements.set(announcements);
       this.targets.set(targets);
+
+      const first = targets.audiences[0] ?? 'School';
+
+      this.audience.set(first);
+      this.form.patchValue({ audience: first });
     } catch (failure) {
       this.error.set(describeError(failure));
     } finally {
