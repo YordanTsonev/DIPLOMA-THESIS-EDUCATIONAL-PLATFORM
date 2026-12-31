@@ -2,6 +2,7 @@ using EduPlatform.Api.Authorization;
 using EduPlatform.BuildingBlocks.Application.Messaging;
 using EduPlatform.Modules.Communication.Application.UseCases;
 using EduPlatform.Modules.Communication.Contracts;
+using EduPlatform.Modules.Communication.Domain;
 using EduPlatform.Modules.Notifications.Contracts;
 using EduPlatform.Modules.Identity.Application.Abstractions;
 
@@ -70,9 +71,8 @@ internal static class CommunicationEndpoints
 
                 return Results.Ok(targets);
             })
-            .RequireAuthorization(AuthorizationPolicies.TeacherOrAdmin)
             .WithName("ListAnnouncementTargets")
-            .Produces<IReadOnlyList<AnnouncementTargetDto>>();
+            .Produces<AnnouncementTargetsDto>();
 
         group.MapPost("/", async (
                 PublishAnnouncementRequest request,
@@ -89,14 +89,15 @@ internal static class CommunicationEndpoints
                     new PublishAnnouncementCommand(
                         userId,
                         role.ToString(),
+                        request.Audience,
                         request.SchoolClassId,
+                        request.RecipientUserId,
                         request.Title,
                         request.Body),
                     cancellationToken);
 
                 return Results.Created($"/api/v1/announcements/{announcement.Id}", announcement);
             })
-            .RequireAuthorization(AuthorizationPolicies.TeacherOrAdmin)
             .WithName("PublishAnnouncement")
             .Produces<AnnouncementDto>(StatusCodes.Status201Created);
 
@@ -212,7 +213,12 @@ internal static class CommunicationEndpoints
     }
 }
 
-internal sealed record PublishAnnouncementRequest(Guid? SchoolClassId, string Title, string Body);
+internal sealed record PublishAnnouncementRequest(
+    AnnouncementAudience Audience,
+    Guid? SchoolClassId,
+    Guid? RecipientUserId,
+    string Title,
+    string Body);
 
 internal sealed record EditAnnouncementRequest(string Title, string Body);
 
