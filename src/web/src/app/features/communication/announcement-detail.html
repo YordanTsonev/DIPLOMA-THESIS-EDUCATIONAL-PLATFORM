@@ -16,7 +16,7 @@
         }
       </div>
 
-      <span class="ep-chip" [class.is-ok]="item.schoolClassId === null">{{ audience(item) }}</span>
+      <span class="ep-chip" [class.is-ok]="item.audience === 'School'">{{ audience(item) }}</span>
     </header>
 
     @if (editing()) {

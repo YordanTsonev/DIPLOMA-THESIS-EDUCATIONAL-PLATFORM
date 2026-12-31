@@ -9,6 +9,8 @@ export interface Announcement {
   readonly audience: string;
   readonly schoolClassId: string | null;
   readonly schoolClassName: string | null;
+  readonly recipientUserId: string | null;
+  readonly recipientName: string | null;
   readonly title: string;
   readonly body: string;
   readonly publishedAt: string;
@@ -30,6 +32,26 @@ export interface AnnouncementTarget {
   readonly schoolClassId: string;
   readonly displayName: string;
 }
+
+export interface AnnouncementPerson {
+  readonly userId: string;
+  readonly fullName: string;
+}
+
+export interface AnnouncementTargets {
+  readonly audiences: readonly string[];
+  readonly classes: readonly AnnouncementTarget[];
+  readonly teachers: readonly AnnouncementPerson[];
+}
+
+export const AUDIENCE_LABELS: Record<string, string> = {
+  School: 'Цялото училище',
+  SchoolClass: 'Към конкретен клас',
+  Teachers: 'Към всички учители',
+  Students: 'Към всички ученици',
+  Teacher: 'Към конкретен учител',
+  Student: 'Към конкретен ученик',
+};
 
 @Injectable({ providedIn: 'root' })
 export class CommunicationService {
@@ -73,13 +95,17 @@ export class CommunicationService {
     );
   }
 
-  targets(): Promise<AnnouncementTarget[]> {
-    return firstValueFrom(this.http.get<AnnouncementTarget[]>('/api/v1/announcements/targets'));
+  targets(): Promise<AnnouncementTargets> {
+    return firstValueFrom(this.http.get<AnnouncementTargets>('/api/v1/announcements/targets'));
   }
 
-  publish(schoolClassId: string | null, title: string, body: string): Promise<Announcement> {
-    return firstValueFrom(
-      this.http.post<Announcement>('/api/v1/announcements', { schoolClassId, title, body }),
-    );
+  publish(payload: {
+    audience: string;
+    schoolClassId: string | null;
+    recipientUserId: string | null;
+    title: string;
+    body: string;
+  }): Promise<Announcement> {
+    return firstValueFrom(this.http.post<Announcement>('/api/v1/announcements', payload));
   }
 }

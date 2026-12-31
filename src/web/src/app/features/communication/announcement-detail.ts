@@ -16,6 +16,7 @@ import { AuthService } from '../../core/auth/auth.service';
 import { UserRole } from '../../core/auth/auth.models';
 import { describeError } from '../../core/auth/problem-details';
 import {
+  AUDIENCE_LABELS,
   Announcement,
   AnnouncementReply,
   CommunicationService,
@@ -209,6 +210,14 @@ export class AnnouncementDetailComponent implements OnInit, OnDestroy {
   }
 
   protected audience(announcement: Announcement): string {
-    return announcement.schoolClassName ?? 'Цялото училище';
+    if (announcement.audience === 'SchoolClass') {
+      return announcement.schoolClassName ?? 'Клас';
+    }
+
+    if (announcement.audience === 'Teacher' || announcement.audience === 'Student') {
+      return `Лично до ${announcement.recipientName}`;
+    }
+
+    return AUDIENCE_LABELS[announcement.audience] ?? 'Цялото училище';
   }
 }

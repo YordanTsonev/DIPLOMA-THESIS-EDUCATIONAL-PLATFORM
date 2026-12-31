@@ -23,13 +23,48 @@
   <form class="ep-card compose" [formGroup]="form" (ngSubmit)="publish()">
     <label class="ep-field">
       <span>До кого</span>
-      <select formControlName="target">
-        <option [value]="school">Цялото училище</option>
-        @for (target of targets(); track target.schoolClassId) {
-          <option [value]="target.schoolClassId">{{ target.displayName }}</option>
+      <select formControlName="audience" (change)="chooseAudience($event)">
+        @for (option of targets()?.audiences ?? []; track option) {
+          <option [value]="option">{{ labels[option] }}</option>
         }
       </select>
     </label>
+
+    @if (needsClass()) {
+      <label class="ep-field">
+        <span>Клас</span>
+        <select formControlName="schoolClassId" (change)="chooseClass($event)">
+          <option value="">— изберете —</option>
+          @for (target of targets()?.classes ?? []; track target.schoolClassId) {
+            <option [value]="target.schoolClassId">{{ target.displayName }}</option>
+          }
+        </select>
+      </label>
+    }
+
+    @if (audience() === 'Teacher') {
+      <label class="ep-field">
+        <span>Учител</span>
+        <select formControlName="recipientUserId">
+          <option value="">— изберете —</option>
+          @for (teacher of targets()?.teachers ?? []; track teacher.userId) {
+            <option [value]="teacher.userId">{{ teacher.fullName }}</option>
+          }
+        </select>
+      </label>
+    }
+
+    @if (audience() === 'Student' && pickedClass() !== '') {
+      <label class="ep-field">
+        <span>Ученик</span>
+        <select formControlName="recipientUserId">
+          <option value="">— изберете —</option>
+          @for (student of classStudents(); track student.studentUserId) {
+            <option [value]="student.studentUserId">{{ student.fullName }}</option>
+          }
+        </select>
+      </label>
+    }
 
     <label class="ep-field">
       <span>Заглавие</span>
@@ -58,8 +93,8 @@
         <a class="ep-card note" [routerLink]="[announcement.id]">
           <span class="note-head">
             <span class="note-title">{{ announcement.title }}</span>
-            <span class="ep-chip" [class.is-ok]="announcement.schoolClassId === null">
-              {{ audience(announcement) }}
+            <span class="ep-chip" [class.is-ok]="isBroadcast(announcement)">
+              {{ describe(announcement) }}
             </span>
           </span>
 
@@ -70,9 +105,7 @@
             @if (announcement.editedAt !== null) {
               · поправено
             }
-            @if (mayPublish()) {
-              · {{ announcement.recipientCount }} получатели
-            }
+            · {{ announcement.recipientCount }} получатели
           </span>
         </a>
       </li>
