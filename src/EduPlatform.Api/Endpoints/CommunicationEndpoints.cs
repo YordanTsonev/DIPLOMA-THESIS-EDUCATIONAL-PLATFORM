@@ -1,4 +1,3 @@
-using EduPlatform.Api.Authorization;
 using EduPlatform.BuildingBlocks.Application.Messaging;
 using EduPlatform.Modules.Communication.Application.UseCases;
 using EduPlatform.Modules.Communication.Contracts;
@@ -119,7 +118,6 @@ internal static class CommunicationEndpoints
 
                 return Results.Ok(announcement);
             })
-            .RequireAuthorization(AuthorizationPolicies.TeacherOrAdmin)
             .WithName("EditAnnouncement")
             .Produces<AnnouncementDto>();
 
@@ -185,7 +183,6 @@ internal static class CommunicationEndpoints
                 return Results.NoContent();
             })
             .WithName("DeleteAnnouncement")
-            .RequireAuthorization(AuthorizationPolicies.TeacherOrAdmin)
             .Produces(StatusCodes.Status204NoContent);
 
         group.MapDelete("/{announcementId:guid}/replies/{replyId:guid}", async (
