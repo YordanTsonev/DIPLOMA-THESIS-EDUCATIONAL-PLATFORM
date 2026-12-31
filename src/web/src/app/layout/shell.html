@@ -1,7 +1,7 @@
 <div class="layout">
   <nav class="sidebar" aria-label="Основна навигация">
     <div class="sidebar-brand">
-      <p class="name">EduPlatform</p>
+      <app-logo />
     </div>
 
     <div class="sidebar-links">
@@ -58,7 +58,7 @@
         </a>
       }
 
-      <p class="compact-brand">EduPlatform</p>
+      <app-logo class="compact-brand" [compact]="true" />
 
       <div class="where">
         @if (section(); as label) {

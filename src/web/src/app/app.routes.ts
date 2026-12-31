@@ -14,24 +14,24 @@ export const routes: Routes = [
       {
         path: 'login',
         loadComponent: () => import('./features/auth/login').then((m) => m.LoginComponent),
-        title: 'Вход — EduPlatform',
+        title: 'Вход — EduNova',
       },
       {
         path: 'register',
         loadComponent: () => import('./features/auth/register').then((m) => m.RegisterComponent),
-        title: 'Регистрация — EduPlatform',
+        title: 'Регистрация — EduNova',
       },
       {
         path: 'forgot-password',
         loadComponent: () =>
           import('./features/auth/forgot-password').then((m) => m.ForgotPasswordComponent),
-        title: 'Забравена парола — EduPlatform',
+        title: 'Забравена парола — EduNova',
       },
       {
         path: 'reset-password',
         loadComponent: () =>
           import('./features/auth/reset-password').then((m) => m.ResetPasswordComponent),
-        title: 'Нова парола — EduPlatform',
+        title: 'Нова парола — EduNova',
       },
       { path: '', pathMatch: 'full', redirectTo: 'login' },
     ],
@@ -43,7 +43,7 @@ export const routes: Routes = [
     path: 'auth/confirm-email',
     loadComponent: () =>
       import('./features/auth/confirm-email').then((m) => m.ConfirmEmailComponent),
-    title: 'Потвърждаване — EduPlatform',
+    title: 'Потвърждаване — EduNova',
   },
 
   {
@@ -60,73 +60,73 @@ export const routes: Routes = [
             loadComponent: () =>
               import('./features/dashboard/dashboard').then((m) => m.DashboardComponent),
             data: { audience: 'student' },
-            title: 'Начало — EduPlatform',
+            title: 'Начало — EduNova',
           },
           {
             path: 'timetable',
             loadComponent: () =>
               import('./features/school/timetable').then((m) => m.TimetableComponent),
-            title: 'Програма — EduPlatform',
+            title: 'Програма — EduNova',
           },
           {
             path: 'calendar',
             loadComponent: () =>
               import('./features/school/calendar').then((m) => m.CalendarComponent),
-            title: 'Календар — EduPlatform',
+            title: 'Календар — EduNova',
           },
           {
             path: 'materials',
             loadComponent: () =>
               import('./features/materials/materials').then((m) => m.MaterialsComponent),
-            title: 'Материали — EduPlatform',
+            title: 'Материали — EduNova',
           },
           {
             path: 'homework',
             loadComponent: () =>
               import('./features/homework/my-homework').then((m) => m.MyHomeworkComponent),
-            title: 'Домашни — EduPlatform',
+            title: 'Домашни — EduNova',
           },
           {
             path: 'exams',
             loadComponent: () =>
               import('./features/assessment/my-exams').then((m) => m.MyExamsComponent),
-            title: 'Тестове — EduPlatform',
+            title: 'Тестове — EduNova',
           },
           {
             path: 'exams/:examId/result',
             loadComponent: () =>
               import('./features/assessment/exam-result').then((m) => m.ExamResultComponent),
-            title: 'Резултат — EduPlatform',
+            title: 'Резултат — EduNova',
           },
           {
             path: 'exams/:examId',
             loadComponent: () =>
               import('./features/assessment/take-exam').then((m) => m.TakeExamComponent),
-            title: 'Тест — EduPlatform',
+            title: 'Тест — EduNova',
           },
           {
             path: 'grades',
             loadComponent: () =>
               import('./features/gradebook/my-grades').then((m) => m.MyGradesComponent),
-            title: 'Оценки — EduPlatform',
+            title: 'Оценки — EduNova',
           },
           {
             path: 'standing',
             loadComponent: () =>
               import('./features/gradebook/standing').then((m) => m.StandingComponent),
-            title: 'Моето място — EduPlatform',
+            title: 'Моето място — EduNova',
           },
           {
             path: 'remarks',
             loadComponent: () =>
               import('./features/gradebook/remarks').then((m) => m.RemarksComponent),
-            title: 'Отзиви — EduPlatform',
+            title: 'Отзиви — EduNova',
           },
           {
             path: 'grades/:assignmentId',
             loadComponent: () =>
               import('./features/gradebook/subject-grades').then((m) => m.SubjectGradesComponent),
-            title: 'Предмет — EduPlatform',
+            title: 'Предмет — EduNova',
           },
         ],
       },
@@ -139,37 +139,37 @@ export const routes: Routes = [
             loadComponent: () =>
               import('./features/dashboard/dashboard').then((m) => m.DashboardComponent),
             data: { audience: 'teacher' },
-            title: 'Начало — EduPlatform',
+            title: 'Начало — EduNova',
           },
           {
             path: 'classes',
             loadComponent: () =>
               import('./features/school/classes').then((m) => m.SchoolClassesComponent),
-            title: 'Класове — EduPlatform',
+            title: 'Класове — EduNova',
           },
           {
             path: 'classes/:classId',
             loadComponent: () =>
               import('./features/school/class-detail').then((m) => m.SchoolClassDetailComponent),
-            title: 'Клас — EduPlatform',
+            title: 'Клас — EduNova',
           },
           {
             path: 'timetable',
             loadComponent: () =>
               import('./features/school/timetable').then((m) => m.TimetableComponent),
-            title: 'Програма — EduPlatform',
+            title: 'Програма — EduNova',
           },
           {
             path: 'calendar',
             loadComponent: () =>
               import('./features/school/calendar').then((m) => m.CalendarComponent),
-            title: 'Календар — EduPlatform',
+            title: 'Календар — EduNova',
           },
           {
             path: 'materials',
             loadComponent: () =>
               import('./features/materials/materials').then((m) => m.MaterialsComponent),
-            title: 'Материали — EduPlatform',
+            title: 'Материали — EduNova',
           },
           {
             path: 'homework',
@@ -177,37 +177,37 @@ export const routes: Routes = [
               import('./features/homework/teacher-homework').then(
                 (m) => m.TeacherHomeworkComponent,
               ),
-            title: 'Домашни — EduPlatform',
+            title: 'Домашни — EduNova',
           },
           {
             path: 'exams/:examId/attempts/:attemptId',
             loadComponent: () =>
               import('./features/assessment/exam-attempt').then((m) => m.ExamAttemptComponent),
-            title: 'Проверка — EduPlatform',
+            title: 'Проверка — EduNova',
           },
           {
             path: 'exams/:examId',
             loadComponent: () =>
               import('./features/assessment/exam-detail').then((m) => m.ExamDetailComponent),
-            title: 'Тест — EduPlatform',
+            title: 'Тест — EduNova',
           },
           {
             path: 'exams',
             loadComponent: () =>
               import('./features/assessment/exams').then((m) => m.ExamsComponent),
-            title: 'Тестове — EduPlatform',
+            title: 'Тестове — EduNova',
           },
           {
             path: 'gradebook',
             loadComponent: () =>
               import('./features/gradebook/class-gradebook').then((m) => m.ClassGradebookComponent),
-            title: 'Дневник — EduPlatform',
+            title: 'Дневник — EduNova',
           },
           {
             path: 'homeroom',
             loadComponent: () =>
               import('./features/gradebook/homeroom').then((m) => m.HomeroomComponent),
-            title: 'Моят клас — EduPlatform',
+            title: 'Моят клас — EduNova',
           },
         ],
       },
@@ -220,31 +220,31 @@ export const routes: Routes = [
             loadComponent: () =>
               import('./features/dashboard/dashboard').then((m) => m.DashboardComponent),
             data: { audience: 'parent' },
-            title: 'Начало — EduPlatform',
+            title: 'Начало — EduNova',
           },
           {
             path: 'children',
             loadComponent: () =>
               import('./features/parent/my-children').then((m) => m.MyChildrenComponent),
-            title: 'Моите деца — EduPlatform',
+            title: 'Моите деца — EduNova',
           },
           {
             path: 'children/:studentUserId/remarks',
             loadComponent: () =>
               import('./features/gradebook/remarks').then((m) => m.RemarksComponent),
-            title: 'Отзиви — EduPlatform',
+            title: 'Отзиви — EduNova',
           },
           {
             path: 'calendar',
             loadComponent: () =>
               import('./features/school/calendar').then((m) => m.CalendarComponent),
-            title: 'Календар — EduPlatform',
+            title: 'Календар — EduNova',
           },
           {
             path: 'materials',
             loadComponent: () =>
               import('./features/materials/materials').then((m) => m.MaterialsComponent),
-            title: 'Материали — EduPlatform',
+            title: 'Материали — EduNova',
           },
         ],
       },
@@ -257,73 +257,73 @@ export const routes: Routes = [
             loadComponent: () =>
               import('./features/dashboard/dashboard').then((m) => m.DashboardComponent),
             data: { audience: 'admin' },
-            title: 'Начало — EduPlatform',
+            title: 'Начало — EduNova',
           },
           {
             path: 'users',
             loadComponent: () =>
               import('./features/admin/users').then((m) => m.AdminUsersComponent),
-            title: 'Потребители — EduPlatform',
+            title: 'Потребители — EduNova',
           },
           {
             path: 'users/:parentUserId/children',
             loadComponent: () =>
               import('./features/admin/parent-children').then((m) => m.ParentChildrenComponent),
-            title: 'Деца — EduPlatform',
+            title: 'Деца — EduNova',
           },
           {
             path: 'classes',
             loadComponent: () =>
               import('./features/school/classes').then((m) => m.SchoolClassesComponent),
-            title: 'Класове — EduPlatform',
+            title: 'Класове — EduNova',
           },
           {
             path: 'classes/:classId',
             loadComponent: () =>
               import('./features/school/class-detail').then((m) => m.SchoolClassDetailComponent),
-            title: 'Клас — EduPlatform',
+            title: 'Клас — EduNova',
           },
           {
             path: 'classes/:classId/students/:studentUserId',
             loadComponent: () =>
               import('./features/school/student-record').then((m) => m.StudentRecordComponent),
-            title: 'Ученик — EduPlatform',
+            title: 'Ученик — EduNova',
           },
           {
             path: 'classes/:classId/schedule',
             loadComponent: () =>
               import('./features/school/class-schedule').then((m) => m.ClassScheduleComponent),
-            title: 'Програма на класа — EduPlatform',
+            title: 'Програма на класа — EduNova',
           },
           {
             path: 'calendar',
             loadComponent: () =>
               import('./features/school/calendar').then((m) => m.CalendarComponent),
-            title: 'Календар — EduPlatform',
+            title: 'Календар — EduNova',
           },
           {
             path: 'materials',
             loadComponent: () =>
               import('./features/materials/materials').then((m) => m.MaterialsComponent),
-            title: 'Материали — EduPlatform',
+            title: 'Материали — EduNova',
           },
           {
             path: 'subjects',
             loadComponent: () =>
               import('./features/school/subjects').then((m) => m.SchoolSubjectsComponent),
-            title: 'Предмети — EduPlatform',
+            title: 'Предмети — EduNova',
           },
           {
             path: 'academic-years',
             loadComponent: () =>
               import('./features/school/academic-years').then((m) => m.SchoolAcademicYearsComponent),
-            title: 'Учебни години — EduPlatform',
+            title: 'Учебни години — EduNova',
           },
           {
             path: 'system',
             loadComponent: () =>
               import('./features/system-status/system-status').then((m) => m.SystemStatusComponent),
-            title: 'Състояние — EduPlatform',
+            title: 'Състояние — EduNova',
           },
         ],
       },
@@ -331,14 +331,14 @@ export const routes: Routes = [
       {
         path: 'profile',
         loadComponent: () => import('./features/profile/profile').then((m) => m.ProfileComponent),
-        title: 'Профил — EduPlatform',
+        title: 'Профил — EduNova',
       },
 
       {
         path: 'announcements',
         loadComponent: () =>
           import('./features/communication/announcements').then((m) => m.AnnouncementsComponent),
-        title: 'Съобщения — EduPlatform',
+        title: 'Съобщения — EduNova',
       },
 
       {
@@ -347,14 +347,14 @@ export const routes: Routes = [
           import('./features/communication/announcement-detail').then(
             (m) => m.AnnouncementDetailComponent,
           ),
-        title: 'Съобщение — EduPlatform',
+        title: 'Съобщение — EduNova',
       },
 
       {
         path: 'settings',
         loadComponent: () =>
           import('./features/settings/settings').then((m) => m.SettingsComponent),
-        title: 'Настройки — EduPlatform',
+        title: 'Настройки — EduNova',
       },
 
       // Lands the user on the home for whichever role they hold.

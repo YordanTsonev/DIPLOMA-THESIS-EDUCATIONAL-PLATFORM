@@ -157,7 +157,7 @@ export class SettingsComponent implements OnInit {
       params: {
         protocolVersion: '2025-06-18',
         capabilities: {},
-        clientInfo: { name: 'EduPlatform', version: '1' },
+        clientInfo: { name: 'EduNova', version: '1' },
       },
     });
 

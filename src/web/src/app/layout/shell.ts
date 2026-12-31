@@ -5,6 +5,7 @@ import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } fro
 import { filter, map } from 'rxjs';
 import { AuthService } from '../core/auth/auth.service';
 import { UserRole } from '../core/auth/auth.models';
+import { LogoComponent } from '../shared/logo';
 import { Notification, NotificationsService } from '../core/notifications/notifications.service';
 
 interface NavItem {
@@ -22,7 +23,7 @@ interface NavItem {
 @Component({
   selector: 'app-shell',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, DatePipe],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, DatePipe, LogoComponent],
   styleUrl: './shell.scss',
   templateUrl: './shell.html',
   host: {
