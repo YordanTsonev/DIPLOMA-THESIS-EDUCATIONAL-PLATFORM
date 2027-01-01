@@ -106,7 +106,7 @@ export class DashboardComponent implements OnInit {
 
   protected readonly toReview = computed(() => {
     const homework = this.teacherHomework()
-      .filter((item) => item.submissionCount > item.reviewedCount)
+      .filter((item) => !item.examId && item.submissionCount > item.reviewedCount)
       .map((item) => ({
         key: `hw-${item.id}`,
         title: item.title,

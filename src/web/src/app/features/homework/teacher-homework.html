@@ -136,7 +136,13 @@
             <td class="ep-muted">{{ item.subjectName }} — {{ item.schoolClassName }}</td>
             <td class="due" [class.is-overdue]="item.isOverdue">{{ item.dueOn | date: 'shortDate' }}</td>
             <td>{{ item.submissionCount }} / {{ item.studentCount }}</td>
-            <td>{{ item.reviewedCount }}</td>
+            <td>
+              @if (item.examId) {
+                <span class="ep-muted">в теста</span>
+              } @else {
+                {{ item.reviewedCount }}
+              }
+            </td>
             <td class="actions">
               <app-delete-button
                 label="Изтриване на домашното"
@@ -181,7 +187,7 @@
     } @else {
       <ul class="submission-list">
         @for (row of submissions(); track row.studentUserId) {
-          <li>
+          <li [class.is-in]="!!row.submission" [class.is-out]="!row.submission">
           @if (row.submission; as submission) {
             <div class="submission-head">
               <strong>{{ submission.studentName }}</strong>
@@ -209,66 +215,34 @@
                 <span class="ep-chip is-small is-ok">в дневника</span>
               }
             </div>
-            @if (submission.text) {
-              <p class="submission-text">{{ submission.text }}</p>
-            }
-            @if (submission.fileName) {
-              <p>
-                <button
-                  class="ep-button ep-button-secondary"
-                  type="button"
-                  (click)="downloadSubmission(submission)"
-                >
-                  {{ submission.fileName }}
-                </button>
-              </p>
-            }
-            @if (submission.feedback) {
-              <p class="feedback">{{ submission.feedback }}</p>
-            }
+            <div class="submission-body">
+              @if (submission.text) {
+                <p class="submission-text">{{ submission.text }}</p>
+              }
+              @if (submission.fileName) {
+                <p>
+                  <button
+                    class="ep-button ep-button-secondary"
+                    type="button"
+                    (click)="downloadSubmission(submission)"
+                  >
+                    {{ submission.fileName }}
+                  </button>
+                </p>
+              }
+              @if (submission.feedback) {
+                <p class="feedback">{{ submission.feedback }}</p>
+              }
+              <ng-container *ngTemplateOutlet="reviewBlock; context: { row: row }" />
+            </div>
           } @else {
             <div class="submission-head">
               <strong>{{ row.studentName }}</strong>
               <span class="ep-chip is-small is-wait">непредал</span>
             </div>
-          }
-
-          @if (!assignment.examId) {
-            @if (reviewForm.getRawValue().studentUserId === row.studentUserId) {
-              <form class="review-form" [formGroup]="reviewForm" (ngSubmit)="review()" novalidate>
-                @if (assignment.isGraded) {
-                  <div class="ep-field narrow">
-                    <label [attr.for]="'mark-' + row.studentUserId">Оценка (по избор)</label>
-                    <input
-                      [id]="'mark-' + row.studentUserId"
-                      type="number"
-                      min="2"
-                      max="6"
-                      step="0.25"
-                      placeholder="без"
-                      formControlName="mark"
-                    />
-                  </div>
-                }
-                <div class="ep-field grow">
-                  <label [attr.for]="'feedback-' + row.studentUserId">Коментар</label>
-                  <input
-                    [id]="'feedback-' + row.studentUserId"
-                    formControlName="feedback"
-                    maxlength="1000"
-                  />
-                </div>
-                <button class="ep-button" type="submit" [disabled]="busy()">Записване</button>
-              </form>
-            } @else {
-              <button
-                class="ep-button ep-button-secondary"
-                type="button"
-                (click)="startReview(row)"
-              >
-                {{ row.submission?.reviewedAt ? 'Промяна на проверката' : 'Проверка' }}
-              </button>
-            }
+            <div class="submission-body">
+              <ng-container *ngTemplateOutlet="reviewBlock; context: { row: row }" />
+            </div>
           }
           </li>
         }
@@ -276,3 +250,37 @@
     }
   </section>
 }
+
+<ng-template #reviewBlock let-row="row">
+  @if (selected(); as assignment) {
+    @if (!assignment.examId) {
+      @if (reviewForm.getRawValue().studentUserId === row.studentUserId) {
+        <form class="review-form" [formGroup]="reviewForm" (ngSubmit)="review()" novalidate>
+          @if (assignment.isGraded) {
+            <div class="ep-field narrow">
+              <label [attr.for]="'mark-' + row.studentUserId">Оценка (по избор)</label>
+              <input
+                [id]="'mark-' + row.studentUserId"
+                type="number"
+                min="2"
+                max="6"
+                step="0.25"
+                placeholder="без"
+                formControlName="mark"
+              />
+            </div>
+          }
+          <div class="ep-field grow">
+            <label [attr.for]="'feedback-' + row.studentUserId">Коментар</label>
+            <input [id]="'feedback-' + row.studentUserId" formControlName="feedback" maxlength="1000" />
+          </div>
+          <button class="ep-button" type="submit" [disabled]="busy()">Записване</button>
+        </form>
+      } @else {
+        <button class="ep-button ep-button-secondary" type="button" (click)="startReview(row)">
+          {{ row.submission?.reviewedAt ? 'Промяна на проверката' : 'Проверка' }}
+        </button>
+      }
+    }
+  }
+</ng-template>
