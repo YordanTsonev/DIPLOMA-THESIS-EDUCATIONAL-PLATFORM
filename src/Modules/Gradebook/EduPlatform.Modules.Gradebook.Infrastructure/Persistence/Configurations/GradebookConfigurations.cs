@@ -45,6 +45,8 @@ internal sealed class AbsenceConfiguration : IEntityTypeConfiguration<Absence>
         builder.Property(absence => absence.Period).IsRequired();
         builder.Property(absence => absence.Kind).HasConversion<int>().IsRequired();
         builder.Property(absence => absence.Note).HasMaxLength(Absence.MaxNoteLength);
+        builder.Property(absence => absence.ExcusedFor).HasConversion<int?>();
+        builder.Property(absence => absence.ExcusedAt);
         builder.Property(absence => absence.TeacherUserId).IsRequired();
         builder.Property(absence => absence.RecordedAt).IsRequired();
 

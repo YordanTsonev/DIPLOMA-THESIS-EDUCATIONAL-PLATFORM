@@ -22,7 +22,9 @@ public sealed record AbsenceDto(
     DateOnly Date,
     int Period,
     string Kind,
-    string? Note);
+    string? Note,
+    string? ExcusedFor,
+    DateTimeOffset? ExcusedAt);
 
 public sealed record RemarkDto(
     Guid Id,
@@ -63,6 +65,7 @@ public sealed record SubjectPerformanceDto(
     int UnexcusedAbsences,
     int ExcusedAbsences,
     int LateArrivals,
+    IReadOnlyList<AbsenceDto> Absences,
     IReadOnlyList<TermPerformanceDto> Terms,
     GradeDto? AnnualGrade);
 

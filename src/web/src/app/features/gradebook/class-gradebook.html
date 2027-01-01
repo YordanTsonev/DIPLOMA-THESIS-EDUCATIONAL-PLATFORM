@@ -188,7 +188,7 @@
       </div>
       <div class="ep-field narrow">
         <label for="period">Час</label>
-        <select id="period" formControlName="period" [disabled]="periods().length === 0">
+        <select id="period" formControlName="period">
           @for (period of periods(); track period) {
             <option [value]="period">{{ period }}</option>
           }
@@ -250,6 +250,11 @@
           </li>
         }
       </ul>
+    }
+
+    @if (student.absences.length > 0) {
+      <h3>Отсъствия</h3>
+      <app-absence-list [absences]="student.absences" />
     }
 
     @if (student.grades.length > 0) {

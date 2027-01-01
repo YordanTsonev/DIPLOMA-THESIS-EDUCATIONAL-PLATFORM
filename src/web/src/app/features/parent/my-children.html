@@ -94,14 +94,25 @@
                   }
                 </td>
                 <td class="absences">
-                  @if (subject.unexcusedAbsences > 0) {
-                    <span class="ep-chip is-bad is-small">{{ subject.unexcusedAbsences }} неизв.</span>
-                  }
-                  @if (subject.excusedAbsences > 0) {
-                    <span class="ep-chip is-small">{{ subject.excusedAbsences }} изв.</span>
-                  }
-                  @if (subject.lateArrivals > 0) {
-                    <span class="ep-chip is-wait is-small">{{ subject.lateArrivals }} закъсн.</span>
+                  @if (subject.absences.length === 0) {
+                    <span class="ep-muted">няма</span>
+                  } @else {
+                    <button
+                      class="missed"
+                      type="button"
+                      [class.is-open]="openAbsences() === subject.teachingAssignmentId"
+                      (click)="toggleAbsences(subject)"
+                    >
+                      @if (subject.unexcusedAbsences > 0) {
+                        <span class="ep-chip is-bad is-small">{{ subject.unexcusedAbsences }} неизв.</span>
+                      }
+                      @if (subject.excusedAbsences > 0) {
+                        <span class="ep-chip is-small">{{ subject.excusedAbsences }} изв.</span>
+                      }
+                      @if (subject.lateArrivals > 0) {
+                        <span class="ep-chip is-wait is-small">{{ subject.lateArrivals }} закъсн.</span>
+                      }
+                    </button>
                   }
                 </td>
               </tr>
@@ -109,6 +120,12 @@
               @if (pickedIn(subject.grades); as grade) {
                 <tr class="note-row">
                   <td [attr.colspan]="4"><app-grade-note [grade]="grade" /></td>
+                </tr>
+              }
+
+              @if (openAbsences() === subject.teachingAssignmentId) {
+                <tr class="note-row">
+                  <td [attr.colspan]="4"><app-absence-list [absences]="subject.absences" /></td>
                 </tr>
               }
             }

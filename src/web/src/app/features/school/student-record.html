@@ -99,19 +99,25 @@
                 </td>
 
                 <td>
-                  @if (subject.unexcusedAbsences > 0) {
-                    <span class="ep-chip is-bad is-small">{{ subject.unexcusedAbsences }} неизв.</span>
-                  }
-                  @if (subject.excusedAbsences > 0) {
-                    <span class="ep-chip is-small">{{ subject.excusedAbsences }} изв.</span>
-                  }
-                  @if (subject.lateArrivals > 0) {
-                    <span class="ep-chip is-wait is-small">{{ subject.lateArrivals }} закъсн.</span>
-                  }
-                  @if (
-                    subject.unexcusedAbsences + subject.excusedAbsences + subject.lateArrivals === 0
-                  ) {
+                  @if (subject.absences.length === 0) {
                     <span class="ep-muted">няма</span>
+                  } @else {
+                    <button
+                      class="missed"
+                      type="button"
+                      [class.is-open]="openAbsences() === subject.teachingAssignmentId"
+                      (click)="toggleAbsences(subject)"
+                    >
+                      @if (subject.unexcusedAbsences > 0) {
+                        <span class="ep-chip is-bad is-small">{{ subject.unexcusedAbsences }} неизв.</span>
+                      }
+                      @if (subject.excusedAbsences > 0) {
+                        <span class="ep-chip is-small">{{ subject.excusedAbsences }} изв.</span>
+                      }
+                      @if (subject.lateArrivals > 0) {
+                        <span class="ep-chip is-wait is-small">{{ subject.lateArrivals }} закъсн.</span>
+                      }
+                    </button>
                   }
                 </td>
               </tr>
@@ -119,6 +125,12 @@
               @if (pickedIn(subject); as grade) {
                 <tr class="note-row">
                   <td [attr.colspan]="7"><app-grade-note [grade]="grade" /></td>
+                </tr>
+              }
+
+              @if (openAbsences() === subject.teachingAssignmentId) {
+                <tr class="note-row">
+                  <td [attr.colspan]="7"><app-absence-list [absences]="subject.absences" /></td>
                 </tr>
               }
             }

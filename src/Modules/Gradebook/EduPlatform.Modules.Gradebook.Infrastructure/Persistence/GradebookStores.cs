@@ -254,7 +254,9 @@ internal sealed class GradebookReadStore(
             item.Date,
             item.Period,
             item.Kind.ToString(),
-            item.Note)).ToList();
+            item.Note,
+            item.ExcusedFor?.ToString(),
+            item.ExcusedAt)).ToList();
     }
 
     private async Task<Dictionary<Guid, string>> ResolveStudentNamesAsync(

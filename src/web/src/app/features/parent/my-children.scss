@@ -60,3 +60,21 @@
 .to-remarks {
   margin: 0 0 16px;
 }
+
+.missed {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 3px 6px;
+  border: 1px solid transparent;
+  border-radius: var(--ep-radius-control);
+  background: none;
+  cursor: pointer;
+}
+
+.missed:hover,
+.missed.is-open {
+  border-color: var(--ep-accent);
+  background: var(--ep-accent-wash);
+}

@@ -1,6 +1,7 @@
 import { DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, inject, input, signal } from '@angular/core';
 import { Router } from '@angular/router';
+import { AbsenceListComponent } from '../../shared/absence-list';
 import { GradeMarkComponent } from '../../shared/grade-mark';
 import { GradeNoteComponent } from '../../shared/grade-note';
 import { describeError } from '../../core/auth/problem-details';
@@ -14,7 +15,7 @@ import {
 @Component({
   selector: 'app-student-record',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [GradeMarkComponent, GradeNoteComponent, DecimalPipe],
+  imports: [AbsenceListComponent, GradeMarkComponent, GradeNoteComponent, DecimalPipe],
   styleUrl: './student-record.scss',
   templateUrl: './student-record.html',
 })
@@ -44,6 +45,13 @@ export class StudentRecordComponent implements OnInit {
 
   protected back(): void {
     void this.router.navigate(['/admin/classes', this.classId()]);
+  }
+
+  protected readonly openAbsences = signal<string | null>(null);
+
+  protected toggleAbsences(subject: SubjectPerformance): void {
+    const id = subject.teachingAssignmentId;
+    this.openAbsences.set(this.openAbsences() === id ? null : id);
   }
 
   protected show(grade: Grade, event: MouseEvent): void {

@@ -8,11 +8,12 @@ import {
   GradebookService,
   SubjectPerformance,
 } from '../../core/gradebook/gradebook.service';
+import { AbsenceListComponent } from '../../shared/absence-list';
 
 @Component({
   selector: 'app-subject-grades',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DatePipe, DecimalPipe],
+  imports: [DatePipe, DecimalPipe, AbsenceListComponent],
   styleUrl: './subject-grades.scss',
   templateUrl: './subject-grades.html',
 })

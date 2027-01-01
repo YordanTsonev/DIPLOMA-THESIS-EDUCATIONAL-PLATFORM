@@ -62,27 +62,37 @@
                     [class.is-bad]="absence.kind === 'Unexcused'"
                     [class.is-wait]="absence.kind === 'Late'">{{ label(absence.kind) }}</span>
 
-              @if (absence.kind === 'Excused') {
-                <span class="ep-muted done">извинено</span>
-              } @else {
-                <button
-                  class="ep-button ep-button-secondary"
-                  type="button"
-                  [disabled]="busy()"
-                  (click)="open(absence)"
-                >
-                  Извиняване
-                </button>
-              }
+              <button
+                class="ep-button ep-button-secondary"
+                type="button"
+                [disabled]="busy()"
+                (click)="open(absence)"
+              >
+                {{ absence.kind === 'Excused' ? 'Промяна' : 'Извиняване' }}
+              </button>
             </div>
 
-            @if (absence.note && activeId() !== absence.id) {
-              <p class="note ep-muted">{{ absence.note }}</p>
+            @if (absence.kind === 'Excused' && activeId() !== absence.id) {
+              <p class="note">
+                <strong>{{ reasonOf(absence.excusedFor) }}</strong>
+                @if (absence.excusedAt) {
+                  <span class="ep-muted"> · извинено на {{ absence.excusedAt | date: 'shortDate' }}</span>
+                }
+                @if (absence.note) {
+                  <span class="ep-muted"> · {{ absence.note }}</span>
+                }
+              </p>
             }
 
             @if (activeId() === absence.id) {
               <form class="excuse" [formGroup]="form" (ngSubmit)="excuse(absence)">
-                <label [for]="'note-' + absence.id">Основание</label>
+                <label [for]="'reason-' + absence.id">Причина</label>
+                <select [id]="'reason-' + absence.id" formControlName="reason">
+                  @for (reason of reasons; track reason.value) {
+                    <option [value]="reason.value">{{ reason.label }}</option>
+                  }
+                </select>
+                <label [for]="'note-' + absence.id">Бележка (по избор)</label>
                 <input
                   [id]="'note-' + absence.id"
                   type="text"

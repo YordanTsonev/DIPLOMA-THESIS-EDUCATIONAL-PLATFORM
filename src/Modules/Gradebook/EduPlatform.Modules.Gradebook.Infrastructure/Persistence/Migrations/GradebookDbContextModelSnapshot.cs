@@ -76,6 +76,14 @@ namespace EduPlatform.Modules.Gradebook.Infrastructure.Persistence.Migrations
                         .HasColumnType("date")
                         .HasColumnName("date");
 
+                    b.Property<DateTimeOffset?>("ExcusedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("excused_at");
+
+                    b.Property<int?>("ExcusedFor")
+                        .HasColumnType("integer")
+                        .HasColumnName("excused_for");
+
                     b.Property<int>("Kind")
                         .HasColumnType("integer")
                         .HasColumnName("kind");

@@ -1,6 +1,7 @@
 import { DeleteButtonComponent } from '../../shared/delete-button';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
+import { AbsenceListComponent } from '../../shared/absence-list';
 import { GradeMarkComponent } from '../../shared/grade-mark';
 import { GradeNoteComponent } from '../../shared/grade-note';
 import { ActivatedRoute } from '@angular/router';
@@ -35,6 +36,7 @@ const DAYS = [
   selector: 'app-class-gradebook',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    AbsenceListComponent,
     GradeMarkComponent,
     GradeNoteComponent,
     ReactiveFormsModule,
@@ -178,9 +180,16 @@ export class ClassGradebookComponent implements OnInit {
 
   protected syncPeriod(): void {
     const allowed = this.periods();
+    const period = this.absenceForm.controls.period;
 
-    if (!allowed.includes(this.absenceForm.getRawValue().period)) {
-      this.absenceForm.patchValue({ period: allowed[0] ?? 0 });
+    if (!allowed.includes(period.getRawValue())) {
+      period.setValue(allowed[0] ?? 0);
+    }
+
+    if (allowed.length === 0) {
+      period.disable({ emitEvent: false });
+    } else {
+      period.enable({ emitEvent: false });
     }
   }
 

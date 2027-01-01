@@ -32,6 +32,7 @@ export interface StudentRow {
   readonly unexcusedAbsences: number;
   readonly excusedAbsences: number;
   readonly lateArrivals: number;
+  readonly absences: readonly Absence[];
   readonly terms: readonly TermPerformance[];
   readonly annualGrade: Grade | null;
 }
@@ -76,6 +77,20 @@ export interface Absence {
   readonly period: number;
   readonly kind: string;
   readonly note: string | null;
+  readonly excusedFor: ExcuseReason | null;
+  readonly excusedAt: string | null;
+}
+
+export type ExcuseReason = 'Medical' | 'Family' | 'Other';
+
+export const EXCUSE_REASONS: readonly { value: ExcuseReason; label: string }[] = [
+  { value: 'Medical', label: 'Медицински причини' },
+  { value: 'Family', label: 'Семейни причини' },
+  { value: 'Other', label: 'Други' },
+];
+
+export function excuseLabel(reason: ExcuseReason | null): string {
+  return EXCUSE_REASONS.find((item) => item.value === reason)?.label ?? 'Други';
 }
 
 export interface SubjectPerformance {
@@ -86,6 +101,7 @@ export interface SubjectPerformance {
   readonly unexcusedAbsences: number;
   readonly excusedAbsences: number;
   readonly lateArrivals: number;
+  readonly absences: readonly Absence[];
   readonly terms: readonly TermPerformance[];
   readonly annualGrade: Grade | null;
 }
@@ -158,6 +174,10 @@ export const ABSENCE_KINDS = [
   { value: 'Excused', label: 'Извинено' },
   { value: 'Late', label: 'Закъснение' },
 ];
+
+export function absenceLabel(kind: string): string {
+  return ABSENCE_KINDS.find((item) => item.value === kind)?.label ?? kind;
+}
 
 @Injectable({ providedIn: 'root' })
 export class GradebookService {
@@ -244,9 +264,9 @@ export class GradebookService {
     );
   }
 
-  excuseAbsence(id: string, note: string | null): Promise<Absence> {
+  excuseAbsence(id: string, reason: ExcuseReason, note: string | null): Promise<Absence> {
     return firstValueFrom(
-      this.http.put<Absence>(`/api/v1/gradebook/absences/${id}/excuse`, { note }),
+      this.http.put<Absence>(`/api/v1/gradebook/absences/${id}/excuse`, { reason, note }),
     );
   }
 

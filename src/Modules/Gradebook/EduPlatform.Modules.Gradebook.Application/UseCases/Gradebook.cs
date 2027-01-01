@@ -25,6 +25,7 @@ public sealed record StudentRowDto(
     int UnexcusedAbsences,
     int ExcusedAbsences,
     int LateArrivals,
+    IReadOnlyList<AbsenceDto> Absences,
     IReadOnlyList<TermPerformanceDto> Terms,
     GradeDto? AnnualGrade);
 
@@ -74,6 +75,7 @@ internal sealed class GetClassGradebookHandler(
                 missed.Count(item => item.Kind == nameof(AbsenceKind.Unexcused)),
                 missed.Count(item => item.Kind == nameof(AbsenceKind.Excused)),
                 missed.Count(item => item.Kind == nameof(AbsenceKind.Late)),
+                [.. missed.OrderByDescending(item => item.Date).ThenBy(item => item.Period)],
                 GetStudentReportHandler.BuildTerms(own, year),
                 own.LastOrDefault(grade => grade.Kind == nameof(GradeKind.Annual)));
         }).ToList();
@@ -137,6 +139,7 @@ internal sealed class GetStudentReportHandler(
                 missed.Count(item => item.Kind == nameof(AbsenceKind.Unexcused)),
                 missed.Count(item => item.Kind == nameof(AbsenceKind.Excused)),
                 missed.Count(item => item.Kind == nameof(AbsenceKind.Late)),
+                [.. missed.OrderByDescending(item => item.Date).ThenBy(item => item.Period)],
                 BuildTerms(own, year),
                 own.LastOrDefault(grade => grade.Kind == nameof(GradeKind.Annual)));
         }).ToList();
@@ -519,8 +522,22 @@ internal sealed class ListHomeroomAbsencesHandler(
     }
 }
 
-public sealed record ExcuseAbsenceCommand(Guid AbsenceId, string? Note, Guid UserId, string Role)
-    : ICommand<AbsenceDto>;
+public sealed record ExcuseAbsenceCommand(
+    Guid AbsenceId,
+    ExcuseReason Reason,
+    string? Note,
+    Guid UserId,
+    string Role) : ICommand<AbsenceDto>;
+
+internal sealed class ExcuseAbsenceValidator : AbstractValidator<ExcuseAbsenceCommand>
+{
+    public ExcuseAbsenceValidator()
+    {
+        RuleFor(command => command.AbsenceId).NotEmpty();
+        RuleFor(command => command.Reason).IsInEnum();
+        RuleFor(command => command.Note).MaximumLength(Absence.MaxNoteLength);
+    }
+}
 
 internal sealed class ExcuseAbsenceHandler(
     IGradebookRepository repository,
@@ -554,7 +571,7 @@ internal sealed class ExcuseAbsenceHandler(
 
         var wasExcused = absence.Kind == AbsenceKind.Excused;
 
-        absence.Excuse(command.Note);
+        absence.Excuse(command.Reason, command.Note);
 
         if (!wasExcused)
         {
@@ -568,7 +585,7 @@ internal sealed class ExcuseAbsenceHandler(
                 absence.StudentUserId,
                 "Absence",
                 $"Извинено отсъствие по {subject?.SubjectName}",
-                absence.Note is null ? when : $"{when} · {absence.Note}",
+                $"{when} · {ExcuseLabel(command.Reason)}",
                 "/student/grades");
         }
 
@@ -577,4 +594,11 @@ internal sealed class ExcuseAbsenceHandler(
         return await store.FindAbsenceAsync(absence.Id, cancellationToken).ConfigureAwait(false)
             ?? throw new DomainException("The absence could not be read back.");
     }
+
+    internal static string ExcuseLabel(ExcuseReason reason) => reason switch
+    {
+        ExcuseReason.Medical => "медицински причини",
+        ExcuseReason.Family => "семейни причини",
+        _ => "други причини",
+    };
 }

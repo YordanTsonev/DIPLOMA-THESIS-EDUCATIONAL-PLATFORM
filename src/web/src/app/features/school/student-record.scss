@@ -78,3 +78,21 @@
   padding: 0 0 10px;
   border-top: 0;
 }
+
+.missed {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 3px 6px;
+  border: 1px solid transparent;
+  border-radius: var(--ep-radius-control);
+  background: none;
+  cursor: pointer;
+}
+
+.missed:hover,
+.missed.is-open {
+  border-color: var(--ep-accent);
+  background: var(--ep-accent-wash);
+}

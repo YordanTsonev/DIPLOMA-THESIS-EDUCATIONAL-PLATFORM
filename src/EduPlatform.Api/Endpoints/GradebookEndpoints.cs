@@ -191,7 +191,11 @@ internal static class GradebookEndpoints
 
                 var updated = await dispatcher.SendAsync(
                     new ExcuseAbsenceCommand(
-                        id, request.Note, userId, currentUser.Role?.ToString() ?? string.Empty),
+                        id,
+                        request.Reason,
+                        request.Note,
+                        userId,
+                        currentUser.Role?.ToString() ?? string.Empty),
                     cancellationToken);
 
                 return Results.Ok(updated);
@@ -344,7 +348,7 @@ internal sealed record RecordAbsenceRequest(
     AbsenceKind Kind,
     string? Note);
 
-internal sealed record ExcuseAbsenceRequest(string? Note);
+internal sealed record ExcuseAbsenceRequest(ExcuseReason Reason, string? Note);
 
 internal sealed record WriteRemarkRequest(
     Guid StudentUserId,
