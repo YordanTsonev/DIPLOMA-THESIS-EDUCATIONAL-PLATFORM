@@ -415,6 +415,21 @@ internal sealed class RecordAbsenceHandler(
             .EnsureEnrolledAsync(school, command.TeachingAssignmentId, command.StudentUserId, cancellationToken)
             .ConfigureAwait(false);
 
+        var periods = await school
+            .ListPeriodsOfAssignmentAsync(command.TeachingAssignmentId, command.Date.DayOfWeek, cancellationToken)
+            .ConfigureAwait(false);
+
+        if (periods.Count == 0)
+        {
+            throw new DomainException("You have no lesson in this subject on that day.");
+        }
+
+        if (!periods.Contains(command.Period))
+        {
+            throw new DomainException(
+                $"On that day your lesson is period {string.Join(", ", periods)}, not {command.Period}.");
+        }
+
         if (await repository.AbsenceExistsAsync(
                 command.StudentUserId, command.TeachingAssignmentId, command.Date, command.Period, cancellationToken)
             .ConfigureAwait(false))

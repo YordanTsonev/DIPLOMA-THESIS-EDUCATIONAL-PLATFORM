@@ -134,4 +134,9 @@ public interface ISchoolDirectory
     Task<AcademicYearDto?> FindCurrentAcademicYearAsync(CancellationToken cancellationToken = default);
 
     Task<int?> ResolveTermAsync(DateOnly day, CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<int>> ListPeriodsOfAssignmentAsync(
+        Guid teachingAssignmentId,
+        DayOfWeek dayOfWeek,
+        CancellationToken cancellationToken = default);
 }

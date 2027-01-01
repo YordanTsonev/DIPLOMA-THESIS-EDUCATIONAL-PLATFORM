@@ -551,6 +551,19 @@ internal sealed class SchoolStructureReadStore(SchoolStructureDbContext dbContex
         return assignments.SingleOrDefault(item => item.Id == id);
     }
 
+    public async Task<IReadOnlyList<int>> ListPeriodsOfAssignmentAsync(
+        Guid teachingAssignmentId,
+        DayOfWeek dayOfWeek,
+        CancellationToken cancellationToken = default) =>
+        await dbContext.ScheduleSlots
+            .AsNoTracking()
+            .Where(slot => slot.TeachingAssignmentId == teachingAssignmentId && slot.DayOfWeek == dayOfWeek)
+            .Select(slot => slot.Period)
+            .Distinct()
+            .OrderBy(period => period)
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+
     private async Task<Dictionary<Guid, string>> ResolveNamesAsync(
         IEnumerable<Guid> userIds,
         CancellationToken cancellationToken)

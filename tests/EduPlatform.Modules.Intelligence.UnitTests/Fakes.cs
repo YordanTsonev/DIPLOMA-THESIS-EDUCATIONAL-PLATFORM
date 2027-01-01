@@ -227,4 +227,10 @@ internal sealed class FakeSchoolDirectory(params Guid[] assignmentIds) : ISchool
 
     public Task<int?> ResolveTermAsync(DateOnly day, CancellationToken cancellationToken = default) =>
         Task.FromResult<int?>(null);
+
+    public Task<IReadOnlyList<int>> ListPeriodsOfAssignmentAsync(
+        Guid teachingAssignmentId,
+        DayOfWeek dayOfWeek,
+        CancellationToken cancellationToken = default) =>
+        Task.FromResult<IReadOnlyList<int>>([]);
 }

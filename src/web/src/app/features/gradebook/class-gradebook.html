@@ -184,12 +184,12 @@
     <form class="inline-form" [formGroup]="absenceForm" (ngSubmit)="recordAbsence()" novalidate>
       <div class="ep-field">
         <label for="date">Дата</label>
-        <input id="date" type="date" formControlName="date" />
+        <input id="date" type="date" formControlName="date" (change)="chooseDate($event)" />
       </div>
       <div class="ep-field narrow">
         <label for="period">Час</label>
-        <select id="period" formControlName="period">
-          @for (period of periods; track period) {
+        <select id="period" formControlName="period" [disabled]="periods().length === 0">
+          @for (period of periods(); track period) {
             <option [value]="period">{{ period }}</option>
           }
         </select>
@@ -206,8 +206,14 @@
         <label for="note">Бележка</label>
         <input id="note" formControlName="note" />
       </div>
-      <button class="ep-button" type="submit" [disabled]="busy()">Записване</button>
+      <button class="ep-button" type="submit" [disabled]="busy() || periods().length === 0">
+        Записване
+      </button>
     </form>
+
+    @if (periods().length === 0) {
+      <p class="ep-muted no-lesson">На тази дата нямате час по този предмет с този клас.</p>
+    }
 
     <h3>Отзив</h3>
     <form class="inline-form" [formGroup]="remarkForm" (ngSubmit)="writeRemark()" novalidate>

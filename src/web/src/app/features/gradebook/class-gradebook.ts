@@ -1,6 +1,6 @@
 import { DeleteButtonComponent } from '../../shared/delete-button';
 import { DatePipe, DecimalPipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { GradeMarkComponent } from '../../shared/grade-mark';
 import { GradeNoteComponent } from '../../shared/grade-note';
 import { ActivatedRoute } from '@angular/router';
@@ -19,7 +19,17 @@ import {
   StudentRow,
 } from '../../core/gradebook/gradebook.service';
 import { SchoolService } from '../../core/school/school.service';
-import { TeachingAssignment } from '../../core/school/school.models';
+import { ScheduleSlot, TeachingAssignment } from '../../core/school/school.models';
+
+const DAYS = [
+  'Sunday',
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday',
+];
 
 @Component({
   selector: 'app-class-gradebook',
@@ -45,7 +55,17 @@ export class ClassGradebookComponent implements OnInit {
   protected readonly kindLabels = GRADE_KIND_LABELS;
   protected readonly absenceKinds = ABSENCE_KINDS;
   protected readonly remarkKinds = REMARK_KINDS;
-  protected readonly periods = [1, 2, 3, 4, 5, 6, 7, 8];
+  protected readonly schedule = signal<readonly ScheduleSlot[]>([]);
+  protected readonly absenceDate = signal(new Date().toISOString().slice(0, 10));
+
+  protected readonly periods = computed(() => {
+    const day = DAYS[new Date(`${this.absenceDate()}T00:00:00`).getDay()];
+
+    return this.schedule()
+      .filter((slot) => slot.teachingAssignmentId === this.selectedId() && slot.dayOfWeek === day)
+      .map((slot) => slot.period)
+      .sort((left, right) => left - right);
+  });
 
   private readonly route = inject(ActivatedRoute);
 
@@ -82,8 +102,13 @@ export class ClassGradebookComponent implements OnInit {
   async ngOnInit(): Promise<void> {
     this.loading.set(true);
     try {
-      const assignments = await this.school.assignments();
+      const [assignments, schedule] = await Promise.all([
+        this.school.assignments(),
+        this.school.mySchedule(),
+      ]);
+
       this.assignments.set(assignments);
+      this.schedule.set(schedule);
 
       const wanted = this.route.snapshot.queryParamMap.get('assignment');
       const chosen = assignments.find((item) => item.id === wanted) ?? assignments[0];
@@ -109,6 +134,7 @@ export class ClassGradebookComponent implements OnInit {
   protected async select(teachingAssignmentId: string): Promise<void> {
     this.selectedId.set(teachingAssignmentId);
     this.activeStudent.set(null);
+    this.syncPeriod();
     this.loading.set(true);
     this.error.set(null);
 
@@ -143,6 +169,19 @@ export class ClassGradebookComponent implements OnInit {
   protected pickedIn(student: StudentRow): Grade | null {
     const grade = this.picked();
     return grade !== null && student.grades.some((item) => item.id === grade.id) ? grade : null;
+  }
+
+  protected chooseDate(event: Event): void {
+    this.absenceDate.set((event.target as HTMLInputElement).value);
+    this.syncPeriod();
+  }
+
+  protected syncPeriod(): void {
+    const allowed = this.periods();
+
+    if (!allowed.includes(this.absenceForm.getRawValue().period)) {
+      this.absenceForm.patchValue({ period: allowed[0] ?? 0 });
+    }
   }
 
   protected openStudent(student: StudentRow): void {
