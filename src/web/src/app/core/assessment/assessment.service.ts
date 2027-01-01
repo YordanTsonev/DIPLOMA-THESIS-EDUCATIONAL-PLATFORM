@@ -75,6 +75,7 @@ export interface Attempt {
   readonly suggestedMark: number;
   readonly isFullyScored: boolean;
   readonly isReleased: boolean;
+  readonly isMissing: boolean;
   readonly gradeId: string | null;
   readonly feedback: string | null;
   readonly answers: readonly AttemptAnswer[];
@@ -302,6 +303,15 @@ export class AssessmentService {
   release(attemptId: string, mark: number | null): Promise<Attempt> {
     return firstValueFrom(
       this.http.put<Attempt>(`/api/v1/attempts/${attemptId}/release`, { mark }),
+    );
+  }
+
+  gradeAbsentee(examId: string, studentUserId: string, mark: number): Promise<Attempt> {
+    return firstValueFrom(
+      this.http.put<Attempt>(
+        `/api/v1/attempts/exams/${examId}/students/${studentUserId}/grade`,
+        { mark },
+      ),
     );
   }
 

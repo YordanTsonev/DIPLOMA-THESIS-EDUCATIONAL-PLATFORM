@@ -105,6 +105,8 @@ public sealed class Attempt : AggregateRoot
 
     public string? Feedback { get; private set; }
 
+    public bool IsMissing { get; private set; }
+
     public IReadOnlyList<AttemptAnswer> Answers => _answers;
 
     public bool IsSubmitted => SubmittedAt is not null;
@@ -143,6 +145,26 @@ public sealed class Attempt : AggregateRoot
         }
 
         return attempt;
+    }
+
+    public static Attempt Missing(Exam exam, Guid studentUserId)
+    {
+        ArgumentNullException.ThrowIfNull(exam);
+
+        if (studentUserId == Guid.Empty)
+        {
+            throw new DomainException("The student is required.");
+        }
+
+        var now = DateTimeOffset.UtcNow;
+
+        return new Attempt(Guid.CreateVersion7(), exam.Id, studentUserId, now, now)
+        {
+            MaxScore = exam.MaxScore,
+            SubmittedAt = now,
+            Score = 0,
+            IsMissing = true,
+        };
     }
 
     public void Comment(string? feedback)

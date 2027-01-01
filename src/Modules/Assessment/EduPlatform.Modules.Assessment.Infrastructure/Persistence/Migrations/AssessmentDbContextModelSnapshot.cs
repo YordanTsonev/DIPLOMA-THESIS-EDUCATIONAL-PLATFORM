@@ -46,6 +46,10 @@ namespace EduPlatform.Modules.Assessment.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("grade_id");
 
+                    b.Property<bool>("IsMissing")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_missing");
+
                     b.Property<decimal?>("Mark")
                         .HasPrecision(4, 2)
                         .HasColumnType("numeric(4,2)")

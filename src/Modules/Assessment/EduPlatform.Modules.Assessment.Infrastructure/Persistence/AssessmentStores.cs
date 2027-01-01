@@ -378,6 +378,7 @@ internal sealed class AssessmentReadStore(
             attempt.SuggestedMark(),
             attempt.IsFullyScored,
             attempt.IsReleased,
+            attempt.IsMissing,
             attempt.GradeId,
             attempt.Feedback,
             answers);
@@ -427,7 +428,8 @@ internal sealed class AssessmentReadStore(
                 attempt.IsReleased ? attempt.Score : null,
                 attempt.MaxScore,
                 attempt.IsReleased ? attempt.Mark : null,
-                attempt.IsReleased);
+                attempt.IsReleased,
+                attempt.IsMissing);
     }
 
     private static ExamSummaryDto Summarise(Exam exam) =>

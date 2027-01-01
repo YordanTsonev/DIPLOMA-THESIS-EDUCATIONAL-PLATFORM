@@ -194,6 +194,7 @@
               <th scope="col">Точки</th>
               <th scope="col">Състояние</th>
               <th scope="col">Оценка</th>
+              <th scope="col"></th>
             </tr>
           </thead>
           <tbody>
@@ -202,7 +203,9 @@
                 <tr class="exam-row" (click)="showAttempt(attempt)">
                   <td>{{ attempt.studentName }}</td>
                   <td>
-                    @if (attempt.submittedAt) {
+                    @if (attempt.isMissing) {
+                      <span class="ep-chip is-small is-wait">непредал</span>
+                    } @else if (attempt.submittedAt) {
                       {{ attempt.submittedAt | date: 'short' }}
                     } @else {
                       <span class="ep-muted">в процес</span>
@@ -227,6 +230,11 @@
                       >
                     }
                   </td>
+                  <td class="grading">
+                    @if (attempt.isMissing) {
+                      <span class="ep-muted">нанесена</span>
+                    }
+                  </td>
                 </tr>
               } @else {
                 <tr>
@@ -235,6 +243,29 @@
                   <td class="ep-muted">—</td>
                   <td class="ep-muted">—</td>
                   <td class="ep-muted">—</td>
+                  <td class="grading">
+                    @if (gradingId() === row.studentUserId) {
+                      <form class="absentee" [formGroup]="absenteeForm" (ngSubmit)="gradeAbsentee(row)" novalidate>
+                        <input
+                          type="number"
+                          min="2"
+                          max="6"
+                          step="0.25"
+                          formControlName="mark"
+                          [attr.aria-label]="'Оценка за ' + row.studentName"
+                        />
+                        <button class="ep-button" type="submit" [disabled]="busy()">Нанасяне</button>
+                      </form>
+                    } @else {
+                      <button
+                        class="ep-button ep-button-secondary"
+                        type="button"
+                        (click)="startGrading(row)"
+                      >
+                        Оценяване
+                      </button>
+                    }
+                  </td>
                 </tr>
               }
             }

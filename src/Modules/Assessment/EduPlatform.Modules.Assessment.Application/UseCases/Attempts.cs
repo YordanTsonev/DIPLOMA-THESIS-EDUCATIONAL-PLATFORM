@@ -351,6 +351,65 @@ internal sealed class ReleaseAttemptHandler(
     }
 }
 
+public sealed record GradeAbsenteeCommand(
+    Guid ExamId,
+    Guid StudentUserId,
+    decimal Mark,
+    Guid TeacherUserId) : ICommand<AttemptDto>;
+
+internal sealed class GradeAbsenteeHandler(
+    IAssessmentRepository repository,
+    IAssessmentReadStore store,
+    ISchoolDirectory school,
+    IGradebookWriter gradebook) : ICommandHandler<GradeAbsenteeCommand, AttemptDto>
+{
+    public async Task<AttemptDto> HandleAsync(GradeAbsenteeCommand command, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(command);
+
+        var exam = await repository.FindExamAsync(command.ExamId, cancellationToken).ConfigureAwait(false)
+            ?? throw new DomainException("Test not found.");
+
+        await ListExamsHandler
+            .EnsureTeachesAsync(school, command.TeacherUserId, exam.TeachingAssignmentId, cancellationToken)
+            .ConfigureAwait(false);
+
+        var attempt = await repository
+            .FindAttemptOfStudentAsync(command.ExamId, command.StudentUserId, cancellationToken)
+            .ConfigureAwait(false);
+
+        if (attempt is null)
+        {
+            attempt = Attempt.Missing(exam, command.StudentUserId);
+            repository.AddAttempt(attempt);
+        }
+
+        attempt.Release(command.Mark);
+
+        var superseded = attempt.GradeId;
+
+        var grade = await gradebook.GiveTestGradeAsync(
+                attempt.StudentUserId,
+                exam.TeachingAssignmentId,
+                attempt.Mark!.Value,
+                command.TeacherUserId,
+                exam.Title,
+                cancellationToken)
+            .ConfigureAwait(false);
+
+        attempt.AttachGrade(grade.Id);
+        await repository.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+
+        if (superseded is { } old)
+        {
+            await gradebook.RemoveGradeAsync(old, cancellationToken).ConfigureAwait(false);
+        }
+
+        return await store.FindAttemptAsync(attempt.Id, cancellationToken).ConfigureAwait(false)
+            ?? throw new DomainException("The attempt could not be read back.");
+    }
+}
+
 public sealed record FinalizeExpiredAttemptsCommand(int Limit) : ICommand<int>;
 
 internal sealed class FinalizeExpiredAttemptsHandler(IAssessmentRepository repository)

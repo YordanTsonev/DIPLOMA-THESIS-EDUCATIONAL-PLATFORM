@@ -98,6 +98,7 @@ internal sealed class AttemptConfiguration : IEntityTypeConfiguration<Attempt>
         builder.Property(attempt => attempt.MaxScore).IsRequired();
         builder.Property(attempt => attempt.Mark).HasPrecision(4, 2);
         builder.Property(attempt => attempt.Feedback).HasMaxLength(Attempt.MaxFeedbackLength);
+        builder.Property(attempt => attempt.IsMissing).IsRequired();
 
         builder.Ignore(attempt => attempt.DomainEvents);
         builder.Ignore(attempt => attempt.IsSubmitted);

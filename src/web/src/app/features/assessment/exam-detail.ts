@@ -201,6 +201,36 @@ export class ExamDetailComponent implements OnInit {
     }
   }
 
+  protected readonly gradingId = signal<string | null>(null);
+
+  protected readonly absenteeForm = this.formBuilder.nonNullable.group({
+    mark: [2, [Validators.required, Validators.min(2), Validators.max(6)]],
+  });
+
+  protected startGrading(row: ExamRosterRow): void {
+    this.gradingId.set(row.studentUserId);
+    this.absenteeForm.setValue({ mark: 2 });
+  }
+
+  protected async gradeAbsentee(row: ExamRosterRow): Promise<void> {
+    const exam = this.exam();
+
+    if (exam === null || this.absenteeForm.invalid || this.busy()) {
+      return;
+    }
+
+    await this.run(async () => {
+      await this.assessment.gradeAbsentee(
+        exam.id,
+        row.studentUserId,
+        Number(this.absenteeForm.getRawValue().mark),
+      );
+
+      this.gradingId.set(null);
+      this.notice.set(`Оценката на ${row.studentName} е нанесена.`);
+    });
+  }
+
   protected async showAttempt(attempt: Attempt): Promise<void> {
     await this.router.navigate(['attempts', attempt.id], { relativeTo: this.route });
   }

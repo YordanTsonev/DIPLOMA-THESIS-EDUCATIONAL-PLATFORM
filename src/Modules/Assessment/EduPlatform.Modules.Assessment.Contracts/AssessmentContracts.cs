@@ -82,6 +82,7 @@ public sealed record AttemptDto(
     decimal SuggestedMark,
     bool IsFullyScored,
     bool IsReleased,
+    bool IsMissing,
     Guid? GradeId,
     string? Feedback,
     IReadOnlyList<AttemptAnswerDto> Answers);
@@ -123,7 +124,8 @@ public sealed record AttemptSummaryDto(
     int? Score,
     int MaxScore,
     decimal? Mark,
-    bool IsReleased);
+    bool IsReleased,
+    bool IsMissing);
 
 public interface IExamDirectory
 {

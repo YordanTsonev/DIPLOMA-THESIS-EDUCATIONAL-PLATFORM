@@ -429,6 +429,26 @@ internal static class AssessmentEndpoints
             .RequireAuthorization(AuthorizationPolicies.TeacherOrAdmin)
             .WithName("ReleaseAttempt")
             .Produces<AttemptDto>();
+
+        group.MapPut("/exams/{examId:guid}/students/{studentUserId:guid}/grade", async (
+                Guid examId,
+                Guid studentUserId,
+                GradeAbsenteeRequest request,
+                ICurrentUser currentUser,
+                IDispatcher dispatcher,
+                CancellationToken cancellationToken) =>
+            {
+                if (currentUser.UserId is not { } userId)
+                {
+                    return Results.Unauthorized();
+                }
+
+                return Results.Ok(await dispatcher.SendAsync(
+                    new GradeAbsenteeCommand(examId, studentUserId, request.Mark, userId), cancellationToken));
+            })
+            .RequireAuthorization(AuthorizationPolicies.TeacherOrAdmin)
+            .WithName("GradeAbsentee")
+            .Produces<AttemptDto>();
     }
 }
 
@@ -465,5 +485,7 @@ internal sealed record SaveAnswersRequest(IReadOnlyList<AnswerInput>? Answers);
 internal sealed record ReviewAnswerRequest(Guid QuestionId, int Points, string? Feedback);
 
 internal sealed record ReleaseAttemptRequest(decimal? Mark);
+
+internal sealed record GradeAbsenteeRequest(decimal Mark);
 
 internal sealed record CommentAttemptRequest(string? Feedback);
