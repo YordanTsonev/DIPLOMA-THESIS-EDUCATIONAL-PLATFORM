@@ -210,6 +210,10 @@ export class TeacherHomeworkComponent implements OnInit {
     }
   }
 
+  protected handedIn(row: HomeworkRosterRow): boolean {
+    return row.submission !== null && row.submission.origin !== 'Teacher';
+  }
+
   protected startReview(row: HomeworkRosterRow): void {
     this.reviewForm.setValue({
       studentUserId: row.studentUserId,

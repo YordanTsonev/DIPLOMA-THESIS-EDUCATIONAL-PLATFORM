@@ -187,7 +187,7 @@
     } @else {
       <ul class="submission-list">
         @for (row of submissions(); track row.studentUserId) {
-          <li [class.is-in]="!!row.submission" [class.is-out]="!row.submission">
+          <li [class.is-in]="handedIn(row)" [class.is-out]="!handedIn(row)">
           @if (row.submission; as submission) {
             <div class="submission-head">
               <strong>{{ submission.studentName }}</strong>
