@@ -118,7 +118,7 @@
       </p>
     }
 
-    @if (item.submission; as submission) {
+    @if (!item.examId && item.submission; as submission) {
       <div class="done">
         <span class="ep-muted">предадено на {{ submission.submittedAt | date: 'short' }}</span>
         @if (submission.isLate) {

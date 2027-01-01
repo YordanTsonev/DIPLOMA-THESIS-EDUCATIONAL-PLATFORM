@@ -58,7 +58,7 @@ export class TeacherHomeworkComponent implements OnInit {
   });
 
   protected readonly reviewForm = this.formBuilder.nonNullable.group({
-    submissionId: [''],
+    studentUserId: [''],
     mark: [''],
     feedback: ['', Validators.maxLength(1000)],
   });
@@ -210,18 +210,19 @@ export class TeacherHomeworkComponent implements OnInit {
     }
   }
 
-  protected startReview(submission: Submission): void {
+  protected startReview(row: HomeworkRosterRow): void {
     this.reviewForm.setValue({
-      submissionId: submission.id,
-      mark: submission.mark === null ? '' : `${submission.mark}`,
-      feedback: submission.feedback ?? '',
+      studentUserId: row.studentUserId,
+      mark: row.submission?.mark == null ? '' : `${row.submission.mark}`,
+      feedback: row.submission?.feedback ?? '',
     });
   }
 
   protected async review(): Promise<void> {
-    const { submissionId, mark, feedback } = this.reviewForm.getRawValue();
+    const { studentUserId, mark, feedback } = this.reviewForm.getRawValue();
+    const assignment = this.selected();
 
-    if (submissionId === '' || this.busy()) {
+    if (studentUserId === '' || assignment === null || this.busy()) {
       return;
     }
 
@@ -229,11 +230,12 @@ export class TeacherHomeworkComponent implements OnInit {
       const given = `${mark ?? ''}`.trim();
 
       await this.homework.review(
-        submissionId,
+        assignment.id,
+        studentUserId,
         given === '' ? null : Number(given),
         feedback.trim() || null,
       );
-      this.reviewForm.reset({ submissionId: '', mark: '', feedback: '' });
+      this.reviewForm.reset({ studentUserId: '', mark: '', feedback: '' });
       this.flash(given === '' ? 'Коментарът е изпратен на ученика.' : 'Проверката е записана.');
     });
   }

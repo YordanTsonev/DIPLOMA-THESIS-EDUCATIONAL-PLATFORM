@@ -28,6 +28,7 @@ public sealed record SubmissionDto(
     string Text,
     DateTimeOffset SubmittedAt,
     bool IsLate,
+    string Origin,
     decimal? Mark,
     string? Feedback,
     DateTimeOffset? ReviewedAt,
@@ -65,4 +66,9 @@ public sealed record StudentAssignmentDto(
 public interface IHomeworkDirectory
 {
     Task<bool> ExamIsUsedAsync(Guid examId, CancellationToken cancellationToken = default);
+}
+
+public interface IHomeworkWriter
+{
+    Task MarkExamSolvedAsync(Guid examId, Guid studentUserId, CancellationToken cancellationToken = default);
 }

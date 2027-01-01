@@ -250,8 +250,9 @@ internal static class HomeworkEndpoints
             .WithName("DownloadSubmissionFile")
             .Produces<FileResult>();
 
-        group.MapPut("/submissions/{id:guid}/review", async (
-                Guid id,
+        group.MapPut("/assignments/{assignmentId:guid}/students/{studentUserId:guid}/review", async (
+                Guid assignmentId,
+                Guid studentUserId,
                 ReviewSubmissionRequest request,
                 ICurrentUser currentUser,
                 IDispatcher dispatcher,
@@ -263,7 +264,9 @@ internal static class HomeworkEndpoints
                 }
 
                 var reviewed = await dispatcher.SendAsync(
-                    new ReviewSubmissionCommand(id, request.Mark, request.Feedback, userId), cancellationToken);
+                    new ReviewSubmissionCommand(
+                        assignmentId, studentUserId, request.Mark, request.Feedback, userId),
+                    cancellationToken);
 
                 return Results.Ok(reviewed);
             })

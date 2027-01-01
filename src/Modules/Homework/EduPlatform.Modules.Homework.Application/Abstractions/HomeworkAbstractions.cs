@@ -9,6 +9,8 @@ public interface IHomeworkRepository
 
     Task<Submission?> FindSubmissionAsync(Guid id, CancellationToken cancellationToken = default);
 
+    Task<Assignment?> FindAssignmentByExamAsync(Guid examId, CancellationToken cancellationToken = default);
+
     Task<Submission?> FindSubmissionOfStudentAsync(
         Guid assignmentId,
         Guid studentUserId,

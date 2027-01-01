@@ -10,6 +10,7 @@ export interface Submission {
   readonly text: string;
   readonly submittedAt: string;
   readonly isLate: boolean;
+  readonly origin: 'Student' | 'Exam' | 'Teacher';
   readonly mark: number | null;
   readonly feedback: string | null;
   readonly reviewedAt: string | null;
@@ -157,12 +158,17 @@ export class HomeworkService {
     URL.revokeObjectURL(href);
   }
 
-  review(submissionId: string, mark: number | null, feedback: string | null): Promise<Submission> {
+  review(
+    assignmentId: string,
+    studentUserId: string,
+    mark: number | null,
+    feedback: string | null,
+  ): Promise<Submission> {
     return firstValueFrom(
-      this.http.put<Submission>(`/api/v1/homework/submissions/${submissionId}/review`, {
-        mark,
-        feedback,
-      }),
+      this.http.put<Submission>(
+        `/api/v1/homework/assignments/${assignmentId}/students/${studentUserId}/review`,
+        { mark, feedback },
+      ),
     );
   }
 }

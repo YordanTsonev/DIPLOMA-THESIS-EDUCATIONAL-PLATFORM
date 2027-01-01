@@ -4,6 +4,7 @@ using EduPlatform.Modules.Assessment.Application.Abstractions;
 using EduPlatform.Modules.Assessment.Contracts;
 using EduPlatform.Modules.Assessment.Domain;
 using EduPlatform.Modules.Gradebook.Contracts;
+using EduPlatform.Modules.Homework.Contracts;
 using EduPlatform.Modules.Notifications.Contracts;
 using EduPlatform.Modules.SchoolStructure.Contracts;
 using FluentValidation;
@@ -130,7 +131,8 @@ public sealed record SubmitAttemptCommand(Guid AttemptId, Guid StudentUserId) : 
 
 internal sealed class SubmitAttemptHandler(
     IAssessmentRepository repository,
-    ISchoolDirectory school) : ICommandHandler<SubmitAttemptCommand, AttemptSheetDto>
+    ISchoolDirectory school,
+    IHomeworkWriter homework) : ICommandHandler<SubmitAttemptCommand, AttemptSheetDto>
 {
     public async Task<AttemptSheetDto> HandleAsync(SubmitAttemptCommand command, CancellationToken cancellationToken)
     {
@@ -146,6 +148,10 @@ internal sealed class SubmitAttemptHandler(
 
         attempt.Submit(AttemptSheet.Outcome(exam, attempt, questions), DateTimeOffset.UtcNow);
         await repository.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+
+        await homework
+            .MarkExamSolvedAsync(exam.Id, command.StudentUserId, cancellationToken)
+            .ConfigureAwait(false);
 
         var assignment = await school.FindAssignmentAsync(exam.TeachingAssignmentId, cancellationToken)
             .ConfigureAwait(false);

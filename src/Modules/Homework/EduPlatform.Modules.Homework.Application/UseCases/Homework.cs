@@ -446,6 +446,11 @@ internal sealed class WithdrawSubmissionHandler(
             .ConfigureAwait(false)
             ?? throw new DomainException("You have not handed in this homework.");
 
+        if (submission.Origin != SubmissionOrigin.Student)
+        {
+            throw new DomainException("This homework was handed in by its test.");
+        }
+
         if (submission.IsReviewed)
         {
             throw new DomainException("The teacher has already checked this homework.");
@@ -466,7 +471,8 @@ internal sealed class WithdrawSubmissionHandler(
 }
 
 public sealed record ReviewSubmissionCommand(
-    Guid SubmissionId,
+    Guid AssignmentId,
+    Guid StudentUserId,
     decimal? Mark,
     string? Feedback,
     Guid TeacherUserId) : ICommand<SubmissionDto>;
@@ -475,7 +481,8 @@ internal sealed class ReviewSubmissionValidator : AbstractValidator<ReviewSubmis
 {
     public ReviewSubmissionValidator()
     {
-        RuleFor(command => command.SubmissionId).NotEmpty();
+        RuleFor(command => command.AssignmentId).NotEmpty();
+        RuleFor(command => command.StudentUserId).NotEmpty();
         RuleFor(command => command.Feedback).MaximumLength(Submission.MaxFeedbackLength);
         RuleFor(command => command.Mark)
             .InclusiveBetween(Submission.MinMark, Submission.MaxMark)
@@ -495,11 +502,7 @@ internal sealed class ReviewSubmissionHandler(
     {
         ArgumentNullException.ThrowIfNull(command);
 
-        var submission = await repository.FindSubmissionAsync(command.SubmissionId, cancellationToken)
-            .ConfigureAwait(false)
-            ?? throw new DomainException("Submission not found.");
-
-        var assignment = await repository.FindAssignmentAsync(submission.AssignmentId, cancellationToken)
+        var assignment = await repository.FindAssignmentAsync(command.AssignmentId, cancellationToken)
             .ConfigureAwait(false)
             ?? throw new DomainException("Homework assignment not found.");
 
@@ -510,6 +513,16 @@ internal sealed class ReviewSubmissionHandler(
         if (assignment.IsExam)
         {
             throw new DomainException("This homework is graded by its test.");
+        }
+
+        var submission = await repository
+            .FindSubmissionOfStudentAsync(command.AssignmentId, command.StudentUserId, cancellationToken)
+            .ConfigureAwait(false);
+
+        if (submission is null)
+        {
+            submission = Submission.Missing(command.AssignmentId, command.StudentUserId);
+            repository.AddSubmission(submission);
         }
 
         submission.Review(command.Mark, command.Feedback, command.TeacherUserId, assignment.IsGraded);

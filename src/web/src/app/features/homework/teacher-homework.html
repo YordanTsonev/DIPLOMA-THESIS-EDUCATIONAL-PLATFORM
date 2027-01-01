@@ -185,10 +185,20 @@
           @if (row.submission; as submission) {
             <div class="submission-head">
               <strong>{{ submission.studentName }}</strong>
-              <span class="ep-chip is-small is-ok">предал</span>
-              <span class="ep-muted">{{ submission.submittedAt | date: 'short' }}</span>
-              @if (submission.isLate) {
-                <span class="ep-chip is-small is-bad">закъсняло</span>
+              @switch (submission.origin) {
+                @case ('Teacher') {
+                  <span class="ep-chip is-small is-wait">непредал</span>
+                }
+                @case ('Exam') {
+                  <span class="ep-chip is-small is-ok">решил теста</span>
+                }
+                @default {
+                  <span class="ep-chip is-small is-ok">предал</span>
+                  <span class="ep-muted">{{ submission.submittedAt | date: 'short' }}</span>
+                  @if (submission.isLate) {
+                    <span class="ep-chip is-small is-bad">закъсняло</span>
+                  }
+                }
               }
               @if (submission.mark !== null) {
                 <span class="ep-mark" [attr.data-band]="band(submission.mark)">
@@ -216,14 +226,21 @@
             @if (submission.feedback) {
               <p class="feedback">{{ submission.feedback }}</p>
             }
+          } @else {
+            <div class="submission-head">
+              <strong>{{ row.studentName }}</strong>
+              <span class="ep-chip is-small is-wait">непредал</span>
+            </div>
+          }
 
-            @if (reviewForm.getRawValue().submissionId === submission.id) {
+          @if (!assignment.examId) {
+            @if (reviewForm.getRawValue().studentUserId === row.studentUserId) {
               <form class="review-form" [formGroup]="reviewForm" (ngSubmit)="review()" novalidate>
                 @if (assignment.isGraded) {
                   <div class="ep-field narrow">
-                    <label [attr.for]="'mark-' + submission.id">Оценка (по избор)</label>
+                    <label [attr.for]="'mark-' + row.studentUserId">Оценка (по избор)</label>
                     <input
-                      [id]="'mark-' + submission.id"
+                      [id]="'mark-' + row.studentUserId"
                       type="number"
                       min="2"
                       max="6"
@@ -234,9 +251,9 @@
                   </div>
                 }
                 <div class="ep-field grow">
-                  <label [attr.for]="'feedback-' + submission.id">Коментар</label>
+                  <label [attr.for]="'feedback-' + row.studentUserId">Коментар</label>
                   <input
-                    [id]="'feedback-' + submission.id"
+                    [id]="'feedback-' + row.studentUserId"
                     formControlName="feedback"
                     maxlength="1000"
                   />
@@ -247,16 +264,11 @@
               <button
                 class="ep-button ep-button-secondary"
                 type="button"
-                (click)="startReview(submission)"
+                (click)="startReview(row)"
               >
-                {{ submission.reviewedAt ? 'Промяна на проверката' : 'Проверка' }}
+                {{ row.submission?.reviewedAt ? 'Промяна на проверката' : 'Проверка' }}
               </button>
             }
-          } @else {
-            <div class="submission-head">
-              <strong>{{ row.studentName }}</strong>
-              <span class="ep-chip is-small is-wait">непредал</span>
-            </div>
           }
           </li>
         }
