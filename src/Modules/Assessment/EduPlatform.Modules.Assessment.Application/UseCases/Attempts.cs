@@ -4,7 +4,10 @@ using EduPlatform.Modules.Assessment.Application.Abstractions;
 using EduPlatform.Modules.Assessment.Contracts;
 using EduPlatform.Modules.Assessment.Domain;
 using EduPlatform.Modules.Gradebook.Contracts;
+using EduPlatform.Modules.Homework.Contracts;
+using EduPlatform.Modules.Notifications.Contracts;
 using EduPlatform.Modules.SchoolStructure.Contracts;
+using FluentValidation;
 
 namespace EduPlatform.Modules.Assessment.Application.UseCases;
 
@@ -128,7 +131,8 @@ public sealed record SubmitAttemptCommand(Guid AttemptId, Guid StudentUserId) : 
 
 internal sealed class SubmitAttemptHandler(
     IAssessmentRepository repository,
-    ISchoolDirectory school) : ICommandHandler<SubmitAttemptCommand, AttemptSheetDto>
+    ISchoolDirectory school,
+    IHomeworkWriter homework) : ICommandHandler<SubmitAttemptCommand, AttemptSheetDto>
 {
     public async Task<AttemptSheetDto> HandleAsync(SubmitAttemptCommand command, CancellationToken cancellationToken)
     {
@@ -145,6 +149,10 @@ internal sealed class SubmitAttemptHandler(
         attempt.Submit(AttemptSheet.Outcome(exam, attempt, questions), DateTimeOffset.UtcNow);
         await repository.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
 
+        await homework
+            .MarkExamSolvedAsync(exam.Id, command.StudentUserId, cancellationToken)
+            .ConfigureAwait(false);
+
         var assignment = await school.FindAssignmentAsync(exam.TeachingAssignmentId, cancellationToken)
             .ConfigureAwait(false);
 
@@ -152,14 +160,15 @@ internal sealed class SubmitAttemptHandler(
     }
 }
 
-public sealed record ListAttemptsQuery(Guid ExamId, Guid TeacherUserId) : IQuery<IReadOnlyList<AttemptDto>>;
+public sealed record ListAttemptsQuery(Guid ExamId, Guid TeacherUserId)
+    : IQuery<IReadOnlyList<ExamRosterRowDto>>;
 
 internal sealed class ListAttemptsHandler(
     IAssessmentRepository repository,
     IAssessmentReadStore store,
-    ISchoolDirectory school) : IQueryHandler<ListAttemptsQuery, IReadOnlyList<AttemptDto>>
+    ISchoolDirectory school) : IQueryHandler<ListAttemptsQuery, IReadOnlyList<ExamRosterRowDto>>
 {
-    public async Task<IReadOnlyList<AttemptDto>> HandleAsync(
+    public async Task<IReadOnlyList<ExamRosterRowDto>> HandleAsync(
         ListAttemptsQuery query,
         CancellationToken cancellationToken)
     {
@@ -172,7 +181,28 @@ internal sealed class ListAttemptsHandler(
             .EnsureTeachesAsync(school, query.TeacherUserId, exam.TeachingAssignmentId, cancellationToken)
             .ConfigureAwait(false);
 
-        return await store.ListAttemptsAsync(query.ExamId, cancellationToken).ConfigureAwait(false);
+        var attempts = await store.ListAttemptsAsync(query.ExamId, cancellationToken).ConfigureAwait(false);
+
+        var teaching = await school
+            .FindAssignmentAsync(exam.TeachingAssignmentId, cancellationToken)
+            .ConfigureAwait(false)
+            ?? throw new DomainException("Teaching assignment not found.");
+
+        var students = await school
+            .ListClassStudentsAsync(teaching.SchoolClassId, cancellationToken)
+            .ConfigureAwait(false);
+
+        var sat = attempts
+            .GroupBy(item => item.StudentUserId)
+            .ToDictionary(group => group.Key, group => group.First());
+
+        return students
+            .Select(student => new ExamRosterRowDto(
+                student.StudentUserId,
+                student.FullName,
+                sat.GetValueOrDefault(student.StudentUserId)))
+            .OrderBy(row => row.StudentName, StringComparer.CurrentCulture)
+            .ToList();
     }
 }
 
@@ -219,6 +249,59 @@ internal sealed class ReviewAnswerHandler(
     }
 }
 
+public sealed record CommentAttemptCommand(Guid AttemptId, string? Feedback, Guid TeacherUserId)
+    : ICommand<AttemptDto>;
+
+internal sealed class CommentAttemptValidator : AbstractValidator<CommentAttemptCommand>
+{
+    public CommentAttemptValidator()
+    {
+        RuleFor(command => command.AttemptId).NotEmpty();
+        RuleFor(command => command.Feedback).MaximumLength(Attempt.MaxFeedbackLength);
+    }
+}
+
+internal sealed class CommentAttemptHandler(
+    IAssessmentRepository repository,
+    IAssessmentReadStore store,
+    ISchoolDirectory school,
+    INotificationWriter notifications) : ICommandHandler<CommentAttemptCommand, AttemptDto>
+{
+    public async Task<AttemptDto> HandleAsync(CommentAttemptCommand command, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(command);
+
+        var attempt = await repository.FindAttemptAsync(command.AttemptId, cancellationToken)
+            .ConfigureAwait(false)
+            ?? throw new DomainException("Attempt not found.");
+
+        var exam = await repository.FindExamAsync(attempt.ExamId, cancellationToken).ConfigureAwait(false)
+            ?? throw new DomainException("Test not found.");
+
+        await ListExamsHandler
+            .EnsureTeachesAsync(school, command.TeacherUserId, exam.TeachingAssignmentId, cancellationToken)
+            .ConfigureAwait(false);
+
+        attempt.Comment(command.Feedback);
+        await repository.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+
+        if (attempt.Feedback is { } note)
+        {
+            await notifications.SendAsync(
+                    attempt.StudentUserId,
+                    "Exam",
+                    $"Коментар по теста „{exam.Title}“",
+                    note.Length <= 80 ? note : string.Concat(note.AsSpan(0, 79), "…"),
+                    "/student/exams",
+                    cancellationToken)
+                .ConfigureAwait(false);
+        }
+
+        return await store.FindAttemptAsync(attempt.Id, cancellationToken).ConfigureAwait(false)
+            ?? throw new DomainException("The attempt could not be read back.");
+    }
+}
+
 public sealed record ReleaseAttemptCommand(Guid AttemptId, decimal? Mark, Guid TeacherUserId) : ICommand<AttemptDto>;
 
 internal sealed class ReleaseAttemptHandler(
@@ -243,6 +326,65 @@ internal sealed class ReleaseAttemptHandler(
             .ConfigureAwait(false);
 
         attempt.Release(command.Mark ?? attempt.SuggestedMark());
+
+        var superseded = attempt.GradeId;
+
+        var grade = await gradebook.GiveTestGradeAsync(
+                attempt.StudentUserId,
+                exam.TeachingAssignmentId,
+                attempt.Mark!.Value,
+                command.TeacherUserId,
+                exam.Title,
+                cancellationToken)
+            .ConfigureAwait(false);
+
+        attempt.AttachGrade(grade.Id);
+        await repository.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+
+        if (superseded is { } old)
+        {
+            await gradebook.RemoveGradeAsync(old, cancellationToken).ConfigureAwait(false);
+        }
+
+        return await store.FindAttemptAsync(attempt.Id, cancellationToken).ConfigureAwait(false)
+            ?? throw new DomainException("The attempt could not be read back.");
+    }
+}
+
+public sealed record GradeAbsenteeCommand(
+    Guid ExamId,
+    Guid StudentUserId,
+    decimal Mark,
+    Guid TeacherUserId) : ICommand<AttemptDto>;
+
+internal sealed class GradeAbsenteeHandler(
+    IAssessmentRepository repository,
+    IAssessmentReadStore store,
+    ISchoolDirectory school,
+    IGradebookWriter gradebook) : ICommandHandler<GradeAbsenteeCommand, AttemptDto>
+{
+    public async Task<AttemptDto> HandleAsync(GradeAbsenteeCommand command, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(command);
+
+        var exam = await repository.FindExamAsync(command.ExamId, cancellationToken).ConfigureAwait(false)
+            ?? throw new DomainException("Test not found.");
+
+        await ListExamsHandler
+            .EnsureTeachesAsync(school, command.TeacherUserId, exam.TeachingAssignmentId, cancellationToken)
+            .ConfigureAwait(false);
+
+        var attempt = await repository
+            .FindAttemptOfStudentAsync(command.ExamId, command.StudentUserId, cancellationToken)
+            .ConfigureAwait(false);
+
+        if (attempt is null)
+        {
+            attempt = Attempt.Missing(exam, command.StudentUserId);
+            repository.AddAttempt(attempt);
+        }
+
+        attempt.Release(command.Mark);
 
         var superseded = attempt.GradeId;
 
@@ -398,7 +540,7 @@ internal static class AttemptSheet
         string subjectName)
     {
         var byId = questions.ToDictionary(question => question.Id);
-        var ordered = Shuffle(exam.Items, attempt.Id);
+        var ordered = exam.ShuffleQuestions ? Shuffle(exam.Items, attempt.Id) : [.. exam.Items];
         var sheet = new List<ExamQuestionDto>(ordered.Count);
 
         foreach (var item in ordered)
@@ -415,7 +557,8 @@ internal static class AttemptSheet
                 question.Kind.ToString(),
                 question.Text,
                 item.Points,
-                [.. Shuffle(question.Options, attempt.Id).Select(option => new ExamOptionDto(option.Id, option.Text))],
+                [.. Order(question.Options, attempt.Id, exam.ShuffleOptions)
+                    .Select(option => new ExamOptionDto(option.Id, option.Text))],
                 given?.Text,
                 given?.SelectedOptionIds ?? []));
         }
@@ -433,6 +576,10 @@ internal static class AttemptSheet
             attempt.IsSubmitted,
             sheet);
     }
+
+    private static List<T> Order<T>(IReadOnlyList<T> source, Guid seed, bool shuffled)
+        where T : Entity =>
+        shuffled ? Shuffle(source, seed) : [.. source];
 
     private static List<T> Shuffle<T>(IReadOnlyList<T> source, Guid seed)
         where T : Entity
@@ -531,6 +678,7 @@ internal sealed class GetMyResultHandler(
             attempt.MaxScore,
             attempt.Mark!.Value,
             attempt.ReleasedAt!.Value,
+            attempt.Feedback,
             answers);
     }
 }

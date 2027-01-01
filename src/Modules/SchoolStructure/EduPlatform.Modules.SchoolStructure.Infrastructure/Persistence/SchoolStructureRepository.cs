@@ -29,6 +29,17 @@ internal sealed class SchoolStructureRepository(SchoolStructureDbContext dbConte
             .Include(schoolClass => schoolClass.Enrollments)
             .SingleOrDefaultAsync(schoolClass => schoolClass.Id == id, cancellationToken);
 
+    public Task<SchoolClass?> FindClassOfStudentAsync(
+        Guid academicYearId,
+        Guid studentUserId,
+        CancellationToken cancellationToken = default) =>
+        dbContext.SchoolClasses
+            .Where(schoolClass => schoolClass.AcademicYearId == academicYearId)
+            .FirstOrDefaultAsync(
+                schoolClass => schoolClass.Enrollments.Any(enrollment =>
+                    enrollment.StudentUserId == studentUserId && enrollment.WithdrawnAt == null),
+                cancellationToken);
+
     public Task<bool> ClassExistsAsync(
         Guid academicYearId,
         int grade,
@@ -50,6 +61,14 @@ internal sealed class SchoolStructureRepository(SchoolStructureDbContext dbConte
 
     public Task<TeachingAssignment?> FindAssignmentAsync(Guid id, CancellationToken cancellationToken = default) =>
         dbContext.TeachingAssignments.SingleOrDefaultAsync(assignment => assignment.Id == id, cancellationToken);
+
+    public async Task<IReadOnlyList<TeachingAssignment>> ListAssignmentsForClassAsync(
+        Guid schoolClassId,
+        CancellationToken cancellationToken = default) =>
+        await dbContext.TeachingAssignments
+            .Where(assignment => assignment.SchoolClassId == schoolClassId)
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
 
     public async Task<IReadOnlyList<ScheduleSlot>> ListSlotsForClassAsync(
         Guid schoolClassId,
@@ -82,6 +101,21 @@ internal sealed class SchoolStructureRepository(SchoolStructureDbContext dbConte
 
     public Task<CalendarEvent?> FindCalendarEventAsync(Guid id, CancellationToken cancellationToken = default) =>
         dbContext.CalendarEvents.SingleOrDefaultAsync(item => item.Id == id, cancellationToken);
+
+    public void AddCalendarNote(CalendarNote note) => dbContext.CalendarNotes.Add(note);
+
+    public void RemoveCalendarNote(CalendarNote note) => dbContext.CalendarNotes.Remove(note);
+
+    public Task<CalendarNote?> FindCalendarNoteAsync(Guid id, CancellationToken cancellationToken = default) =>
+        dbContext.CalendarNotes.SingleOrDefaultAsync(item => item.Id == id, cancellationToken);
+
+    public Task<CalendarNote?> FindCalendarNoteForDayAsync(
+        Guid ownerUserId,
+        DateOnly day,
+        CancellationToken cancellationToken = default) =>
+        dbContext.CalendarNotes.SingleOrDefaultAsync(
+            item => item.OwnerUserId == ownerUserId && item.Date == day,
+            cancellationToken);
 
     public void RemoveSlot(ScheduleSlot slot) => dbContext.ScheduleSlots.Remove(slot);
 

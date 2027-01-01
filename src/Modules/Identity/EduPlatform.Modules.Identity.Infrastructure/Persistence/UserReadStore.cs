@@ -86,6 +86,26 @@ internal sealed class UserReadStore(IdentityDbContext dbContext) : IUserReadStor
         return user?.ToDto();
     }
 
+    public async Task<IReadOnlyList<UserDto>> ListByRoleAsync(
+        string role,
+        CancellationToken cancellationToken = default)
+    {
+        if (!Enum.TryParse<UserRole>(role, out var wanted))
+        {
+            return [];
+        }
+
+        var users = await dbContext.Users
+            .AsNoTracking()
+            .Where(user => user.Role == wanted && user.IsActive)
+            .OrderBy(user => user.Name.Last)
+            .ThenBy(user => user.Name.First)
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+
+        return users.Select(user => user.ToDto()).ToList();
+    }
+
     public async Task<IReadOnlyList<UserDto>> FindByIdsAsync(
         IReadOnlyCollection<Guid> userIds,
         CancellationToken cancellationToken = default)

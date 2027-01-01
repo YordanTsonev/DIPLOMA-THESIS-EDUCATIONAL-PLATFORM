@@ -14,6 +14,14 @@ export interface Grade {
   readonly reason: string;
   readonly comment: string | null;
   readonly givenAt: string;
+  readonly termNumber: number | null;
+}
+
+export interface TermPerformance {
+  readonly number: number;
+  readonly currentGrades: readonly Grade[];
+  readonly termGrade: Grade | null;
+  readonly average: number | null;
 }
 
 export interface StudentRow {
@@ -24,6 +32,9 @@ export interface StudentRow {
   readonly unexcusedAbsences: number;
   readonly excusedAbsences: number;
   readonly lateArrivals: number;
+  readonly absences: readonly Absence[];
+  readonly terms: readonly TermPerformance[];
+  readonly annualGrade: Grade | null;
 }
 
 export interface ClassGradebook {
@@ -31,6 +42,29 @@ export interface ClassGradebook {
   readonly subjectName: string;
   readonly schoolClassName: string;
   readonly students: readonly StudentRow[];
+}
+
+export interface StandingRank {
+  readonly label: string;
+  readonly position: number | null;
+  readonly total: number;
+}
+
+export interface TrendPoint {
+  readonly week: string;
+  readonly student: number | null;
+  readonly classAverage: number | null;
+  readonly schoolAverage: number | null;
+}
+
+export interface StudentStanding {
+  readonly average: number | null;
+  readonly gradeCount: number;
+  readonly classRank: StandingRank;
+  readonly gradeRank: StandingRank;
+  readonly schoolRank: StandingRank;
+  readonly averageTrend: readonly TrendPoint[];
+  readonly countTrend: readonly TrendPoint[];
 }
 
 export interface Absence {
@@ -43,6 +77,20 @@ export interface Absence {
   readonly period: number;
   readonly kind: string;
   readonly note: string | null;
+  readonly excusedFor: ExcuseReason | null;
+  readonly excusedAt: string | null;
+}
+
+export type ExcuseReason = 'Medical' | 'Family' | 'Other';
+
+export const EXCUSE_REASONS: readonly { value: ExcuseReason; label: string }[] = [
+  { value: 'Medical', label: 'Медицински причини' },
+  { value: 'Family', label: 'Семейни причини' },
+  { value: 'Other', label: 'Други' },
+];
+
+export function excuseLabel(reason: ExcuseReason | null): string {
+  return EXCUSE_REASONS.find((item) => item.value === reason)?.label ?? 'Други';
 }
 
 export interface SubjectPerformance {
@@ -53,7 +101,43 @@ export interface SubjectPerformance {
   readonly unexcusedAbsences: number;
   readonly excusedAbsences: number;
   readonly lateArrivals: number;
+  readonly absences: readonly Absence[];
+  readonly terms: readonly TermPerformance[];
+  readonly annualGrade: Grade | null;
 }
+
+export interface Remark {
+  readonly id: string;
+  readonly studentUserId: string;
+  readonly studentName: string;
+  readonly teachingAssignmentId: string;
+  readonly subjectName: string;
+  readonly kind: string;
+  readonly text: string;
+  readonly teacherUserId: string;
+  readonly teacherName: string;
+  readonly givenAt: string;
+}
+
+export interface SubjectRemarks {
+  readonly teachingAssignmentId: string;
+  readonly subjectName: string;
+  readonly teacherName: string;
+  readonly warnings: number;
+  readonly praises: number;
+  readonly remarks: readonly Remark[];
+}
+
+export interface StudentRemarks {
+  readonly studentUserId: string;
+  readonly studentName: string;
+  readonly subjects: readonly SubjectRemarks[];
+}
+
+export const REMARK_KINDS = [
+  { value: 'Praise', label: 'Похвала' },
+  { value: 'Warning', label: 'Забележка' },
+];
 
 export interface StudentReport {
   readonly studentUserId: string;
@@ -91,6 +175,10 @@ export const ABSENCE_KINDS = [
   { value: 'Late', label: 'Закъснение' },
 ];
 
+export function absenceLabel(kind: string): string {
+  return ABSENCE_KINDS.find((item) => item.value === kind)?.label ?? kind;
+}
+
 @Injectable({ providedIn: 'root' })
 export class GradebookService {
   private readonly http = inject(HttpClient);
@@ -101,8 +189,51 @@ export class GradebookService {
     );
   }
 
+  standing(studentUserId: string, months: number): Promise<StudentStanding> {
+    return firstValueFrom(
+      this.http.get<StudentStanding>(
+        `/api/v1/gradebook/standing/${studentUserId}?months=${months}`,
+      ),
+    );
+  }
+
   myReport(): Promise<StudentReport> {
     return firstValueFrom(this.http.get<StudentReport>('/api/v1/gradebook/me'));
+  }
+
+  myRemarks(): Promise<StudentRemarks> {
+    return firstValueFrom(this.http.get<StudentRemarks>('/api/v1/gradebook/remarks/me'));
+  }
+
+  studentRemarks(studentUserId: string): Promise<StudentRemarks> {
+    return firstValueFrom(
+      this.http.get<StudentRemarks>(`/api/v1/gradebook/remarks/students/${studentUserId}`),
+    );
+  }
+
+  classRemarks(teachingAssignmentId: string): Promise<Remark[]> {
+    return firstValueFrom(
+      this.http.get<Remark[]>(`/api/v1/gradebook/remarks/class/${teachingAssignmentId}`),
+    );
+  }
+
+  writeRemark(payload: {
+    studentUserId: string;
+    teachingAssignmentId: string;
+    kind: string;
+    text: string;
+  }): Promise<Remark> {
+    return firstValueFrom(this.http.post<Remark>('/api/v1/gradebook/remarks', payload));
+  }
+
+  deleteRemark(id: string): Promise<void> {
+    return firstValueFrom(this.http.delete<void>(`/api/v1/gradebook/remarks/${id}`));
+  }
+
+  studentReport(studentUserId: string): Promise<StudentReport> {
+    return firstValueFrom(
+      this.http.get<StudentReport>(`/api/v1/gradebook/students/${studentUserId}`),
+    );
   }
 
   giveGrade(payload: {
@@ -133,9 +264,9 @@ export class GradebookService {
     );
   }
 
-  excuseAbsence(id: string, note: string | null): Promise<Absence> {
+  excuseAbsence(id: string, reason: ExcuseReason, note: string | null): Promise<Absence> {
     return firstValueFrom(
-      this.http.put<Absence>(`/api/v1/gradebook/absences/${id}/excuse`, { note }),
+      this.http.put<Absence>(`/api/v1/gradebook/absences/${id}/excuse`, { reason, note }),
     );
   }
 

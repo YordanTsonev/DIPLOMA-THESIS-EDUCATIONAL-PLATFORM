@@ -190,6 +190,16 @@ internal sealed class EnrollStudentHandler(
             throw new DomainException("This student account is deactivated.");
         }
 
+        var other = await repository
+            .FindClassOfStudentAsync(schoolClass.AcademicYearId, command.StudentUserId, cancellationToken)
+            .ConfigureAwait(false);
+
+        if (other is not null && other.Id != schoolClass.Id)
+        {
+            throw new DomainException(
+                $"This student is already enrolled in {other.DisplayName}. Withdraw them from there first.");
+        }
+
         schoolClass.Enroll(command.StudentUserId);
         await repository.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
     }

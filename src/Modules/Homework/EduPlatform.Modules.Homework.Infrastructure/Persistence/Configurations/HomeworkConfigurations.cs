@@ -47,6 +47,7 @@ internal sealed class SubmissionConfiguration : IEntityTypeConfiguration<Submiss
         builder.Property(submission => submission.Text).HasMaxLength(Submission.MaxTextLength).IsRequired();
         builder.Property(submission => submission.SubmittedAt).IsRequired();
         builder.Property(submission => submission.IsLate).IsRequired();
+        builder.Property(submission => submission.Origin).HasConversion<int>().IsRequired();
         builder.Property(submission => submission.Mark).HasPrecision(4, 2);
         builder.Property(submission => submission.Feedback).HasMaxLength(Submission.MaxFeedbackLength);
 
@@ -57,6 +58,7 @@ internal sealed class SubmissionConfiguration : IEntityTypeConfiguration<Submiss
         builder.Ignore(submission => submission.DomainEvents);
         builder.Ignore(submission => submission.IsReviewed);
         builder.Ignore(submission => submission.HasAttachment);
+        builder.Ignore(submission => submission.IsHandedIn);
 
         builder.HasIndex(submission => new { submission.AssignmentId, submission.StudentUserId }).IsUnique();
 

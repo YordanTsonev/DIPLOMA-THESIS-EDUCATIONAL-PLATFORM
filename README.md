@@ -211,6 +211,85 @@ dotnet user-secrets set "Jwt:Key" "<generated 256-bit key>" --project src/EduPla
 
 ---
 
+## MCP server
+
+The API doubles as a [Model Context Protocol](https://modelcontextprotocol.io) server, so an AI
+assistant can read the platform on a user's behalf. It is mounted at `/mcp` over streamable HTTP
+and exposes ten read-only tools: `whoami`, `my_grades`, `my_homework`, `my_exams`, `my_timetable`,
+`my_calendar`, `my_classes`, `my_materials`, `my_children` and `child_grades`.
+
+Every tool answers for the caller alone and reuses the same permission rules as the web client:
+a student cannot reach another student's grades, a parent only reaches a linked child, and a
+teacher only reaches the classes they teach. Nothing writes.
+
+### Access keys
+
+An access token from the browser lives fifteen minutes, which is useless to a desktop client, so
+an MCP client authenticates with a long-lived access key instead. Keys are issued per user, named,
+valid for a year, and stored only as a SHA-256 hash — the secret is shown once, at creation.
+
+Every signed-in user manages their own keys under **Settings → Достъп за приложения**: the screen
+names a key, shows the secret once with a copy button, lists what each key was last used for, and
+revokes one immediately. The same thing over HTTP:
+
+```bash
+# sign in first, then issue a key with the access token
+curl -X POST http://localhost:5000/api/v1/auth/keys \
+  -H "Authorization: Bearer <access-token>" \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Claude Desktop"}'
+```
+
+| Endpoint | Purpose |
+|---|---|
+| `POST /api/v1/auth/keys` | Issues a key and returns the secret once |
+| `GET /api/v1/auth/keys` | Lists the caller's keys without the secrets |
+| `DELETE /api/v1/auth/keys/{id}` | Revokes a key immediately |
+
+A user may hold five live keys at a time. The server records when a key was last used, so an
+abandoned one is easy to spot and revoke.
+
+### Connecting a client
+
+The key travels in an `X-Api-Key` header, or as `Authorization: Bearer ep_…`. The settings screen
+issues a key and checks it against `/mcp` on the spot, reporting how many tools the key opens.
+
+The transport keeps a session: `initialize` answers with an `Mcp-Session-Id` that later calls
+quote. Running it without sessions also serves tool calls, but `GET /mcp` is then unmapped and a
+client that opens the event stream logs a 404 it cannot act on.
+
+A deployed instance is reached without any bridge. Claude connects from Anthropic's own servers,
+so the address must be public, HTTPS, and on port 443 — a local address cannot be reached, whatever
+the client. In Claude: Settings → Connectors → Add custom connector, paste the address, choose
+sign-in method "API key" and send it as `Authorization: Bearer`.
+
+Claude Code reads `.mcp.json` in the repository root, which already points at the local server
+and takes the key from an `EDUPLATFORM_KEY` environment variable, so no secret is committed.
+
+For a local instance, or a client that speaks stdio only, bridge it with `mcp-remote`. `--allow-http`
+is required for a plain-HTTP address; without it the bridge refuses to connect:
+
+```json
+{
+  "mcpServers": {
+    "eduplatform": {
+      "command": "npx",
+      "args": [
+        "-y", "mcp-remote", "http://localhost:5000/mcp",
+        "--header", "X-Api-Key:${EDUPLATFORM_KEY}",
+        "--allow-http", "--transport", "http-only"
+      ],
+      "env": { "EDUPLATFORM_KEY": "ep_…" }
+    }
+  }
+}
+```
+
+The endpoint is rate limited to 120 requests a minute per user. An unknown, revoked or expired key
+is answered with 401 before any tool runs.
+
+---
+
 ## Repository layout
 
 ```

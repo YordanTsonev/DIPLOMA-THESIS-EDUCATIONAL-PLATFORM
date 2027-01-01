@@ -65,6 +65,48 @@ internal sealed class CreateAcademicYearHandler(ISchoolStructureRepository repos
             academicYear.Name,
             academicYear.StartsOn,
             academicYear.EndsOn,
-            academicYear.IsCurrent);
+            academicYear.IsCurrent,
+            academicYear.FirstTermEndsOn,
+            academicYear.SecondTermStartsOn);
+    }
+}
+
+public sealed record SetAcademicTermsCommand(Guid AcademicYearId, DateOnly FirstTermEndsOn, DateOnly SecondTermStartsOn)
+    : ICommand<AcademicYearDto>;
+
+internal sealed class SetAcademicTermsValidator : AbstractValidator<SetAcademicTermsCommand>
+{
+    public SetAcademicTermsValidator()
+    {
+        RuleFor(command => command.AcademicYearId).NotEmpty();
+        RuleFor(command => command.SecondTermStartsOn).GreaterThan(command => command.FirstTermEndsOn);
+    }
+}
+
+internal sealed class SetAcademicTermsHandler(ISchoolStructureRepository repository)
+    : ICommandHandler<SetAcademicTermsCommand, AcademicYearDto>
+{
+    public async Task<AcademicYearDto> HandleAsync(
+        SetAcademicTermsCommand command,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(command);
+
+        var academicYear = await repository
+            .FindAcademicYearAsync(command.AcademicYearId, cancellationToken)
+            .ConfigureAwait(false)
+            ?? throw new DomainException("Academic year not found.");
+
+        academicYear.SetTerms(command.FirstTermEndsOn, command.SecondTermStartsOn);
+        await repository.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+
+        return new AcademicYearDto(
+            academicYear.Id,
+            academicYear.Name,
+            academicYear.StartsOn,
+            academicYear.EndsOn,
+            academicYear.IsCurrent,
+            academicYear.FirstTermEndsOn,
+            academicYear.SecondTermStartsOn);
     }
 }

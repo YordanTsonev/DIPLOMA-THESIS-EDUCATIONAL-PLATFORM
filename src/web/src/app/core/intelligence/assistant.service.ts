@@ -9,9 +9,20 @@ export interface MaterialSummary {
   readonly pageCount: number;
 }
 
+export type MaterialIndexStatus = 'pending' | 'indexed' | 'unsupported' | 'empty' | 'failed';
+
+export interface MaterialIndexState {
+  readonly materialId: string;
+  readonly status: MaterialIndexStatus;
+}
+
 @Injectable({ providedIn: 'root' })
 export class AssistantService {
   private readonly http = inject(HttpClient);
+
+  states(): Promise<MaterialIndexState[]> {
+    return firstValueFrom(this.http.get<MaterialIndexState[]>('/api/v1/assistant/materials/states'));
+  }
 
   summarise(materialId: string): Promise<MaterialSummary> {
     return firstValueFrom(

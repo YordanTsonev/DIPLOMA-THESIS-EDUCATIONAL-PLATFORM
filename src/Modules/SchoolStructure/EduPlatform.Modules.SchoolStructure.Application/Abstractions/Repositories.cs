@@ -19,9 +19,16 @@ public interface ISchoolStructureRepository
 
     Task<bool> ClassExistsAsync(Guid academicYearId, int grade, string section, CancellationToken cancellationToken = default);
 
+    Task<SchoolClass?> FindClassOfStudentAsync(
+        Guid academicYearId,
+        Guid studentUserId,
+        CancellationToken cancellationToken = default);
+
     Task<bool> AssignmentExistsAsync(Guid subjectId, Guid schoolClassId, CancellationToken cancellationToken = default);
 
     Task<TeachingAssignment?> FindAssignmentAsync(Guid id, CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<TeachingAssignment>> ListAssignmentsForClassAsync(Guid schoolClassId, CancellationToken cancellationToken = default);
 
     Task<IReadOnlyList<ScheduleSlot>> ListSlotsForClassAsync(Guid schoolClassId, CancellationToken cancellationToken = default);
 
@@ -34,6 +41,17 @@ public interface ISchoolStructureRepository
     void RemoveCalendarEvent(CalendarEvent calendarEvent);
 
     Task<CalendarEvent?> FindCalendarEventAsync(Guid id, CancellationToken cancellationToken = default);
+
+    void AddCalendarNote(CalendarNote note);
+
+    void RemoveCalendarNote(CalendarNote note);
+
+    Task<CalendarNote?> FindCalendarNoteAsync(Guid id, CancellationToken cancellationToken = default);
+
+    Task<CalendarNote?> FindCalendarNoteForDayAsync(
+        Guid ownerUserId,
+        DateOnly day,
+        CancellationToken cancellationToken = default);
 
     void RemoveSlot(ScheduleSlot slot);
 
@@ -86,6 +104,12 @@ public interface ISchoolStructureReadStore
         DateOnly rangeStart,
         DateOnly rangeEnd,
         Guid? schoolClassId,
+        CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<CalendarNoteDto>> ListCalendarNotesAsync(
+        Guid ownerUserId,
+        DateOnly rangeStart,
+        DateOnly rangeEnd,
         CancellationToken cancellationToken = default);
 
     Task<IReadOnlyList<Guid>> ListClassesOfTeacherAsync(Guid teacherUserId, CancellationToken cancellationToken = default);

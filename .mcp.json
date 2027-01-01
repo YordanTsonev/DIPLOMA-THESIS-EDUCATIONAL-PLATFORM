@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "eduplatform": {
+      "type": "http",
+      "url": "http://localhost:5000/mcp",
+      "headers": {
+        "X-Api-Key": "${EDUPLATFORM_KEY}"
+      }
+    }
+  }
+}

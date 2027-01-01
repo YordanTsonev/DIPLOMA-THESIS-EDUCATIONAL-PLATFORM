@@ -46,33 +46,22 @@ internal sealed class GetMyCalendarHandler(ISchoolStructureReadStore store)
     {
         ArgumentNullException.ThrowIfNull(query);
 
-        if (string.Equals(query.Role, "Student", StringComparison.Ordinal))
-        {
-            var schoolClassId = await store
-                .FindClassOfStudentAsync(query.UserId, cancellationToken)
-                .ConfigureAwait(false);
+        var visible = await store
+            .ListVisibleClassIdsAsync(query.UserId, query.Role, cancellationToken)
+            .ConfigureAwait(false);
 
-            return await store
-                .ListCalendarAsync(query.From, query.To, schoolClassId, cancellationToken)
-                .ConfigureAwait(false);
+        var all = await store
+            .ListCalendarAsync(query.From, query.To, null, cancellationToken)
+            .ConfigureAwait(false);
+
+        if (visible is null)
+        {
+            return all;
         }
 
-        if (string.Equals(query.Role, "Teacher", StringComparison.Ordinal))
-        {
-            var classIds = await store
-                .ListClassesOfTeacherAsync(query.UserId, cancellationToken)
-                .ConfigureAwait(false);
-
-            var all = await store
-                .ListCalendarAsync(query.From, query.To, null, cancellationToken)
-                .ConfigureAwait(false);
-
-            return all
-                .Where(item => item.IsSchoolWide || classIds.Contains(item.SchoolClassId!.Value))
-                .ToList();
-        }
-
-        return await store.ListCalendarAsync(query.From, query.To, null, cancellationToken).ConfigureAwait(false);
+        return all
+            .Where(item => item.IsSchoolWide || visible.Contains(item.SchoolClassId!.Value))
+            .ToList();
     }
 }
 
@@ -82,6 +71,7 @@ public sealed record CreateCalendarEventCommand(
     DateOnly StartsOn,
     DateOnly? EndsOn,
     Guid CreatedByUserId,
+    string CreatedByRole,
     Guid? SchoolClassId,
     Guid? SubjectId,
     int? Period,
@@ -114,6 +104,23 @@ internal sealed class CreateCalendarEventHandler(
                 ?? throw new DomainException("Class not found.");
         }
 
+        if (string.Equals(command.CreatedByRole, "Teacher", StringComparison.Ordinal))
+        {
+            if (command.SchoolClassId is not { } own)
+            {
+                throw new ForbiddenException("A teacher must pick one of their own classes.");
+            }
+
+            var visible = await store
+                .ListVisibleClassIdsAsync(command.CreatedByUserId, command.CreatedByRole, cancellationToken)
+                .ConfigureAwait(false);
+
+            if (visible is not null && !visible.Contains(own))
+            {
+                throw new ForbiddenException("You do not teach this class.");
+            }
+        }
+
         if (command.SubjectId is { } subjectId)
         {
             _ = await repository.FindSubjectAsync(subjectId, cancellationToken).ConfigureAwait(false)
@@ -142,10 +149,14 @@ internal sealed class CreateCalendarEventHandler(
     }
 }
 
-public sealed record DeleteCalendarEventCommand(Guid EventId) : ICommand;
+public sealed record DeleteCalendarEventCommand(
+    Guid EventId,
+    Guid RequestedByUserId,
+    string RequestedByRole) : ICommand;
 
-internal sealed class DeleteCalendarEventHandler(ISchoolStructureRepository repository)
-    : CommandHandler<DeleteCalendarEventCommand>
+internal sealed class DeleteCalendarEventHandler(
+    ISchoolStructureRepository repository,
+    ISchoolStructureReadStore store) : CommandHandler<DeleteCalendarEventCommand>
 {
     protected override async Task HandleCoreAsync(
         DeleteCalendarEventCommand command,
@@ -157,6 +168,18 @@ internal sealed class DeleteCalendarEventHandler(ISchoolStructureRepository repo
             .FindCalendarEventAsync(command.EventId, cancellationToken)
             .ConfigureAwait(false)
             ?? throw new DomainException("Event not found.");
+
+        if (string.Equals(command.RequestedByRole, "Teacher", StringComparison.Ordinal))
+        {
+            var visible = await store
+                .ListVisibleClassIdsAsync(command.RequestedByUserId, command.RequestedByRole, cancellationToken)
+                .ConfigureAwait(false);
+
+            if (calendarEvent.SchoolClassId is not { } own || (visible is not null && !visible.Contains(own)))
+            {
+                throw new ForbiddenException("You do not teach this class.");
+            }
+        }
 
         repository.RemoveCalendarEvent(calendarEvent);
         await repository.SaveChangesAsync(cancellationToken).ConfigureAwait(false);

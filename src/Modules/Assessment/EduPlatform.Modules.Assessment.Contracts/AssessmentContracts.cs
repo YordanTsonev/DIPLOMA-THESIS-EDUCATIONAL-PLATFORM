@@ -26,6 +26,8 @@ public sealed record ExamDto(
     DateTimeOffset? OpensAt,
     DateTimeOffset? ClosesAt,
     bool IsPublished,
+    bool ShuffleQuestions,
+    bool ShuffleOptions,
     int MaxScore,
     int QuestionCount,
     int AttemptCount,
@@ -80,8 +82,15 @@ public sealed record AttemptDto(
     decimal SuggestedMark,
     bool IsFullyScored,
     bool IsReleased,
+    bool IsMissing,
     Guid? GradeId,
+    string? Feedback,
     IReadOnlyList<AttemptAnswerDto> Answers);
+
+public sealed record ExamRosterRowDto(
+    Guid StudentUserId,
+    string StudentName,
+    AttemptDto? Attempt);
 
 public sealed record StudentExamDto(
     Guid ExamId,
@@ -97,7 +106,8 @@ public sealed record StudentExamDto(
     bool IsSubmitted,
     int? Score,
     decimal? Mark,
-    bool IsReleased);
+    bool IsReleased,
+    string? Feedback);
 
 public sealed record ExamSummaryDto(
     Guid Id,
@@ -114,7 +124,8 @@ public sealed record AttemptSummaryDto(
     int? Score,
     int MaxScore,
     decimal? Mark,
-    bool IsReleased);
+    bool IsReleased,
+    bool IsMissing);
 
 public interface IExamDirectory
 {
@@ -151,4 +162,5 @@ public sealed record AttemptReviewDto(
     int MaxScore,
     decimal Mark,
     DateTimeOffset ReleasedAt,
+    string? Feedback,
     IReadOnlyList<ReviewedAnswerDto> Answers);

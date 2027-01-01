@@ -55,6 +55,8 @@ internal sealed class ExamConfiguration : IEntityTypeConfiguration<Exam>
         builder.Property(exam => exam.Description).HasMaxLength(Exam.MaxDescriptionLength);
         builder.Property(exam => exam.DurationMinutes).IsRequired();
         builder.Property(exam => exam.IsPublished).IsRequired();
+        builder.Property(exam => exam.ShuffleQuestions).IsRequired();
+        builder.Property(exam => exam.ShuffleOptions).IsRequired();
         builder.Property(exam => exam.CreatedByUserId).IsRequired();
         builder.Property(exam => exam.CreatedAt).IsRequired();
 
@@ -95,6 +97,8 @@ internal sealed class AttemptConfiguration : IEntityTypeConfiguration<Attempt>
         builder.Property(attempt => attempt.Deadline).IsRequired();
         builder.Property(attempt => attempt.MaxScore).IsRequired();
         builder.Property(attempt => attempt.Mark).HasPrecision(4, 2);
+        builder.Property(attempt => attempt.Feedback).HasMaxLength(Attempt.MaxFeedbackLength);
+        builder.Property(attempt => attempt.IsMissing).IsRequired();
 
         builder.Ignore(attempt => attempt.DomainEvents);
         builder.Ignore(attempt => attempt.IsSubmitted);

@@ -1,0 +1,81 @@
+<header class="ep-head">
+  <div>
+    <h1 class="ep-page-title">Учебни години</h1>
+    <p class="ep-muted subtitle">Срокове, по които се разпределят оценките.</p>
+  </div>
+</header>
+
+@if (error(); as message) {
+  <p class="ep-flash is-error" role="alert">{{ message }}</p>
+}
+@if (notice(); as message) {
+  <p class="ep-flash is-success" role="status">{{ message }}</p>
+}
+
+@if (loading()) {
+  <section class="ep-card is-busy"><p class="ep-muted empty">Зареждане…</p></section>
+} @else if (years().length === 0) {
+  <section class="ep-card"><p class="ep-muted empty">Още няма въведени учебни години.</p></section>
+} @else {
+  @for (year of years(); track year.id) {
+    <section class="ep-card year">
+      <div class="year-head">
+        <div>
+          <h2 class="year-name">
+            {{ year.name }}
+            @if (year.isCurrent) {
+              <span class="ep-chip is-ok is-small">текуща</span>
+            }
+          </h2>
+          <p class="ep-muted year-span">
+            {{ year.startsOn | date: 'dd.MM.yyyy' }} — {{ year.endsOn | date: 'dd.MM.yyyy' }}
+          </p>
+        </div>
+
+        @if (editing() !== year.id) {
+          <button class="ep-button ep-button-secondary" type="button" (click)="edit(year)">
+            {{ year.firstTermEndsOn ? 'Промяна на сроковете' : 'Задаване на срокове' }}
+          </button>
+        }
+      </div>
+
+      @if (editing() === year.id) {
+        <form class="term-form" [formGroup]="termForm" (ngSubmit)="save(year)" novalidate>
+          <div class="ep-field">
+            <label [attr.for]="'first-' + year.id">Първи срок свършва на</label>
+            <input [id]="'first-' + year.id" type="date" formControlName="firstTermEndsOn" />
+          </div>
+          <div class="ep-field">
+            <label [attr.for]="'second-' + year.id">Втори срок започва на</label>
+            <input [id]="'second-' + year.id" type="date" formControlName="secondTermStartsOn" />
+          </div>
+          <div class="term-actions">
+            <button class="ep-button" type="submit">Записване</button>
+            <button class="ep-button ep-button-secondary" type="button" (click)="cancel()">
+              Отказ
+            </button>
+          </div>
+        </form>
+      } @else if (year.firstTermEndsOn && year.secondTermStartsOn) {
+        <div class="terms">
+          <div class="term">
+            <p class="ep-eyebrow">Първи срок</p>
+            <p class="term-span">
+              {{ year.startsOn | date: 'dd.MM' }} — {{ year.firstTermEndsOn | date: 'dd.MM.yyyy' }}
+            </p>
+          </div>
+          <div class="term">
+            <p class="ep-eyebrow">Втори срок</p>
+            <p class="term-span">
+              {{ year.secondTermStartsOn | date: 'dd.MM' }} — {{ year.endsOn | date: 'dd.MM.yyyy' }}
+            </p>
+          </div>
+        </div>
+      } @else {
+        <p class="ep-alert is-warning">
+          Сроковете още не са зададени. Докато ги няма, новите оценки не се разпределят по срокове.
+        </p>
+      }
+    </section>
+  }
+}

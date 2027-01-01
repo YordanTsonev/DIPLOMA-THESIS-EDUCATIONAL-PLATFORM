@@ -2,6 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { UserRole } from '../../core/auth/auth.models';
 import { AuthService } from '../../core/auth/auth.service';
 import { SchoolClassesComponent } from './classes';
@@ -26,6 +27,7 @@ async function setup(role: UserRole): Promise<{
       provideHttpClient(),
       provideHttpClientTesting(),
       { provide: AuthService, useValue: { role: signal(role) } },
+      provideRouter([]),
     ],
   });
 
@@ -67,38 +69,18 @@ describe('SchoolClassesComponent', () => {
   it('shows no error banner to a teacher', async () => {
     const { fixture } = await setup(UserRole.Teacher);
 
-    expect(fixture.nativeElement.querySelector('.ep-alert.is-error')).toBeNull();
+    expect(fixture.nativeElement.querySelector('.ep-flash.is-error')).toBeNull();
   });
 
-  it('loads teachers and subjects for an admin', async () => {
+  it('leaves the pickers to the detail screen for an admin', async () => {
     const { http } = await setup(UserRole.Admin);
 
-    http
-      .expectOne((request) => request.url === USERS_URL)
-      .flush({
-        items: [],
-        page: 1,
-        pageSize: 100,
-        totalCount: 0,
-        totalPages: 0,
-      });
-    http.expectOne((request) => request.url === '/api/v1/subjects').flush([]);
+    http.expectNone((request) => request.url === USERS_URL);
+    http.expectNone((request) => request.url === '/api/v1/subjects');
   });
 
   it('shows the create-class form to an admin', async () => {
-    const { http, fixture } = await setup(UserRole.Admin);
-
-    http
-      .expectOne((request) => request.url === USERS_URL)
-      .flush({
-        items: [],
-        page: 1,
-        pageSize: 100,
-        totalCount: 0,
-        totalPages: 0,
-      });
-    http.expectOne((request) => request.url === '/api/v1/subjects').flush([]);
-    await fixture.whenStable();
+    const { fixture } = await setup(UserRole.Admin);
 
     expect(text(fixture)).toContain('Нов клас');
   });

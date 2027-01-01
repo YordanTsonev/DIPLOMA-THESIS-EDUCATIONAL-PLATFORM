@@ -83,7 +83,7 @@ internal static class HomeworkEndpoints
             })
             .RequireAuthorization(AuthorizationPolicies.TeacherOrAdmin)
             .WithName("ListHomeworkSubmissions")
-            .Produces<IReadOnlyList<SubmissionDto>>();
+            .Produces<IReadOnlyList<HomeworkRosterRowDto>>();
 
         group.MapPost("/", async (
                 HttpRequest request,
@@ -194,6 +194,24 @@ internal static class HomeworkEndpoints
             .WithName("SubmitHomework")
             .Produces<SubmissionDto>();
 
+        group.MapDelete("/{id:guid}/submissions/me", async (
+                Guid id,
+                ICurrentUser currentUser,
+                IDispatcher dispatcher,
+                CancellationToken cancellationToken) =>
+            {
+                if (currentUser.UserId is not { } userId)
+                {
+                    return Results.Unauthorized();
+                }
+
+                await dispatcher.SendAsync(new WithdrawSubmissionCommand(id, userId), cancellationToken);
+
+                return Results.NoContent();
+            })
+            .WithName("WithdrawHomework")
+            .Produces(StatusCodes.Status204NoContent);
+
         group.MapGet("/{id:guid}/file", async (
                 Guid id,
                 ICurrentUser currentUser,
@@ -232,8 +250,9 @@ internal static class HomeworkEndpoints
             .WithName("DownloadSubmissionFile")
             .Produces<FileResult>();
 
-        group.MapPut("/submissions/{id:guid}/review", async (
-                Guid id,
+        group.MapPut("/assignments/{assignmentId:guid}/students/{studentUserId:guid}/review", async (
+                Guid assignmentId,
+                Guid studentUserId,
                 ReviewSubmissionRequest request,
                 ICurrentUser currentUser,
                 IDispatcher dispatcher,
@@ -245,7 +264,9 @@ internal static class HomeworkEndpoints
                 }
 
                 var reviewed = await dispatcher.SendAsync(
-                    new ReviewSubmissionCommand(id, request.Mark, request.Feedback, userId), cancellationToken);
+                    new ReviewSubmissionCommand(
+                        assignmentId, studentUserId, request.Mark, request.Feedback, userId),
+                    cancellationToken);
 
                 return Results.Ok(reviewed);
             })

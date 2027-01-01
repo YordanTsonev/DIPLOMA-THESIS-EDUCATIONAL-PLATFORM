@@ -113,22 +113,25 @@ public sealed class AbsenceTests
         var absence = Record(Today, AbsenceKind.Unexcused);
         var id = absence.Id;
 
-        absence.Excuse("медицинска бележка");
+        absence.Excuse(ExcuseReason.Medical, "медицинска бележка");
 
         absence.Id.ShouldBe(id);
         absence.Kind.ShouldBe(AbsenceKind.Excused);
         absence.Note.ShouldBe("медицинска бележка");
+        absence.ExcusedFor.ShouldBe(ExcuseReason.Medical);
+        absence.ExcusedAt.ShouldNotBeNull();
     }
 
     [Fact]
-    public void Excusing_twice_keeps_the_first_note()
+    public void Excusing_again_corrects_the_reason()
     {
         var absence = Record(Today, AbsenceKind.Unexcused);
-        absence.Excuse("първа бележка");
+        absence.Excuse(ExcuseReason.Medical, "първа бележка");
 
-        absence.Excuse("втора бележка");
+        absence.Excuse(ExcuseReason.Family, "втора бележка");
 
-        absence.Note.ShouldBe("първа бележка");
+        absence.ExcusedFor.ShouldBe(ExcuseReason.Family);
+        absence.Note.ShouldBe("втора бележка");
     }
 
     [Theory]

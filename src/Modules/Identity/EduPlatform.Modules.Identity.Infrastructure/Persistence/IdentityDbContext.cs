@@ -18,6 +18,8 @@ public sealed class IdentityDbContext(DbContextOptions<IdentityDbContext> option
 
     public DbSet<UserSecurityToken> UserTokens => Set<UserSecurityToken>();
 
+    public DbSet<AccessKey> AccessKeys => Set<AccessKey>();
+
     public DbSet<AuditEntry> AuditEntries => Set<AuditEntry>();
 
     protected override string Schema => SchemaName;

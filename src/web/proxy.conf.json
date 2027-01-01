@@ -14,5 +14,10 @@
     "target": "http://localhost:5000",
     "secure": false,
     "changeOrigin": true
+  },
+  "/mcp": {
+    "target": "http://localhost:5000",
+    "secure": false,
+    "changeOrigin": true
   }
 }

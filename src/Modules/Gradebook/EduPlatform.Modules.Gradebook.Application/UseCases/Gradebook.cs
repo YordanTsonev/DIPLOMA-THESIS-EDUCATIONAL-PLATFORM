@@ -24,7 +24,10 @@ public sealed record StudentRowDto(
     decimal? Average,
     int UnexcusedAbsences,
     int ExcusedAbsences,
-    int LateArrivals);
+    int LateArrivals,
+    IReadOnlyList<AbsenceDto> Absences,
+    IReadOnlyList<TermPerformanceDto> Terms,
+    GradeDto? AnnualGrade);
 
 internal sealed class GetClassGradebookHandler(
     IGradebookReadStore store,
@@ -57,6 +60,8 @@ internal sealed class GetClassGradebookHandler(
             .ListAbsencesAsync(query.TeachingAssignmentId, cancellationToken)
             .ConfigureAwait(false);
 
+        var year = await school.FindCurrentAcademicYearAsync(cancellationToken).ConfigureAwait(false);
+
         var rows = students.Select(student =>
         {
             var own = grades.Where(grade => grade.StudentUserId == student.StudentUserId).ToList();
@@ -69,7 +74,10 @@ internal sealed class GetClassGradebookHandler(
                 Average(own),
                 missed.Count(item => item.Kind == nameof(AbsenceKind.Unexcused)),
                 missed.Count(item => item.Kind == nameof(AbsenceKind.Excused)),
-                missed.Count(item => item.Kind == nameof(AbsenceKind.Late)));
+                missed.Count(item => item.Kind == nameof(AbsenceKind.Late)),
+                [.. missed.OrderByDescending(item => item.Date).ThenBy(item => item.Period)],
+                GetStudentReportHandler.BuildTerms(own, year),
+                own.LastOrDefault(grade => grade.Kind == nameof(GradeKind.Annual)));
         }).ToList();
 
         return new ClassGradebookDto(
@@ -116,6 +124,8 @@ internal sealed class GetStudentReportHandler(
             .ListAbsencesForStudentAsync(query.StudentUserId, cancellationToken)
             .ConfigureAwait(false);
 
+        var year = await school.FindCurrentAcademicYearAsync(cancellationToken).ConfigureAwait(false);
+
         var subjects = assignments.Select(assignment =>
         {
             var own = grades.Where(grade => grade.TeachingAssignmentId == assignment.Id).ToList();
@@ -128,7 +138,10 @@ internal sealed class GetStudentReportHandler(
                 GetClassGradebookHandler.Average(own),
                 missed.Count(item => item.Kind == nameof(AbsenceKind.Unexcused)),
                 missed.Count(item => item.Kind == nameof(AbsenceKind.Excused)),
-                missed.Count(item => item.Kind == nameof(AbsenceKind.Late)));
+                missed.Count(item => item.Kind == nameof(AbsenceKind.Late)),
+                [.. missed.OrderByDescending(item => item.Date).ThenBy(item => item.Period)],
+                BuildTerms(own, year),
+                own.LastOrDefault(grade => grade.Kind == nameof(GradeKind.Annual)));
         }).ToList();
 
         var withGrades = subjects.Where(subject => subject.Average is not null).ToList();
@@ -140,6 +153,54 @@ internal sealed class GetStudentReportHandler(
         var name = grades.Select(grade => grade.StudentName).FirstOrDefault() ?? string.Empty;
 
         return new StudentReportDto(query.StudentUserId, name, subjects, overall);
+    }
+
+    internal static IReadOnlyList<TermPerformanceDto> BuildTerms(
+        IReadOnlyList<GradeDto> grades,
+        AcademicYearDto? year)
+    {
+        var terms = new List<TermPerformanceDto>(2);
+
+        for (var number = 1; number <= 2; number++)
+        {
+            var inTerm = grades.Where(grade => TermOf(grade, year) == number).ToList();
+            var current = inTerm.Where(grade => grade.Kind == nameof(GradeKind.Current)).ToList();
+
+            terms.Add(new TermPerformanceDto(
+                number,
+                current,
+                inTerm.LastOrDefault(grade => grade.Kind == nameof(GradeKind.Term)),
+                GetClassGradebookHandler.Average(current)));
+        }
+
+        return terms;
+    }
+
+    internal static int? TermOf(GradeDto grade, AcademicYearDto? year)
+    {
+        if (grade.TermNumber is { } stored)
+        {
+            return stored;
+        }
+
+        if (year is null || year.FirstTermEndsOn is not { } firstEnds || year.SecondTermStartsOn is not { } secondStarts)
+        {
+            return null;
+        }
+
+        var day = DateOnly.FromDateTime(grade.GivenAt.UtcDateTime);
+
+        if (day < year.StartsOn || day > year.EndsOn)
+        {
+            return null;
+        }
+
+        if (day <= firstEnds)
+        {
+            return 1;
+        }
+
+        return day >= secondStarts ? 2 : null;
     }
 
     private static async Task EnsureMaySeeAsync(
@@ -209,6 +270,10 @@ internal sealed class GiveGradeHandler(
         await EnsureEnrolledAsync(school, command.TeachingAssignmentId, command.StudentUserId, cancellationToken)
             .ConfigureAwait(false);
 
+        var term = await school
+            .ResolveTermAsync(DateOnly.FromDateTime(DateTime.UtcNow), cancellationToken)
+            .ConfigureAwait(false);
+
         var grade = Grade.Give(
             command.StudentUserId,
             command.TeachingAssignmentId,
@@ -216,7 +281,8 @@ internal sealed class GiveGradeHandler(
             command.Kind,
             command.Reason,
             command.TeacherUserId,
-            command.Comment);
+            command.Comment,
+            command.Kind == GradeKind.Annual ? null : term);
 
         repository.AddGrade(grade);
 
@@ -352,6 +418,21 @@ internal sealed class RecordAbsenceHandler(
             .EnsureEnrolledAsync(school, command.TeachingAssignmentId, command.StudentUserId, cancellationToken)
             .ConfigureAwait(false);
 
+        var periods = await school
+            .ListPeriodsOfAssignmentAsync(command.TeachingAssignmentId, command.Date.DayOfWeek, cancellationToken)
+            .ConfigureAwait(false);
+
+        if (periods.Count == 0)
+        {
+            throw new DomainException("You have no lesson in this subject on that day.");
+        }
+
+        if (!periods.Contains(command.Period))
+        {
+            throw new DomainException(
+                $"On that day your lesson is period {string.Join(", ", periods)}, not {command.Period}.");
+        }
+
         if (await repository.AbsenceExistsAsync(
                 command.StudentUserId, command.TeachingAssignmentId, command.Date, command.Period, cancellationToken)
             .ConfigureAwait(false))
@@ -441,8 +522,22 @@ internal sealed class ListHomeroomAbsencesHandler(
     }
 }
 
-public sealed record ExcuseAbsenceCommand(Guid AbsenceId, string? Note, Guid UserId, string Role)
-    : ICommand<AbsenceDto>;
+public sealed record ExcuseAbsenceCommand(
+    Guid AbsenceId,
+    ExcuseReason Reason,
+    string? Note,
+    Guid UserId,
+    string Role) : ICommand<AbsenceDto>;
+
+internal sealed class ExcuseAbsenceValidator : AbstractValidator<ExcuseAbsenceCommand>
+{
+    public ExcuseAbsenceValidator()
+    {
+        RuleFor(command => command.AbsenceId).NotEmpty();
+        RuleFor(command => command.Reason).IsInEnum();
+        RuleFor(command => command.Note).MaximumLength(Absence.MaxNoteLength);
+    }
+}
 
 internal sealed class ExcuseAbsenceHandler(
     IGradebookRepository repository,
@@ -476,7 +571,7 @@ internal sealed class ExcuseAbsenceHandler(
 
         var wasExcused = absence.Kind == AbsenceKind.Excused;
 
-        absence.Excuse(command.Note);
+        absence.Excuse(command.Reason, command.Note);
 
         if (!wasExcused)
         {
@@ -490,7 +585,7 @@ internal sealed class ExcuseAbsenceHandler(
                 absence.StudentUserId,
                 "Absence",
                 $"Извинено отсъствие по {subject?.SubjectName}",
-                absence.Note is null ? when : $"{when} · {absence.Note}",
+                $"{when} · {ExcuseLabel(command.Reason)}",
                 "/student/grades");
         }
 
@@ -499,4 +594,11 @@ internal sealed class ExcuseAbsenceHandler(
         return await store.FindAbsenceAsync(absence.Id, cancellationToken).ConfigureAwait(false)
             ?? throw new DomainException("The absence could not be read back.");
     }
+
+    internal static string ExcuseLabel(ExcuseReason reason) => reason switch
+    {
+        ExcuseReason.Medical => "медицински причини",
+        ExcuseReason.Family => "семейни причини",
+        _ => "други причини",
+    };
 }

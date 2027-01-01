@@ -10,12 +10,19 @@ export interface Submission {
   readonly text: string;
   readonly submittedAt: string;
   readonly isLate: boolean;
+  readonly origin: 'Student' | 'Exam' | 'Teacher';
   readonly mark: number | null;
   readonly feedback: string | null;
   readonly reviewedAt: string | null;
   readonly gradeId: string | null;
   readonly fileName: string | null;
   readonly sizeBytes: number | null;
+}
+
+export interface HomeworkRosterRow {
+  readonly studentUserId: string;
+  readonly studentName: string;
+  readonly submission: Submission | null;
 }
 
 export interface HomeworkAssignment {
@@ -74,9 +81,9 @@ export class HomeworkService {
     return firstValueFrom(this.http.get<StudentAssignment[]>('/api/v1/homework/me'));
   }
 
-  submissions(assignmentId: string): Promise<Submission[]> {
+  submissions(assignmentId: string): Promise<HomeworkRosterRow[]> {
     return firstValueFrom(
-      this.http.get<Submission[]>(`/api/v1/homework/${assignmentId}/submissions`),
+      this.http.get<HomeworkRosterRow[]>(`/api/v1/homework/${assignmentId}/submissions`),
     );
   }
 
@@ -113,6 +120,12 @@ export class HomeworkService {
     return firstValueFrom(this.http.delete<void>(`/api/v1/homework/${assignmentId}`));
   }
 
+  withdraw(assignmentId: string): Promise<void> {
+    return firstValueFrom(
+      this.http.delete<void>(`/api/v1/homework/${assignmentId}/submissions/me`),
+    );
+  }
+
   submit(assignmentId: string, text: string, file: File | null): Promise<Submission> {
     const form = new FormData();
     form.append('text', text);
@@ -145,12 +158,17 @@ export class HomeworkService {
     URL.revokeObjectURL(href);
   }
 
-  review(submissionId: string, mark: number | null, feedback: string | null): Promise<Submission> {
+  review(
+    assignmentId: string,
+    studentUserId: string,
+    mark: number | null,
+    feedback: string | null,
+  ): Promise<Submission> {
     return firstValueFrom(
-      this.http.put<Submission>(`/api/v1/homework/submissions/${submissionId}/review`, {
-        mark,
-        feedback,
-      }),
+      this.http.put<Submission>(
+        `/api/v1/homework/assignments/${assignmentId}/students/${studentUserId}/review`,
+        { mark, feedback },
+      ),
     );
   }
 }

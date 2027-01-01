@@ -9,6 +9,13 @@ public enum AbsenceKind
     Late = 3,
 }
 
+public enum ExcuseReason
+{
+    Medical = 1,
+    Family = 2,
+    Other = 3,
+}
+
 public sealed class Absence : AggregateRoot
 {
     public const int MaxNoteLength = 300;
@@ -47,6 +54,10 @@ public sealed class Absence : AggregateRoot
     public AbsenceKind Kind { get; private set; }
 
     public string? Note { get; private set; }
+
+    public ExcuseReason? ExcusedFor { get; private set; }
+
+    public DateTimeOffset? ExcusedAt { get; private set; }
 
     public Guid TeacherUserId { get; private set; }
 
@@ -107,14 +118,16 @@ public sealed class Absence : AggregateRoot
         return absence;
     }
 
-    public void Excuse(string? note)
+    public void Excuse(ExcuseReason reason, string? note)
     {
-        if (Kind == AbsenceKind.Excused)
+        if (!Enum.IsDefined(reason))
         {
-            return;
+            throw new DomainException("An excused absence needs a reason.");
         }
 
         Kind = AbsenceKind.Excused;
+        ExcusedFor = reason;
+        ExcusedAt = DateTimeOffset.UtcNow;
         Note = NormaliseNote(note) ?? Note;
     }
 

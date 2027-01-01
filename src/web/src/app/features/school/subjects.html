@@ -1,53 +1,64 @@
-<section class="ep-card">
-  <h1>Предмети</h1>
+<header class="ep-head">
+  <div>
+    <h1 class="ep-page-title">Предмети</h1>
+    <p class="ep-muted subtitle">Учебните предмети, по които се води преподаване.</p>
+  </div>
 
-  @if (error(); as message) {
-    <p class="ep-alert is-error" role="alert">{{ message }}</p>
+  @if (!loading() && subjects().length > 0) {
+    <p class="ep-chip">{{ activeCount() }} активни от {{ subjects().length }}</p>
   }
-  @if (notice(); as message) {
-    <p class="ep-alert is-success" role="status">{{ message }}</p>
-  }
+</header>
 
+@if (error(); as message) {
+  <p class="ep-flash is-error" role="alert">{{ message }}</p>
+}
+@if (notice(); as message) {
+  <p class="ep-flash is-success" role="status">{{ message }}</p>
+}
+
+<section class="ep-card list">
   @if (loading()) {
-    <p class="ep-muted">Зареждане…</p>
+    <p class="ep-muted empty">Зареждане…</p>
   } @else if (subjects().length === 0) {
-    <p class="ep-muted">Още няма въведени предмети.</p>
+    <p class="ep-muted empty">Още няма въведени предмети. Добавете първия отдолу.</p>
   } @else {
-    <table>
-      <thead>
-        <tr>
-          <th scope="col">Код</th>
-          <th scope="col">Наименование</th>
-          <th scope="col">Състояние</th>
-          <th scope="col"></th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (subject of subjects(); track subject.id) {
-          <tr [class.is-inactive]="!subject.isActive">
-            <td><span class="code">{{ subject.code }}</span></td>
-            <td>{{ subject.name }}</td>
-            <td>
-              @if (subject.isActive) {
-                <span class="badge is-ok">активен</span>
-              } @else {
-                <span class="badge">спрян</span>
-              }
-            </td>
-            <td>
-              <button class="ep-button ep-button-secondary" type="button" (click)="toggle(subject)">
-                {{ subject.isActive ? 'Спиране' : 'Връщане' }}
-              </button>
-            </td>
+    <div class="ep-scroll">
+      <table class="ep-table">
+        <thead>
+          <tr>
+            <th scope="col">Код</th>
+            <th scope="col">Наименование</th>
+            <th scope="col">Състояние</th>
+            <th scope="col"></th>
           </tr>
-        }
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          @for (subject of subjects(); track subject.id) {
+            <tr [class.is-inactive]="!subject.isActive">
+              <td><span class="code">{{ subject.code }}</span></td>
+              <td class="name">{{ subject.name }}</td>
+              <td>
+                @if (subject.isActive) {
+                  <span class="ep-chip is-ok is-small">активен</span>
+                } @else {
+                  <span class="ep-chip is-small">спрян</span>
+                }
+              </td>
+              <td class="actions">
+                <button class="ep-button ep-button-secondary" type="button" (click)="toggle(subject)">
+                  {{ subject.isActive ? 'Спиране' : 'Връщане' }}
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
   }
 </section>
 
 <section class="ep-card">
-  <h2>Нов предмет</h2>
+  <p class="ep-eyebrow">Нов предмет</p>
   <form class="create-row" [formGroup]="createForm" (ngSubmit)="create()" novalidate>
     <div class="ep-field grow">
       <label for="name">Наименование</label>

@@ -1,13 +1,14 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { LogoComponent } from '../../shared/logo';
 import { AuthService } from '../../core/auth/auth.service';
 import { describeError } from '../../core/auth/problem-details';
 
 @Component({
   selector: 'app-login',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, LogoComponent],
   styleUrl: './auth-shell.scss',
   templateUrl: './login.html',
 })

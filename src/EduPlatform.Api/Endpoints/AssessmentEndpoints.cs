@@ -139,13 +139,34 @@ internal static class AssessmentEndpoints
                         request.Title,
                         request.Description,
                         request.DurationMinutes,
-                        userId),
+                        userId,
+                        request.ShuffleQuestions,
+                        request.ShuffleOptions),
                     cancellationToken);
 
                 return Results.Created($"/api/v1/exams/{created.Id}", created);
             })
             .WithName("CreateExam")
             .Produces<ExamDto>(StatusCodes.Status201Created);
+
+        group.MapPut("/{id:guid}/variants", async (
+                Guid id,
+                SetExamVariantsRequest request,
+                ICurrentUser currentUser,
+                IDispatcher dispatcher,
+                CancellationToken cancellationToken) =>
+            {
+                if (currentUser.UserId is not { } userId)
+                {
+                    return Results.Unauthorized();
+                }
+
+                return Results.Ok(await dispatcher.SendAsync(
+                    new SetExamVariantsCommand(id, request.ShuffleQuestions, request.ShuffleOptions, userId),
+                    cancellationToken));
+            })
+            .WithName("SetExamVariants")
+            .Produces<ExamDto>();
 
         group.MapPost("/{id:guid}/items", async (
                 Guid id,
@@ -258,7 +279,7 @@ internal static class AssessmentEndpoints
                 return Results.Ok(await dispatcher.QueryAsync(new ListAttemptsQuery(id, userId), cancellationToken));
             })
             .WithName("ListExamAttempts")
-            .Produces<IReadOnlyList<AttemptDto>>();
+            .Produces<IReadOnlyList<ExamRosterRowDto>>();
     }
 
     private static void MapAttempts(IEndpointRouteBuilder endpoints)
@@ -371,6 +392,25 @@ internal static class AssessmentEndpoints
             .WithName("ReviewAttemptAnswer")
             .Produces<AttemptDto>();
 
+        group.MapPut("/{id:guid}/comment", async (
+                Guid id,
+                CommentAttemptRequest request,
+                ICurrentUser currentUser,
+                IDispatcher dispatcher,
+                CancellationToken cancellationToken) =>
+            {
+                if (currentUser.UserId is not { } userId)
+                {
+                    return Results.Unauthorized();
+                }
+
+                return Results.Ok(await dispatcher.SendAsync(
+                    new CommentAttemptCommand(id, request.Feedback, userId), cancellationToken));
+            })
+            .RequireAuthorization(AuthorizationPolicies.TeacherOrAdmin)
+            .WithName("CommentAttempt")
+            .Produces<AttemptDto>();
+
         group.MapPut("/{id:guid}/release", async (
                 Guid id,
                 ReleaseAttemptRequest request,
@@ -389,6 +429,26 @@ internal static class AssessmentEndpoints
             .RequireAuthorization(AuthorizationPolicies.TeacherOrAdmin)
             .WithName("ReleaseAttempt")
             .Produces<AttemptDto>();
+
+        group.MapPut("/exams/{examId:guid}/students/{studentUserId:guid}/grade", async (
+                Guid examId,
+                Guid studentUserId,
+                GradeAbsenteeRequest request,
+                ICurrentUser currentUser,
+                IDispatcher dispatcher,
+                CancellationToken cancellationToken) =>
+            {
+                if (currentUser.UserId is not { } userId)
+                {
+                    return Results.Unauthorized();
+                }
+
+                return Results.Ok(await dispatcher.SendAsync(
+                    new GradeAbsenteeCommand(examId, studentUserId, request.Mark, userId), cancellationToken));
+            })
+            .RequireAuthorization(AuthorizationPolicies.TeacherOrAdmin)
+            .WithName("GradeAbsentee")
+            .Produces<AttemptDto>();
     }
 }
 
@@ -403,7 +463,11 @@ internal sealed record CreateExamRequest(
     Guid TeachingAssignmentId,
     string Title,
     string? Description,
-    int DurationMinutes);
+    int DurationMinutes,
+    bool ShuffleQuestions = false,
+    bool ShuffleOptions = false);
+
+internal sealed record SetExamVariantsRequest(bool ShuffleQuestions, bool ShuffleOptions);
 
 internal sealed record AddExamItemRequest(Guid QuestionId, int Points);
 
@@ -421,3 +485,7 @@ internal sealed record SaveAnswersRequest(IReadOnlyList<AnswerInput>? Answers);
 internal sealed record ReviewAnswerRequest(Guid QuestionId, int Points, string? Feedback);
 
 internal sealed record ReleaseAttemptRequest(decimal? Mark);
+
+internal sealed record GradeAbsenteeRequest(decimal Mark);
+
+internal sealed record CommentAttemptRequest(string? Feedback);

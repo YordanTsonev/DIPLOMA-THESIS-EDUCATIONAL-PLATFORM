@@ -4,6 +4,8 @@ export interface AcademicYear {
   readonly startsOn: string;
   readonly endsOn: string;
   readonly isCurrent: boolean;
+  readonly firstTermEndsOn: string | null;
+  readonly secondTermStartsOn: string | null;
 }
 
 export interface SubjectItem {
@@ -68,6 +70,13 @@ export const WEEKDAYS: ReadonlyArray<{ value: string; label: string }> = [
 ];
 
 export const PERIODS: readonly number[] = [1, 2, 3, 4, 5, 6, 7, 8];
+
+export interface CalendarNote {
+  id: string;
+  date: string;
+  text: string;
+  updatedAt: string;
+}
 
 export interface CalendarEvent {
   readonly id: string;

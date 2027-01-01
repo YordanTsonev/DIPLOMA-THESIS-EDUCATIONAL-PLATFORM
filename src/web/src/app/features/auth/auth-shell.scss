@@ -18,11 +18,10 @@
 }
 
 .brand-name {
-  margin: 0 0 2px;
-  font-family: var(--ep-serif);
-  font-size: 1.75rem;
-  font-weight: 600;
+  display: inline-block;
+  margin: 0 0 4px;
   color: var(--ep-ink);
+  font-size: 1.375rem;
 }
 
 .brand-tag {

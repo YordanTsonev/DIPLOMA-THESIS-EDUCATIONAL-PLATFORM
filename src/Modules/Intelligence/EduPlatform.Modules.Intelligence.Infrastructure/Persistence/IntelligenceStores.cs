@@ -35,6 +35,74 @@ internal sealed class IntelligenceRepository(IntelligenceDbContext dbContext) : 
             .ToListAsync(cancellationToken)
             .ConfigureAwait(false);
 
+    public async Task<IReadOnlyList<Guid>> ListKnownMaterialIdsAsync(
+        CancellationToken cancellationToken = default)
+    {
+        var chunked = await dbContext.MaterialChunks
+            .AsNoTracking()
+            .Select(chunk => chunk.MaterialId)
+            .Distinct()
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+
+        var summarised = await dbContext.MaterialSummaries
+            .AsNoTracking()
+            .Select(summary => summary.MaterialId)
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+
+        var tracked = await dbContext.MaterialIndexStates
+            .AsNoTracking()
+            .Select(state => state.MaterialId)
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+
+        return [.. chunked.Union(summarised).Union(tracked)];
+    }
+
+    public async Task<IReadOnlyList<MaterialIndexState>> ListStatesAsync(
+        CancellationToken cancellationToken = default) =>
+        await dbContext.MaterialIndexStates
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+
+    public Task<MaterialIndexState?> FindStateAsync(
+        Guid materialId,
+        CancellationToken cancellationToken = default) =>
+        dbContext.MaterialIndexStates
+            .FirstOrDefaultAsync(state => state.MaterialId == materialId, cancellationToken);
+
+    public void AddState(MaterialIndexState state) => dbContext.MaterialIndexStates.Add(state);
+
+    public Task<AiUsage?> FindUsageAsync(
+        Guid userId,
+        DateOnly day,
+        CancellationToken cancellationToken = default) =>
+        dbContext.AiUsage
+            .FirstOrDefaultAsync(usage => usage.UserId == userId && usage.Day == day, cancellationToken);
+
+    public void AddUsage(AiUsage usage) => dbContext.AiUsage.Add(usage);
+
+    public async Task RemoveAllForMaterialAsync(
+        Guid materialId,
+        CancellationToken cancellationToken = default)
+    {
+        await dbContext.MaterialChunks
+            .Where(chunk => chunk.MaterialId == materialId)
+            .ExecuteDeleteAsync(cancellationToken)
+            .ConfigureAwait(false);
+
+        await dbContext.MaterialSummaries
+            .Where(summary => summary.MaterialId == materialId)
+            .ExecuteDeleteAsync(cancellationToken)
+            .ConfigureAwait(false);
+
+        await dbContext.MaterialIndexStates
+            .Where(state => state.MaterialId == materialId)
+            .ExecuteDeleteAsync(cancellationToken)
+            .ConfigureAwait(false);
+    }
+
     public Task<MaterialSummary?> FindSummaryAsync(
         Guid materialId,
         CancellationToken cancellationToken = default) =>

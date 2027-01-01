@@ -1,16 +1,25 @@
-import { DecimalPipe } from '@angular/common';
+import { DatePipe, DecimalPipe } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import { AbsenceListComponent } from '../../shared/absence-list';
+import { GradeMarkComponent } from '../../shared/grade-mark';
+import { GradeNoteComponent } from '../../shared/grade-note';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { describeError } from '../../core/auth/problem-details';
-import { GRADE_REASON_LABELS, StudentReport } from '../../core/gradebook/gradebook.service';
+import {
+  GRADE_REASON_LABELS,
+  Grade,
+  StudentReport,
+  SubjectPerformance,
+} from '../../core/gradebook/gradebook.service';
 import { StudentAssignment } from '../../core/homework/homework.service';
 import { Child, GuardiansService } from '../../core/school/guardians.service';
 
 @Component({
   selector: 'app-my-children',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DecimalPipe],
+  imports: [AbsenceListComponent, GradeMarkComponent, GradeNoteComponent, RouterLink, DatePipe, DecimalPipe],
   styleUrl: './my-children.scss',
   templateUrl: './my-children.html',
 })
@@ -23,6 +32,7 @@ export class MyChildrenComponent implements OnInit {
   protected readonly children = signal<readonly Child[]>([]);
   protected readonly selected = signal<Child | null>(null);
   protected readonly report = signal<StudentReport | null>(null);
+  protected readonly picked = signal<Grade | null>(null);
   protected readonly homework = signal<readonly StudentAssignment[]>([]);
   protected readonly loading = signal(false);
   protected readonly error = signal<string | null>(null);
@@ -68,6 +78,31 @@ export class MyChildrenComponent implements OnInit {
     } finally {
       this.loading.set(false);
     }
+  }
+
+  protected show(grade: Grade, event: MouseEvent): void {
+    event.stopPropagation();
+    this.picked.set(this.picked()?.id === grade.id ? null : grade);
+  }
+
+  protected readonly openAbsences = signal<string | null>(null);
+
+  protected toggleAbsences(subject: SubjectPerformance): void {
+    const id = subject.teachingAssignmentId;
+    this.openAbsences.set(this.openAbsences() === id ? null : id);
+  }
+
+  protected pickedIn(grades: readonly Grade[]): Grade | null {
+    const grade = this.picked();
+    return grade !== null && grades.some((item) => item.id === grade.id) ? grade : null;
+  }
+
+  protected band(value: number): string {
+    if (value >= 4.5) {
+      return 'pass';
+    }
+
+    return value >= 3 ? 'mid' : 'low';
   }
 
   protected status(item: StudentAssignment): string {

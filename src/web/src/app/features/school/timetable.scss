@@ -1,6 +1,15 @@
-h1 {
-  margin: 0 0 20px;
-  font-size: 1.5rem;
+.subtitle {
+  margin: 0;
+}
+
+.board {
+  padding: 18px;
+}
+
+.empty {
+  margin: 0;
+  padding: 24px 4px;
+  text-align: center;
 }
 
 .grid-scroll {
@@ -9,9 +18,9 @@ h1 {
 
 .grid {
   display: grid;
-  grid-template-columns: 92px repeat(var(--columns), minmax(140px, 1fr));
+  grid-template-columns: 90px repeat(var(--columns), minmax(112px, 1fr));
   gap: 6px;
-  min-width: 720px;
+  min-width: 660px;
 }
 
 .corner {
@@ -19,13 +28,19 @@ h1 {
 }
 
 .head {
-  font-size: 0.8125rem;
-  font-weight: 700;
+  font-size: 0.75rem;
+  font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.05em;
   color: var(--ep-muted);
-  padding: 8px 10px;
+  padding: 8px 10px 10px;
   text-align: center;
+  border-bottom: 2px solid transparent;
+}
+
+.head.is-today {
+  color: var(--ep-brass-text);
+  border-bottom-color: var(--ep-brass);
 }
 
 .period {
@@ -33,36 +48,43 @@ h1 {
   flex-direction: column;
   justify-content: center;
   align-items: flex-end;
-  padding: 10px;
+  padding: 10px 8px 10px 0;
   gap: 2px;
 }
 
 .period-no {
+  font-family: var(--ep-serif);
   font-weight: 700;
-  font-size: 1rem;
+  font-size: 1.0625rem;
 }
 
 .period-time {
-  font-size: 0.75rem;
+  font-size: 0.6875rem;
   color: var(--ep-muted);
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 .cell {
   min-height: 62px;
   border: 1px solid var(--ep-line);
-  border-radius: 8px;
+  border-radius: var(--ep-radius-control);
   padding: 6px;
   display: grid;
   gap: 4px;
   align-content: start;
 }
 
+.cell.is-today {
+  background: var(--ep-surface-alt);
+  border-color: var(--ep-line-strong);
+}
+
 .lesson {
   display: grid;
   gap: 2px;
-  padding: 6px 8px;
-  border-radius: 6px;
+  padding: 7px 9px;
+  border-radius: 7px;
   background: var(--ep-accent);
   color: var(--ep-accent-ink);
 }

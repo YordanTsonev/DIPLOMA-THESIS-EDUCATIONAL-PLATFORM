@@ -1,9 +1,10 @@
-import { DatePipe, DecimalPipe } from '@angular/common';
+import { DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import { GradeMarkComponent } from '../../shared/grade-mark';
+import { GradeNoteComponent } from '../../shared/grade-note';
+import { Router } from '@angular/router';
 import { describeError } from '../../core/auth/problem-details';
 import {
-  GRADE_KIND_LABELS,
-  GRADE_REASON_LABELS,
   Grade,
   GradebookService,
   StudentReport,
@@ -13,20 +14,18 @@ import {
 @Component({
   selector: 'app-my-grades',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DatePipe, DecimalPipe],
+  imports: [GradeMarkComponent, GradeNoteComponent, DecimalPipe],
   styleUrl: './my-grades.scss',
   templateUrl: './my-grades.html',
 })
 export class MyGradesComponent implements OnInit {
   private readonly gradebook = inject(GradebookService);
-
-  protected readonly reasonLabels = GRADE_REASON_LABELS;
-  protected readonly kindLabels = GRADE_KIND_LABELS;
+  private readonly router = inject(Router);
 
   protected readonly report = signal<StudentReport | null>(null);
   protected readonly loading = signal(false);
   protected readonly error = signal<string | null>(null);
-  protected readonly selected = signal<SubjectPerformance | null>(null);
+  protected readonly picked = signal<Grade | null>(null);
 
   async ngOnInit(): Promise<void> {
     this.loading.set(true);
@@ -40,13 +39,24 @@ export class MyGradesComponent implements OnInit {
     }
   }
 
-  protected current(grades: readonly Grade[]): readonly Grade[] {
-    return grades.filter((grade) => grade.kind === 'Current');
+  protected show(grade: Grade, event: Event): void {
+    event.stopPropagation();
+    this.picked.set(this.picked()?.id === grade.id ? null : grade);
   }
 
-  protected summary(grades: readonly Grade[], kind: string): Grade | null {
-    const matching = grades.filter((grade) => grade.kind === kind);
-    return matching.at(-1) ?? null;
+  protected pickedIn(subject: SubjectPerformance): Grade | null {
+    const grade = this.picked();
+
+    if (grade === null) {
+      return null;
+    }
+
+    const all = [
+      ...subject.terms.flatMap((term) => [...term.currentGrades, term.termGrade]),
+      subject.annualGrade,
+    ];
+
+    return all.some((item) => item?.id === grade.id) ? grade : null;
   }
 
   protected band(value: number): string {
@@ -57,10 +67,7 @@ export class MyGradesComponent implements OnInit {
     return value >= 3 ? 'mid' : 'low';
   }
 
-  protected select(subject: SubjectPerformance): void {
-    const current = this.selected();
-    this.selected.set(
-      current?.teachingAssignmentId === subject.teachingAssignmentId ? null : subject,
-    );
+  protected async open(subject: SubjectPerformance): Promise<void> {
+    await this.router.navigate(['/student', 'grades', subject.teachingAssignmentId]);
   }
 }

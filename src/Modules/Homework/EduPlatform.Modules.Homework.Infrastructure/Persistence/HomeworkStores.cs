@@ -25,11 +25,19 @@ internal sealed class HomeworkRepository(HomeworkDbContext dbContext) : IHomewor
             submission => submission.AssignmentId == assignmentId && submission.StudentUserId == studentUserId,
             cancellationToken);
 
+    public Task<Assignment?> FindAssignmentByExamAsync(
+        Guid examId,
+        CancellationToken cancellationToken = default) =>
+        dbContext.Assignments.FirstOrDefaultAsync(
+            assignment => assignment.ExamId == examId, cancellationToken);
+
     public void AddAssignment(Assignment assignment) => dbContext.Assignments.Add(assignment);
 
     public void RemoveAssignment(Assignment assignment) => dbContext.Assignments.Remove(assignment);
 
     public void AddSubmission(Submission submission) => dbContext.Submissions.Add(submission);
+
+    public void RemoveSubmission(Submission submission) => dbContext.Submissions.Remove(submission);
 
     public void EnqueueNotification(
         Guid recipientUserId,
@@ -246,6 +254,7 @@ internal sealed class HomeworkReadStore(
             submission.Text,
             submission.SubmittedAt,
             submission.IsLate,
+            submission.Origin.ToString(),
             submission.Mark,
             submission.Feedback,
             submission.ReviewedAt,

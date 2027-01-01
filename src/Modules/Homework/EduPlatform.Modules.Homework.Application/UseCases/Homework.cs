@@ -38,14 +38,14 @@ internal sealed class ListAssignmentsForTeacherHandler(
 }
 
 public sealed record ListSubmissionsQuery(Guid AssignmentId, Guid TeacherUserId)
-    : IQuery<IReadOnlyList<SubmissionDto>>;
+    : IQuery<IReadOnlyList<HomeworkRosterRowDto>>;
 
 internal sealed class ListSubmissionsHandler(
     IHomeworkRepository repository,
     IHomeworkReadStore store,
-    ISchoolDirectory school) : IQueryHandler<ListSubmissionsQuery, IReadOnlyList<SubmissionDto>>
+    ISchoolDirectory school) : IQueryHandler<ListSubmissionsQuery, IReadOnlyList<HomeworkRosterRowDto>>
 {
-    public async Task<IReadOnlyList<SubmissionDto>> HandleAsync(
+    public async Task<IReadOnlyList<HomeworkRosterRowDto>> HandleAsync(
         ListSubmissionsQuery query,
         CancellationToken cancellationToken)
     {
@@ -58,7 +58,28 @@ internal sealed class ListSubmissionsHandler(
         await EnsureTeachesAsync(school, query.TeacherUserId, assignment.TeachingAssignmentId, cancellationToken)
             .ConfigureAwait(false);
 
-        return await store.ListSubmissionsAsync(query.AssignmentId, cancellationToken).ConfigureAwait(false);
+        var submissions = await store
+            .ListSubmissionsAsync(query.AssignmentId, cancellationToken)
+            .ConfigureAwait(false);
+
+        var teaching = await school
+            .FindAssignmentAsync(assignment.TeachingAssignmentId, cancellationToken)
+            .ConfigureAwait(false)
+            ?? throw new DomainException("Teaching assignment not found.");
+
+        var students = await school
+            .ListClassStudentsAsync(teaching.SchoolClassId, cancellationToken)
+            .ConfigureAwait(false);
+
+        var handed = submissions.ToDictionary(item => item.StudentUserId);
+
+        return students
+            .Select(student => new HomeworkRosterRowDto(
+                student.StudentUserId,
+                student.FullName,
+                handed.GetValueOrDefault(student.StudentUserId)))
+            .OrderBy(row => row.StudentName, StringComparer.CurrentCulture)
+            .ToList();
     }
 
     internal static async Task EnsureTeachesAsync(
@@ -394,8 +415,64 @@ internal sealed class SubmitHomeworkHandler(
     }
 }
 
+public sealed record WithdrawSubmissionCommand(Guid AssignmentId, Guid StudentUserId) : ICommand;
+
+internal sealed class WithdrawSubmissionValidator : AbstractValidator<WithdrawSubmissionCommand>
+{
+    public WithdrawSubmissionValidator()
+    {
+        RuleFor(command => command.AssignmentId).NotEmpty();
+        RuleFor(command => command.StudentUserId).NotEmpty();
+    }
+}
+
+internal sealed class WithdrawSubmissionHandler(
+    IHomeworkRepository repository,
+    IFileStorage storage,
+    ILogger<WithdrawSubmissionHandler> logger) : CommandHandler<WithdrawSubmissionCommand>
+{
+    protected override async Task HandleCoreAsync(
+        WithdrawSubmissionCommand command,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(command);
+
+        var assignment = await repository.FindAssignmentAsync(command.AssignmentId, cancellationToken)
+            .ConfigureAwait(false)
+            ?? throw new DomainException("Homework assignment not found.");
+
+        var submission = await repository
+            .FindSubmissionOfStudentAsync(command.AssignmentId, command.StudentUserId, cancellationToken)
+            .ConfigureAwait(false)
+            ?? throw new DomainException("You have not handed in this homework.");
+
+        if (submission.Origin != SubmissionOrigin.Student)
+        {
+            throw new DomainException("This homework was handed in by its test.");
+        }
+
+        if (submission.IsReviewed)
+        {
+            throw new DomainException("The teacher has already checked this homework.");
+        }
+
+        if (DateOnly.FromDateTime(DateTime.UtcNow) > assignment.DueOn)
+        {
+            throw new DomainException("The deadline has passed.");
+        }
+
+        var stored = submission.DetachFile();
+
+        repository.RemoveSubmission(submission);
+        await repository.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+
+        await OrphanFiles.DiscardAsync(storage, logger, stored, cancellationToken).ConfigureAwait(false);
+    }
+}
+
 public sealed record ReviewSubmissionCommand(
-    Guid SubmissionId,
+    Guid AssignmentId,
+    Guid StudentUserId,
     decimal? Mark,
     string? Feedback,
     Guid TeacherUserId) : ICommand<SubmissionDto>;
@@ -404,7 +481,8 @@ internal sealed class ReviewSubmissionValidator : AbstractValidator<ReviewSubmis
 {
     public ReviewSubmissionValidator()
     {
-        RuleFor(command => command.SubmissionId).NotEmpty();
+        RuleFor(command => command.AssignmentId).NotEmpty();
+        RuleFor(command => command.StudentUserId).NotEmpty();
         RuleFor(command => command.Feedback).MaximumLength(Submission.MaxFeedbackLength);
         RuleFor(command => command.Mark)
             .InclusiveBetween(Submission.MinMark, Submission.MaxMark)
@@ -424,11 +502,7 @@ internal sealed class ReviewSubmissionHandler(
     {
         ArgumentNullException.ThrowIfNull(command);
 
-        var submission = await repository.FindSubmissionAsync(command.SubmissionId, cancellationToken)
-            .ConfigureAwait(false)
-            ?? throw new DomainException("Submission not found.");
-
-        var assignment = await repository.FindAssignmentAsync(submission.AssignmentId, cancellationToken)
+        var assignment = await repository.FindAssignmentAsync(command.AssignmentId, cancellationToken)
             .ConfigureAwait(false)
             ?? throw new DomainException("Homework assignment not found.");
 
@@ -439,6 +513,16 @@ internal sealed class ReviewSubmissionHandler(
         if (assignment.IsExam)
         {
             throw new DomainException("This homework is graded by its test.");
+        }
+
+        var submission = await repository
+            .FindSubmissionOfStudentAsync(command.AssignmentId, command.StudentUserId, cancellationToken)
+            .ConfigureAwait(false);
+
+        if (submission is null)
+        {
+            submission = Submission.Missing(command.AssignmentId, command.StudentUserId);
+            repository.AddSubmission(submission);
         }
 
         submission.Review(command.Mark, command.Feedback, command.TeacherUserId, assignment.IsGraded);
@@ -461,6 +545,21 @@ internal sealed class ReviewSubmissionHandler(
             submission.AttachGrade(grade.Id);
         }
 
+        var lesson = await school
+            .FindAssignmentAsync(assignment.TeachingAssignmentId, cancellationToken)
+            .ConfigureAwait(false);
+
+        repository.EnqueueNotification(
+            submission.StudentUserId,
+            "Homework",
+            command.Mark is null
+                ? $"Коментар по домашното по {lesson?.SubjectName}"
+                : $"Проверено домашно по {lesson?.SubjectName}",
+            command.Mark is { } value
+                ? $"{assignment.Title} · оценка {value:0.##}"
+                : $"{assignment.Title} · {Shorten(submission.Feedback)}",
+            "/student/homework");
+
         await repository.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
 
         if (superseded is { } old)
@@ -470,6 +569,18 @@ internal sealed class ReviewSubmissionHandler(
 
         return await store.FindSubmissionAsync(submission.Id, cancellationToken).ConfigureAwait(false)
             ?? throw new DomainException("The submission could not be read back.");
+    }
+
+    private static string Shorten(string? feedback)
+    {
+        var text = feedback?.Trim();
+
+        if (string.IsNullOrEmpty(text))
+        {
+            return "вижте бележката";
+        }
+
+        return text.Length <= 80 ? text : string.Concat(text.AsSpan(0, 79), "…");
     }
 }
 

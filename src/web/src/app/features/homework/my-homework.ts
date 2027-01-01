@@ -1,3 +1,4 @@
+import { ConfirmButtonComponent } from '../../shared/confirm-button';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -15,7 +16,7 @@ import { HomeworkService, StudentAssignment } from '../../core/homework/homework
 @Component({
   selector: 'app-my-homework',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, DatePipe, DecimalPipe],
+  imports: [ConfirmButtonComponent, ReactiveFormsModule, DatePipe, DecimalPipe],
   styleUrl: './my-homework.scss',
   templateUrl: './my-homework.html',
 })
@@ -39,6 +40,19 @@ export class MyHomeworkComponent implements OnInit {
 
   protected readonly submitForm = this.formBuilder.nonNullable.group({
     text: ['', Validators.maxLength(8000)],
+  });
+
+  protected readonly subjectFilter = signal<string | null>(null);
+
+  protected readonly subjectNames = computed(() =>
+    [...new Set(this.assignments().map((item) => item.subjectName))].sort((a, b) => a.localeCompare(b)),
+  );
+
+  protected readonly visibleAssignments = computed(() => {
+    const subject = this.subjectFilter();
+    return subject === null
+      ? this.assignments()
+      : this.assignments().filter((item) => item.subjectName === subject);
   });
 
   async ngOnInit(): Promise<void> {
@@ -111,6 +125,19 @@ export class MyHomeworkComponent implements OnInit {
     return item.isOverdue ? 'просрочено' : 'предстои';
   }
 
+  protected back(): void {
+    this.selected.set(null);
+  }
+
+  private flash(message: string): void {
+    this.notice.set(message);
+    setTimeout(() => {
+      if (this.notice() === message) {
+        this.notice.set(null);
+      }
+    }, 4000);
+  }
+
   protected open(item: StudentAssignment): void {
     const current = this.selected();
     this.notice.set(null);
@@ -150,6 +177,29 @@ export class MyHomeworkComponent implements OnInit {
     }
   }
 
+  protected async withdraw(item: StudentAssignment): Promise<void> {
+    if (this.busy()) {
+      return;
+    }
+
+    this.busy.set(true);
+    this.error.set(null);
+    this.notice.set(null);
+
+    try {
+      await this.homework.withdraw(item.id);
+      this.chosenFile.set(null);
+      this.submitForm.setValue({ text: '' });
+      this.assignments.set(await this.homework.mine());
+      this.selected.set(this.assignments().find((entry) => entry.id === item.id) ?? null);
+      this.flash('Предаването е отменено.');
+    } catch (error) {
+      this.error.set(describeError(error));
+    } finally {
+      this.busy.set(false);
+    }
+  }
+
   protected async submit(): Promise<void> {
     const item = this.selected();
 
@@ -174,7 +224,7 @@ export class MyHomeworkComponent implements OnInit {
       this.chosenFile.set(null);
       this.assignments.set(await this.homework.mine());
       this.selected.set(this.assignments().find((entry) => entry.id === item.id) ?? null);
-      this.notice.set('Домашното е предадено.');
+      this.flash('Домашното е предадено.');
     } catch (error) {
       this.error.set(describeError(error));
     } finally {

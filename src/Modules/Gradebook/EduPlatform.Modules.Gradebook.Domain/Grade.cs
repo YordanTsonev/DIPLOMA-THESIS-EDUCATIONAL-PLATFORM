@@ -33,7 +33,8 @@ public sealed class Grade : AggregateRoot
         GradeKind kind,
         GradeReason reason,
         string? comment,
-        Guid teacherUserId)
+        Guid teacherUserId,
+        int? termNumber)
         : base(id)
     {
         StudentUserId = studentUserId;
@@ -43,6 +44,7 @@ public sealed class Grade : AggregateRoot
         Reason = reason;
         Comment = comment;
         TeacherUserId = teacherUserId;
+        TermNumber = termNumber;
         GivenAt = DateTimeOffset.UtcNow;
     }
 
@@ -64,6 +66,8 @@ public sealed class Grade : AggregateRoot
 
     public DateTimeOffset GivenAt { get; private set; }
 
+    public int? TermNumber { get; private set; }
+
     public static Grade Give(
         Guid studentUserId,
         Guid teachingAssignmentId,
@@ -71,7 +75,8 @@ public sealed class Grade : AggregateRoot
         GradeKind kind,
         GradeReason reason,
         Guid teacherUserId,
-        string? comment = null)
+        string? comment = null,
+        int? termNumber = null)
     {
         if (studentUserId == Guid.Empty)
         {
@@ -93,6 +98,11 @@ public sealed class Grade : AggregateRoot
             throw new DomainException("Unknown grade kind or reason.");
         }
 
+        if (termNumber is not (null or 1 or 2))
+        {
+            throw new DomainException("A term is either the first or the second.");
+        }
+
         var grade = new Grade(
             Guid.CreateVersion7(),
             studentUserId,
@@ -101,7 +111,8 @@ public sealed class Grade : AggregateRoot
             kind,
             reason,
             NormaliseComment(comment),
-            teacherUserId);
+            teacherUserId,
+            termNumber);
 
         grade.Raise(new GradePublished(grade.Id, studentUserId, teachingAssignmentId, grade.Value));
         return grade;

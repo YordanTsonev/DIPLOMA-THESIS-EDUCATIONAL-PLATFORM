@@ -232,7 +232,8 @@ internal sealed class AssessmentReadStore(
                 attempt?.IsSubmitted ?? false,
                 attempt?.IsReleased == true ? attempt.Score : null,
                 attempt?.IsReleased == true ? attempt.Mark : null,
-                attempt?.IsReleased ?? false));
+                attempt?.IsReleased ?? false,
+                attempt?.Feedback));
         }
 
         return result;
@@ -312,6 +313,8 @@ internal sealed class AssessmentReadStore(
             exam.OpensAt,
             exam.ClosesAt,
             exam.IsPublished,
+            exam.ShuffleQuestions,
+            exam.ShuffleOptions,
             exam.MaxScore,
             exam.Items.Count,
             attempts.Count,
@@ -375,7 +378,9 @@ internal sealed class AssessmentReadStore(
             attempt.SuggestedMark(),
             attempt.IsFullyScored,
             attempt.IsReleased,
+            attempt.IsMissing,
             attempt.GradeId,
+            attempt.Feedback,
             answers);
     }
 
@@ -423,7 +428,8 @@ internal sealed class AssessmentReadStore(
                 attempt.IsReleased ? attempt.Score : null,
                 attempt.MaxScore,
                 attempt.IsReleased ? attempt.Mark : null,
-                attempt.IsReleased);
+                attempt.IsReleased,
+                attempt.IsMissing);
     }
 
     private static ExamSummaryDto Summarise(Exam exam) =>

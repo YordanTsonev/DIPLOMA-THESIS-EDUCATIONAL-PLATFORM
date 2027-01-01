@@ -39,7 +39,10 @@ internal sealed partial class MailKitEmailSender(
 
         try
         {
-            using var client = new SmtpClient();
+            using var client = new SmtpClient
+            {
+                Timeout = (int)TimeSpan.FromSeconds(smtp.TimeoutSeconds).TotalMilliseconds,
+            };
 
             await client.ConnectAsync(
                 smtp.Host,

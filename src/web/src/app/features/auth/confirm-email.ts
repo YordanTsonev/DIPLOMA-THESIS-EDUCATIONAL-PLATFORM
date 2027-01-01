@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject, input, signal } from '@angular/core';
+import { LogoComponent } from '../../shared/logo';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
 import { describeError } from '../../core/auth/problem-details';
@@ -8,7 +9,7 @@ type State = 'working' | 'confirmed' | 'failed';
 @Component({
   selector: 'app-confirm-email',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink],
+  imports: [RouterLink, LogoComponent],
   styleUrl: './auth-shell.scss',
   templateUrl: './confirm-email.html',
 })

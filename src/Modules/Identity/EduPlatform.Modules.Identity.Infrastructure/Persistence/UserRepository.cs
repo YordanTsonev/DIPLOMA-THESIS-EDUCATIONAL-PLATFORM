@@ -14,6 +14,26 @@ namespace EduPlatform.Modules.Identity.Infrastructure.Persistence;
 /// </remarks>
 internal sealed class UserRepository(IdentityDbContext dbContext) : IUserRepository
 {
+    public Task<AccessKey?> FindAccessKeyByHashAsync(
+        string keyHash,
+        CancellationToken cancellationToken = default) =>
+        dbContext.AccessKeys.SingleOrDefaultAsync(key => key.KeyHash == keyHash, cancellationToken);
+
+    public Task<AccessKey?> FindAccessKeyAsync(Guid keyId, CancellationToken cancellationToken = default) =>
+        dbContext.AccessKeys.SingleOrDefaultAsync(key => key.Id == keyId, cancellationToken);
+
+    public async Task<IReadOnlyList<AccessKey>> ListAccessKeysAsync(
+        Guid userId,
+        CancellationToken cancellationToken = default) =>
+        await dbContext.AccessKeys
+            .AsNoTracking()
+            .Where(key => key.UserId == userId)
+            .OrderByDescending(key => key.CreatedAt)
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+
+    public void AddAccessKey(AccessKey key) => dbContext.AccessKeys.Add(key);
+
     public Task<User?> FindByIdAsync(Guid userId, CancellationToken cancellationToken = default) =>
         WithTokens().SingleOrDefaultAsync(user => user.Id == userId, cancellationToken);
 

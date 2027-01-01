@@ -1,7 +1,11 @@
+import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
-import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { filter, map } from 'rxjs';
 import { AuthService } from '../core/auth/auth.service';
 import { UserRole } from '../core/auth/auth.models';
+import { LogoComponent } from '../shared/logo';
 import { Notification, NotificationsService } from '../core/notifications/notifications.service';
 
 interface NavItem {
@@ -19,9 +23,13 @@ interface NavItem {
 @Component({
   selector: 'app-shell',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, DatePipe, LogoComponent],
   styleUrl: './shell.scss',
   templateUrl: './shell.html',
+  host: {
+    '(document:click)': 'closeMenus()',
+    '(document:keydown.escape)': 'closeMenus()',
+  },
 })
 export class ShellComponent implements OnInit {
   private readonly auth = inject(AuthService);
@@ -48,6 +56,38 @@ export class ShellComponent implements OnInit {
   protected readonly secondary = computed(() => this.navigation().slice(TAB_COUNT));
 
   protected readonly moreOpen = signal(false);
+  protected readonly accountOpen = signal(false);
+
+  private readonly url = toSignal(
+    this.router.events.pipe(
+      filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+      map((event) => event.urlAfterRedirects),
+    ),
+    { initialValue: this.router.url },
+  );
+
+  protected readonly home = computed(() => this.navigation()[0]?.route ?? '/');
+
+  protected readonly atHome = computed(() => this.url().split('?')[0] === this.home());
+
+  protected readonly section = computed(() => {
+    const current = this.url().split('?')[0];
+    const match = [...this.navigation()]
+      .filter((item) => current === item.route || current.startsWith(`${item.route}/`))
+      .sort((left, right) => right.route.length - left.route.length)[0];
+
+    if (match !== undefined) {
+      return match.label;
+    }
+
+    if (current.startsWith('/announcements')) {
+      return 'Съобщения';
+    }
+
+    return current.startsWith('/settings') ? 'Настройки' : '';
+  });
+
+  protected readonly today = new Date();
 
   protected readonly initials = computed(() => {
     const name = this.user()?.fullName ?? '';
@@ -59,6 +99,16 @@ export class ShellComponent implements OnInit {
       .map((part) => part[0].toUpperCase())
       .join('');
   });
+
+  protected toggleAccount(event: Event): void {
+    event.stopPropagation();
+    this.accountOpen.set(!this.accountOpen());
+  }
+
+  protected closeMenus(): void {
+    this.accountOpen.set(false);
+    this.panelOpen.set(false);
+  }
 
   protected toggleMore(): void {
     this.moreOpen.set(!this.moreOpen());
@@ -81,9 +131,12 @@ export class ShellComponent implements OnInit {
     }
   }
 
-  protected async togglePanel(): Promise<void> {
+  protected async togglePanel(event: Event): Promise<void> {
+    event.stopPropagation();
+
     const open = !this.panelOpen();
     this.panelOpen.set(open);
+    this.accountOpen.set(false);
 
     if (open) {
       await this.reload();
@@ -142,6 +195,9 @@ const NAVIGATION: Readonly<Record<UserRole, readonly NavItem[]>> = {
     { label: 'Домашни', route: '/student/homework', icon: '✎' },
     { label: 'Тестове', route: '/student/exams', icon: '◷' },
     { label: 'Оценки', route: '/student/grades', icon: '★' },
+    { label: 'Моето място', route: '/student/standing', icon: '◮' },
+    { label: 'Отзиви', route: '/student/remarks', icon: '❝' },
+    { label: 'Съобщения', route: '/announcements', icon: '✉' },
   ],
   [UserRole.Teacher]: [
     { label: 'Начало', route: '/teacher', icon: '◆' },
@@ -153,19 +209,23 @@ const NAVIGATION: Readonly<Record<UserRole, readonly NavItem[]>> = {
     { label: 'Тестове', route: '/teacher/exams', icon: '◷' },
     { label: 'Дневник', route: '/teacher/gradebook', icon: '★' },
     { label: 'Моят клас', route: '/teacher/homeroom', icon: '◍' },
+    { label: 'Съобщения', route: '/announcements', icon: '✉' },
   ],
   [UserRole.Parent]: [
     { label: 'Начало', route: '/parent', icon: '◆' },
     { label: 'Моите деца', route: '/parent/children', icon: '◍' },
     { label: 'Материали', route: '/parent/materials', icon: '▣' },
     { label: 'Календар', route: '/parent/calendar', icon: '▤' },
+    { label: 'Съобщения', route: '/announcements', icon: '✉' },
   ],
   [UserRole.Admin]: [
     { label: 'Начало', route: '/admin', icon: '◆' },
     { label: 'Потребители', route: '/admin/users', icon: '◍' },
     { label: 'Класове', route: '/admin/classes', icon: '▦' },
     { label: 'Предмети', route: '/admin/subjects', icon: '▣' },
+    { label: 'Срокове', route: '/admin/academic-years', icon: '◳' },
     { label: 'Календар', route: '/admin/calendar', icon: '▤' },
     { label: 'Състояние', route: '/admin/system', icon: '◷' },
+    { label: 'Съобщения', route: '/announcements', icon: '✉' },
   ],
 };

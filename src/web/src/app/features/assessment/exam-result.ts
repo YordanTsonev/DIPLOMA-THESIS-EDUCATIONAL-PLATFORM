@@ -43,6 +43,14 @@ export class ExamResultComponent implements OnInit {
     return answer.awardedPoints === answer.points;
   }
 
+  protected band(value: number): string {
+    if (value >= 4.5) {
+      return 'pass';
+    }
+
+    return value >= 3 ? 'mid' : 'low';
+  }
+
   protected isMissed(answer: ReviewedAnswer): boolean {
     return answer.awardedPoints === 0;
   }

@@ -80,6 +80,10 @@ public sealed class Exam : AggregateRoot
 
     public bool IsPublished { get; private set; }
 
+    public bool ShuffleQuestions { get; private set; }
+
+    public bool ShuffleOptions { get; private set; }
+
     public Guid CreatedByUserId { get; private set; }
 
     public DateTimeOffset CreatedAt { get; private set; }
@@ -137,6 +141,14 @@ public sealed class Exam : AggregateRoot
             note is { Length: 0 } ? null : note,
             durationMinutes,
             createdByUserId);
+    }
+
+    public void SetVariants(bool shuffleQuestions, bool shuffleOptions)
+    {
+        RequireDraft();
+
+        ShuffleQuestions = shuffleQuestions;
+        ShuffleOptions = shuffleOptions;
     }
 
     public void AddItem(Guid questionId, int points)

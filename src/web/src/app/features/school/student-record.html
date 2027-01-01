@@ -1,0 +1,142 @@
+<button class="ep-back" type="button" (click)="back()">Назад към класа</button>
+
+@if (report(); as data) {
+  <header class="ep-head">
+    <div>
+      <h1 class="ep-page-title">{{ data.studentName }}</h1>
+      <p class="ep-muted subtitle">Оценки и отсъствия по всички предмети.</p>
+    </div>
+    @if (data.overallAverage !== null) {
+      <p class="overall">
+        <b>{{ data.overallAverage | number: '1.2-2' }}</b>
+        <span class="ep-muted">общ успех</span>
+      </p>
+    }
+  </header>
+}
+
+@if (error(); as message) {
+  <p class="ep-flash is-error" role="alert">{{ message }}</p>
+}
+
+@if (loading()) {
+  <section class="ep-card">
+    <p class="ep-muted empty">Зареждане…</p>
+  </section>
+} @else if (report(); as data) {
+  <section class="ep-card totals">
+    <p class="ep-eyebrow">Отсъствия общо</p>
+    <div class="chips">
+      <span class="ep-chip is-bad">{{ totalAbsences('unexcused') }} неизвинени</span>
+      <span class="ep-chip">{{ totalAbsences('excused') }} извинени</span>
+      <span class="ep-chip is-wait">{{ totalAbsences('late') }} закъснения</span>
+    </div>
+  </section>
+
+  <section class="ep-card flush">
+    @if (data.subjects.length === 0) {
+      <p class="ep-muted empty">Този ученик още няма предмети.</p>
+    } @else {
+      <div class="ep-scroll">
+        <table class="ep-table terms-table">
+          <thead>
+            <tr>
+              <th scope="col" rowspan="2" class="subject-head">Предмет</th>
+              <th scope="colgroup" colspan="2" class="term-head">Първи срок</th>
+              <th scope="colgroup" colspan="2" class="term-head">Втори срок</th>
+              <th scope="col" rowspan="2" class="year-head">Годишна</th>
+              <th scope="col" rowspan="2">Отсъствия</th>
+            </tr>
+            <tr>
+              <th scope="col" class="term-start">Текущи</th>
+              <th scope="col">Срочна</th>
+              <th scope="col" class="term-start">Текущи</th>
+              <th scope="col">Срочна</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (subject of data.subjects; track subject.teachingAssignmentId) {
+              <tr>
+                <td class="name">{{ subject.subjectName }}</td>
+
+                @for (term of subject.terms; track term.number) {
+                  <td class="marks">
+                    @if (term.currentGrades.length === 0) {
+                      <span class="ep-muted">—</span>
+                    } @else {
+                      @for (grade of term.currentGrades; track grade.id) {
+                        <app-grade-mark
+                          [value]="grade.value"
+                          [open]="picked()?.id === grade.id"
+                          (pick)="show(grade, $event)"
+                        />
+                      }
+                    }
+                  </td>
+                  <td class="summary">
+                    @if (term.termGrade; as mark) {
+                      <app-grade-mark
+                        [value]="mark.value"
+                        [open]="picked()?.id === mark.id"
+                        (pick)="show(mark, $event)"
+                      />
+                    } @else {
+                      <span class="ep-muted">—</span>
+                    }
+                  </td>
+                }
+
+                <td class="summary year-head">
+                  @if (subject.annualGrade; as mark) {
+                    <app-grade-mark
+                      [value]="mark.value"
+                      [open]="picked()?.id === mark.id"
+                      (pick)="show(mark, $event)"
+                    />
+                  } @else {
+                    <span class="ep-muted">—</span>
+                  }
+                </td>
+
+                <td>
+                  @if (subject.absences.length === 0) {
+                    <span class="ep-muted">няма</span>
+                  } @else {
+                    <button
+                      class="missed"
+                      type="button"
+                      [class.is-open]="openAbsences() === subject.teachingAssignmentId"
+                      (click)="toggleAbsences(subject)"
+                    >
+                      @if (subject.unexcusedAbsences > 0) {
+                        <span class="ep-chip is-bad is-small">{{ subject.unexcusedAbsences }} неизв.</span>
+                      }
+                      @if (subject.excusedAbsences > 0) {
+                        <span class="ep-chip is-small">{{ subject.excusedAbsences }} изв.</span>
+                      }
+                      @if (subject.lateArrivals > 0) {
+                        <span class="ep-chip is-wait is-small">{{ subject.lateArrivals }} закъсн.</span>
+                      }
+                    </button>
+                  }
+                </td>
+              </tr>
+
+              @if (pickedIn(subject); as grade) {
+                <tr class="note-row">
+                  <td [attr.colspan]="7"><app-grade-note [grade]="grade" /></td>
+                </tr>
+              }
+
+              @if (openAbsences() === subject.teachingAssignmentId) {
+                <tr class="note-row">
+                  <td [attr.colspan]="7"><app-absence-list [absences]="subject.absences" /></td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+}

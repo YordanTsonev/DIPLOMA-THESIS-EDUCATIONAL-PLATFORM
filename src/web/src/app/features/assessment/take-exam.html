@@ -43,9 +43,13 @@
         >
           Запазване
         </button>
-        <button class="ep-button" type="button" [disabled]="busy()" (click)="submit()">
-          Предаване
-        </button>
+        <app-confirm-button
+          label="Предаване"
+          question="Сигурни ли сте, че искате да предадете теста?"
+          note="След предаване не можете да се върнете и да промените отговорите си."
+          [disabled]="busy()"
+          (press)="submit()"
+        />
         @if (savedAt(); as moment) {
           <span class="saved ep-muted">запазено в {{ moment }}</span>
         }

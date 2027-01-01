@@ -65,4 +65,17 @@ export class SystemStatusComponent {
   protected isHealthy(status: string): boolean {
     return status === 'Healthy';
   }
+
+  protected describe(status: string): string {
+    switch (status) {
+      case 'Healthy':
+        return 'работи';
+      case 'Degraded':
+        return 'забавена';
+      case 'Unhealthy':
+        return 'недостъпна';
+      default:
+        return status || 'неизвестно';
+    }
+  }
 }

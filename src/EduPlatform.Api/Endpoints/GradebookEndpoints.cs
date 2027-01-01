@@ -60,6 +60,32 @@ internal static class GradebookEndpoints
             .WithName("GetMyGrades")
             .Produces<StudentReportDto>();
 
+        group.MapGet("/standing/{studentUserId:guid}", async (
+                Guid studentUserId,
+                int? months,
+                ICurrentUser currentUser,
+                IDispatcher dispatcher,
+                CancellationToken cancellationToken) =>
+            {
+                if (currentUser.UserId is not { } userId)
+                {
+                    return Results.Unauthorized();
+                }
+
+                if (currentUser.Role is not { } role)
+                {
+                    return Results.Unauthorized();
+                }
+
+                var standing = await dispatcher.QueryAsync(
+                    new GetStudentStandingQuery(studentUserId, userId, role.ToString(), months ?? 3),
+                    cancellationToken);
+
+                return Results.Ok(standing);
+            })
+            .WithName("GetStudentStanding")
+            .Produces<StudentStandingDto>();
+
         group.MapGet("/students/{studentUserId:guid}", async (
                 Guid studentUserId,
                 ICurrentUser currentUser,
@@ -165,7 +191,11 @@ internal static class GradebookEndpoints
 
                 var updated = await dispatcher.SendAsync(
                     new ExcuseAbsenceCommand(
-                        id, request.Note, userId, currentUser.Role?.ToString() ?? string.Empty),
+                        id,
+                        request.Reason,
+                        request.Note,
+                        userId,
+                        currentUser.Role?.ToString() ?? string.Empty),
                     cancellationToken);
 
                 return Results.Ok(updated);
@@ -209,6 +239,95 @@ internal static class GradebookEndpoints
             .WithName("ListHomeroomAbsences")
             .Produces<IReadOnlyList<AbsenceDto>>();
 
+        group.MapGet("/remarks/me", async (
+                ICurrentUser currentUser,
+                IDispatcher dispatcher,
+                CancellationToken cancellationToken) =>
+            {
+                if (currentUser.UserId is not { } userId || currentUser.Role is not { } role)
+                {
+                    return Results.Unauthorized();
+                }
+
+                return Results.Ok(await dispatcher.QueryAsync(
+                    new GetStudentRemarksQuery(userId, userId, role.ToString()), cancellationToken));
+            })
+            .WithName("GetMyRemarks")
+            .Produces<StudentRemarksDto>();
+
+        group.MapGet("/remarks/students/{studentUserId:guid}", async (
+                Guid studentUserId,
+                ICurrentUser currentUser,
+                IDispatcher dispatcher,
+                CancellationToken cancellationToken) =>
+            {
+                if (currentUser.UserId is not { } userId || currentUser.Role is not { } role)
+                {
+                    return Results.Unauthorized();
+                }
+
+                return Results.Ok(await dispatcher.QueryAsync(
+                    new GetStudentRemarksQuery(studentUserId, userId, role.ToString()), cancellationToken));
+            })
+            .WithName("GetStudentRemarks")
+            .Produces<StudentRemarksDto>();
+
+        group.MapGet("/remarks/class/{teachingAssignmentId:guid}", async (
+                Guid teachingAssignmentId,
+                IDispatcher dispatcher,
+                CancellationToken cancellationToken) =>
+                Results.Ok(await dispatcher.QueryAsync(
+                    new ListRemarksQuery(teachingAssignmentId), cancellationToken)))
+            .RequireAuthorization(AuthorizationPolicies.TeacherOrAdmin)
+            .WithName("ListRemarks")
+            .Produces<IReadOnlyList<RemarkDto>>();
+
+        group.MapPost("/remarks", async (
+                WriteRemarkRequest request,
+                ICurrentUser currentUser,
+                IDispatcher dispatcher,
+                CancellationToken cancellationToken) =>
+            {
+                if (currentUser.UserId is not { } userId)
+                {
+                    return Results.Unauthorized();
+                }
+
+                var created = await dispatcher.SendAsync(
+                    new WriteRemarkCommand(
+                        request.StudentUserId,
+                        request.TeachingAssignmentId,
+                        request.Kind,
+                        request.Text,
+                        userId),
+                    cancellationToken);
+
+                return Results.Created($"/api/v1/gradebook/remarks/{created.Id}", created);
+            })
+            .RequireAuthorization(AuthorizationPolicies.TeacherOrAdmin)
+            .WithName("WriteRemark")
+            .Produces<RemarkDto>(StatusCodes.Status201Created);
+
+        group.MapDelete("/remarks/{id:guid}", async (
+                Guid id,
+                ICurrentUser currentUser,
+                IDispatcher dispatcher,
+                CancellationToken cancellationToken) =>
+            {
+                if (currentUser.UserId is not { } userId || currentUser.Role is not { } role)
+                {
+                    return Results.Unauthorized();
+                }
+
+                await dispatcher.SendAsync(
+                    new DeleteRemarkCommand(id, userId, role.ToString()), cancellationToken);
+
+                return Results.NoContent();
+            })
+            .RequireAuthorization(AuthorizationPolicies.TeacherOrAdmin)
+            .WithName("DeleteRemark")
+            .Produces(StatusCodes.Status204NoContent);
+
         return endpoints;
     }
 }
@@ -229,4 +348,10 @@ internal sealed record RecordAbsenceRequest(
     AbsenceKind Kind,
     string? Note);
 
-internal sealed record ExcuseAbsenceRequest(string? Note);
+internal sealed record ExcuseAbsenceRequest(ExcuseReason Reason, string? Note);
+
+internal sealed record WriteRemarkRequest(
+    Guid StudentUserId,
+    Guid TeachingAssignmentId,
+    RemarkKind Kind,
+    string Text);

@@ -1,0 +1,80 @@
+<header class="ep-head">
+  <div>
+    <h1 class="ep-page-title">Отзиви</h1>
+    <p class="ep-muted subtitle">
+      @if (view(); as data) {
+        {{ data.studentName }} ·
+      }
+      {{ total('warnings') }} забележки, {{ total('praises') }} похвали.
+    </p>
+  </div>
+</header>
+
+@if (error(); as message) {
+  <p class="ep-flash is-error" role="alert">{{ message }}</p>
+}
+
+@if (loading()) {
+  <section class="ep-card"><p class="ep-muted empty">Зареждане…</p></section>
+} @else if (view(); as data) {
+  @if (data.subjects.length === 0) {
+    <section class="ep-card"><p class="ep-muted empty">Още няма предмети.</p></section>
+  } @else {
+    <section class="ep-card flush">
+      <div class="ep-scroll">
+        <table class="ep-table">
+          <thead>
+            <tr>
+              <th scope="col">Предмет</th>
+              <th scope="col" class="count">Забележки</th>
+              <th scope="col" class="count">Похвали</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (subject of data.subjects; track subject.teachingAssignmentId) {
+              <tr
+                [class.is-open]="subject.remarks.length > 0"
+                (click)="toggle(subject)"
+              >
+                <td>
+                  <span class="subject">{{ subject.subjectName }}</span>
+                  <span class="ep-muted"> — {{ subject.teacherName }}</span>
+                </td>
+                <td class="count">
+                  <span class="tally is-warning" [class.is-zero]="subject.warnings === 0">
+                    {{ subject.warnings }}
+                  </span>
+                </td>
+                <td class="count">
+                  <span class="tally is-praise" [class.is-zero]="subject.praises === 0">
+                    {{ subject.praises }}
+                  </span>
+                </td>
+              </tr>
+
+              @if (opened() === subject.teachingAssignmentId) {
+                <tr class="note-row">
+                  <td [attr.colspan]="3">
+                    <ul class="remark-list">
+                      @for (remark of subject.remarks; track remark.id) {
+                        <li [class.is-praise]="remark.kind === 'Praise'">
+                          <span class="ep-chip" [class.is-ok]="remark.kind === 'Praise'" [class.is-bad]="remark.kind === 'Warning'">
+                            {{ remark.kind === 'Praise' ? 'Похвала' : 'Забележка' }}
+                          </span>
+                          <span class="text">{{ remark.text }}</span>
+                          <span class="ep-muted">
+                            {{ remark.teacherName }} · {{ remark.givenAt | date: 'shortDate' }}
+                          </span>
+                        </li>
+                      }
+                    </ul>
+                  </td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  }
+}

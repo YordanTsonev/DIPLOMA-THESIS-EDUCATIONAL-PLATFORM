@@ -18,7 +18,7 @@ namespace EduPlatform.Modules.Gradebook.Infrastructure.Persistence.Migrations
 #pragma warning disable 612, 618
             modelBuilder
                 .HasDefaultSchema("gradebook")
-                .HasAnnotation("ProductVersion", "10.0.11")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -75,6 +75,14 @@ namespace EduPlatform.Modules.Gradebook.Infrastructure.Persistence.Migrations
                     b.Property<DateOnly>("Date")
                         .HasColumnType("date")
                         .HasColumnName("date");
+
+                    b.Property<DateTimeOffset?>("ExcusedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("excused_at");
+
+                    b.Property<int?>("ExcusedFor")
+                        .HasColumnType("integer")
+                        .HasColumnName("excused_for");
 
                     b.Property<int>("Kind")
                         .HasColumnType("integer")
@@ -150,6 +158,10 @@ namespace EduPlatform.Modules.Gradebook.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("teaching_assignment_id");
 
+                    b.Property<int?>("TermNumber")
+                        .HasColumnType("integer")
+                        .HasColumnName("term_number");
+
                     b.Property<decimal>("Value")
                         .HasPrecision(3, 2)
                         .HasColumnType("numeric(3,2)")
@@ -165,6 +177,50 @@ namespace EduPlatform.Modules.Gradebook.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ix_grades_student_user_id_teaching_assignment_id");
 
                     b.ToTable("grades", "gradebook");
+                });
+
+            modelBuilder.Entity("EduPlatform.Modules.Gradebook.Domain.Remark", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("GivenAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("given_at");
+
+                    b.Property<int>("Kind")
+                        .HasColumnType("integer")
+                        .HasColumnName("kind");
+
+                    b.Property<Guid>("StudentUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("student_user_id");
+
+                    b.Property<Guid>("TeacherUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("teacher_user_id");
+
+                    b.Property<Guid>("TeachingAssignmentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("teaching_assignment_id");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasMaxLength(600)
+                        .HasColumnType("character varying(600)")
+                        .HasColumnName("text");
+
+                    b.HasKey("Id")
+                        .HasName("pk_remarks");
+
+                    b.HasIndex("TeachingAssignmentId")
+                        .HasDatabaseName("ix_remarks_teaching_assignment_id");
+
+                    b.HasIndex("StudentUserId", "TeachingAssignmentId")
+                        .HasDatabaseName("ix_remarks_student_user_id_teaching_assignment_id");
+
+                    b.ToTable("remarks", "gradebook");
                 });
 #pragma warning restore 612, 618
         }

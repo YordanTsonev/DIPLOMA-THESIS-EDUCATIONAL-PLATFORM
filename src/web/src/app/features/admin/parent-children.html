@@ -1,0 +1,71 @@
+<button class="ep-back" type="button" (click)="back()">Всички потребители</button>
+
+@if (parent(); as person) {
+  <header class="ep-head">
+    <div>
+      <h1 class="ep-page-title">{{ person.fullName }}</h1>
+      <p class="ep-muted subtitle">{{ person.email }} · родител</p>
+    </div>
+  </header>
+}
+
+@if (error(); as message) {
+  <p class="ep-flash is-error" role="alert">{{ message }}</p>
+}
+@if (notice(); as message) {
+  <p class="ep-flash is-success" role="status">{{ message }}</p>
+}
+
+@if (loading()) {
+  <section class="ep-card">
+    <p class="ep-muted empty">Зареждане…</p>
+  </section>
+} @else {
+  <section class="ep-card">
+    <p class="ep-eyebrow">Деца</p>
+
+    @if (children().length === 0) {
+      <p class="ep-muted empty">Този родител още не е свързан с дете.</p>
+    } @else {
+      <ul class="child-list">
+        @for (child of children(); track child.studentUserId) {
+          <li>
+            <strong>{{ child.fullName }}</strong>
+            <span class="ep-muted">{{ child.schoolClassName ?? 'без клас' }}</span>
+            <span class="ep-muted">{{ child.email }}</span>
+            <app-delete-button
+              label="Премахване на детето"
+              what="връзката с {{ child.fullName }}"
+              [small]="true"
+              (press)="unlinkChild(child)"
+            />
+          </li>
+        }
+      </ul>
+    }
+  </section>
+
+  <section class="ep-card">
+    <p class="ep-eyebrow">Свързване с ученик</p>
+
+    <div class="link-row">
+      <div class="ep-field grow">
+        <label for="childToAdd">Ученик</label>
+        <select id="childToAdd" (change)="chooseChild($event)">
+          <option value="">— изберете —</option>
+          @for (student of unlinkedStudents(); track student.id) {
+            <option [value]="student.id">{{ student.fullName }} ({{ student.email }})</option>
+          }
+        </select>
+      </div>
+      <button
+        class="ep-button"
+        type="button"
+        [disabled]="childToAdd() === ''"
+        (click)="linkChild()"
+      >
+        Свързване
+      </button>
+    </div>
+  </section>
+}

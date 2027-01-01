@@ -1,4 +1,5 @@
 using EduPlatform.BuildingBlocks.Application.Messaging;
+using EduPlatform.Modules.Identity.Application.Abstractions;
 using EduPlatform.Modules.Identity.Application.Authentication;
 using EduPlatform.Modules.Identity.Application.Users;
 using EduPlatform.Modules.Identity.Contracts;
@@ -154,7 +155,66 @@ internal static class AuthEndpoints
             .WithSummary("The signed-in user, so the client can restore state after a reload.")
             .Produces<UserDto>();
 
+        MapAccessKeys(group);
+
         return endpoints;
+    }
+
+    private static void MapAccessKeys(RouteGroupBuilder group)
+    {
+        var keys = group.MapGroup("/keys").RequireAuthorization();
+
+        keys.MapGet("/", async (
+                ICurrentUser currentUser,
+                IDispatcher dispatcher,
+                CancellationToken cancellationToken) =>
+            {
+                if (currentUser.UserId is not { } userId)
+                {
+                    return Results.Unauthorized();
+                }
+
+                return Results.Ok(await dispatcher.QueryAsync(
+                    new ListAccessKeysQuery(userId), cancellationToken));
+            })
+            .WithName("ListAccessKeys")
+            .WithSummary("The caller's access keys, without the secrets.")
+            .Produces<IReadOnlyList<AccessKeyDto>>();
+
+        keys.MapPost("/", async (
+                IssueAccessKeyRequest request,
+                ICurrentUser currentUser,
+                IDispatcher dispatcher,
+                CancellationToken cancellationToken) =>
+            {
+                if (currentUser.UserId is not { } userId)
+                {
+                    return Results.Unauthorized();
+                }
+
+                return Results.Ok(await dispatcher.SendAsync(
+                    new IssueAccessKeyCommand(userId, request.Name), cancellationToken));
+            })
+            .WithName("IssueAccessKey")
+            .WithSummary("Issues a key for an MCP client. The secret is returned once.")
+            .Produces<IssuedAccessKeyDto>();
+
+        keys.MapDelete("/{keyId:guid}", async (
+                Guid keyId,
+                ICurrentUser currentUser,
+                IDispatcher dispatcher,
+                CancellationToken cancellationToken) =>
+            {
+                if (currentUser.UserId is not { } userId)
+                {
+                    return Results.Unauthorized();
+                }
+
+                await dispatcher.SendAsync(new RevokeAccessKeyCommand(keyId, userId), cancellationToken);
+                return Results.NoContent();
+            })
+            .WithName("RevokeAccessKey")
+            .Produces(StatusCodes.Status204NoContent);
     }
 
     private static AuthenticationResponse ToResponse(AuthenticationResult result) =>
@@ -197,6 +257,8 @@ internal sealed record RegisterRequest(
     UserRole Role);
 
 internal sealed record LoginRequest(string Email, string Password);
+
+internal sealed record IssueAccessKeyRequest(string Name);
 
 internal sealed record ConfirmEmailRequest(string Token);
 

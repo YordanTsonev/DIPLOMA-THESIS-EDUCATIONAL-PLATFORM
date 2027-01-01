@@ -103,6 +103,10 @@ public sealed class Attempt : AggregateRoot
 
     public DateTimeOffset? ReleasedAt { get; private set; }
 
+    public string? Feedback { get; private set; }
+
+    public bool IsMissing { get; private set; }
+
     public IReadOnlyList<AttemptAnswer> Answers => _answers;
 
     public bool IsSubmitted => SubmittedAt is not null;
@@ -141,6 +145,43 @@ public sealed class Attempt : AggregateRoot
         }
 
         return attempt;
+    }
+
+    public static Attempt Missing(Exam exam, Guid studentUserId)
+    {
+        ArgumentNullException.ThrowIfNull(exam);
+
+        if (studentUserId == Guid.Empty)
+        {
+            throw new DomainException("The student is required.");
+        }
+
+        var now = DateTimeOffset.UtcNow;
+
+        return new Attempt(Guid.CreateVersion7(), exam.Id, studentUserId, now, now)
+        {
+            MaxScore = exam.MaxScore,
+            SubmittedAt = now,
+            Score = 0,
+            IsMissing = true,
+        };
+    }
+
+    public void Comment(string? feedback)
+    {
+        if (!IsSubmitted)
+        {
+            throw new DomainException("This test has not been handed in yet.");
+        }
+
+        var trimmed = feedback?.Trim();
+
+        if (trimmed is { Length: > MaxFeedbackLength })
+        {
+            throw new DomainException($"Feedback must not exceed {MaxFeedbackLength} characters.");
+        }
+
+        Feedback = string.IsNullOrEmpty(trimmed) ? null : trimmed;
     }
 
     public void Answer(Guid questionId, string? text, IReadOnlyCollection<Guid> selectedOptionIds, DateTimeOffset now)

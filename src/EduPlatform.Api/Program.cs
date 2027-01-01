@@ -1,7 +1,9 @@
 using System.Globalization;
+using EduPlatform.Api.Authentication;
 using EduPlatform.Api.Authorization;
 using EduPlatform.Api.Configuration;
 using EduPlatform.Api.Endpoints;
+using EduPlatform.Api.Mcp;
 using EduPlatform.Api.Hosting;
 using EduPlatform.Api.Hubs;
 using EduPlatform.Api.Middleware;
@@ -12,6 +14,7 @@ using EduPlatform.BuildingBlocks.Infrastructure.Seeding;
 using EduPlatform.BuildingBlocks.Infrastructure.Storage;
 using EduPlatform.Modules.Identity.Infrastructure;
 using EduPlatform.Modules.Content.Infrastructure;
+using EduPlatform.Modules.Communication.Infrastructure;
 using EduPlatform.Modules.Gradebook.Infrastructure;
 using EduPlatform.Modules.Assessment.Infrastructure;
 using EduPlatform.Modules.Homework.Infrastructure;
@@ -25,6 +28,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
 using System.Text.Json.Serialization;
+using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.SignalR;
 using Scalar.AspNetCore;
@@ -73,6 +77,7 @@ try
     builder.Services.AddHomeworkModule(configuration);
     builder.Services.AddAssessmentModule(configuration);
     builder.Services.AddNotificationsModule(configuration);
+    builder.Services.AddCommunicationModule(configuration);
     builder.Services.AddIntelligenceModule(configuration);
     builder.Services.AddHostedService<ExpiredAttemptSweeper>();
     builder.Services.AddHostedService<OutboxDispatcher>();
@@ -87,7 +92,13 @@ try
         ?? throw new InvalidOperationException("The 'Jwt' configuration section is missing.");
 
     builder.Services
+        .AddMcpServer()
+        .WithHttpTransport(options => options.Stateless = false)
+        .WithTools<EduPlatformTools>();
+
+    builder.Services
         .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+        .AddScheme<AccessKeyOptions, AccessKeyAuthenticationHandler>(AccessKeyDefaults.Scheme, null)
         .AddJwtBearer(options =>
         {
             options.TokenValidationParameters = new TokenValidationParameters
@@ -125,6 +136,33 @@ try
         });
 
     builder.Services.AddAuthorization(options => options.AddEduPlatformPolicies());
+
+    builder.Services.AddRateLimiter(options =>
+    {
+        options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+
+        options.AddPolicy(IntelligenceEndpoints.RateLimitPolicy, context => RateLimitPartition.GetFixedWindowLimiter(
+            context.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value
+                ?? context.Connection.RemoteIpAddress?.ToString()
+                ?? "anonymous",
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 5,
+                Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 0,
+            }));
+
+        options.AddPolicy(McpEndpoint.RateLimitPolicy, context => RateLimitPartition.GetFixedWindowLimiter(
+            context.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value
+                ?? context.Connection.RemoteIpAddress?.ToString()
+                ?? "anonymous",
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 120,
+                Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 0,
+            }));
+    });
 
     // ---- Web -----------------------------------------------------------------------
     var corsOrigins = configuration
@@ -209,6 +247,7 @@ try
 
     app.UseAuthentication();
     app.UseAuthorization();
+    app.UseRateLimiter();
 
     // Probes stay anonymous: Kubernetes has no credentials, and a probe that needed them
     // would report the pod unhealthy for the wrong reason.
@@ -224,12 +263,17 @@ try
         ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse,
     }).AllowAnonymous();
 
+    app.MapMcp("/mcp")
+        .RequireAuthorization(AuthorizationPolicies.McpAccess)
+        .RequireRateLimiting(McpEndpoint.RateLimitPolicy);
+
     app.MapSystemEndpoints();
     app.MapAuthEndpoints();
     app.MapUserEndpoints();
     app.MapSchoolEndpoints();
     app.MapMaterialEndpoints();
     app.MapGradebookEndpoints();
+    app.MapCommunicationEndpoints();
     app.MapHomeworkEndpoints();
     app.MapAssessmentEndpoints();
     app.MapNotificationEndpoints();

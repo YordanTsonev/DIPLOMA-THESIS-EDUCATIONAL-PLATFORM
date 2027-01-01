@@ -21,6 +21,7 @@ internal sealed class GradeConfiguration : IEntityTypeConfiguration<Grade>
         builder.Property(grade => grade.Comment).HasMaxLength(Grade.MaxCommentLength);
         builder.Property(grade => grade.TeacherUserId).IsRequired();
         builder.Property(grade => grade.GivenAt).IsRequired();
+        builder.Property(grade => grade.TermNumber);
 
         builder.Ignore(grade => grade.DomainEvents);
 
@@ -44,6 +45,8 @@ internal sealed class AbsenceConfiguration : IEntityTypeConfiguration<Absence>
         builder.Property(absence => absence.Period).IsRequired();
         builder.Property(absence => absence.Kind).HasConversion<int>().IsRequired();
         builder.Property(absence => absence.Note).HasMaxLength(Absence.MaxNoteLength);
+        builder.Property(absence => absence.ExcusedFor).HasConversion<int?>();
+        builder.Property(absence => absence.ExcusedAt);
         builder.Property(absence => absence.TeacherUserId).IsRequired();
         builder.Property(absence => absence.RecordedAt).IsRequired();
 
@@ -57,5 +60,28 @@ internal sealed class AbsenceConfiguration : IEntityTypeConfiguration<Absence>
             absence.Date,
             absence.Period,
         }).IsUnique();
+    }
+}
+
+internal sealed class RemarkConfiguration : IEntityTypeConfiguration<Remark>
+{
+    public void Configure(EntityTypeBuilder<Remark> builder)
+    {
+        ArgumentNullException.ThrowIfNull(builder);
+
+        builder.ToTable("remarks");
+        builder.HasKey(remark => remark.Id);
+
+        builder.Property(remark => remark.StudentUserId).IsRequired();
+        builder.Property(remark => remark.TeachingAssignmentId).IsRequired();
+        builder.Property(remark => remark.Kind).HasConversion<int>().IsRequired();
+        builder.Property(remark => remark.Text).HasMaxLength(Remark.MaxTextLength).IsRequired();
+        builder.Property(remark => remark.TeacherUserId).IsRequired();
+        builder.Property(remark => remark.GivenAt).IsRequired();
+
+        builder.Ignore(remark => remark.DomainEvents);
+
+        builder.HasIndex(remark => new { remark.StudentUserId, remark.TeachingAssignmentId });
+        builder.HasIndex(remark => remark.TeachingAssignmentId);
     }
 }

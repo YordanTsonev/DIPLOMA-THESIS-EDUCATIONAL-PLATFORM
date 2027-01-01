@@ -1,13 +1,20 @@
+import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { describeError } from '../../core/auth/problem-details';
-import { Absence, GradebookService } from '../../core/gradebook/gradebook.service';
+import {
+  Absence,
+  EXCUSE_REASONS,
+  ExcuseReason,
+  GradebookService,
+  excuseLabel,
+} from '../../core/gradebook/gradebook.service';
 import { SchoolClass } from '../../core/school/school.models';
 
 @Component({
   selector: 'app-homeroom',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule],
+  imports: [DatePipe, ReactiveFormsModule],
   styleUrl: './homeroom.scss',
   templateUrl: './homeroom.html',
 })
@@ -25,7 +32,14 @@ export class HomeroomComponent implements OnInit {
   protected readonly activeId = signal<string | null>(null);
   protected readonly onlyPending = signal(true);
 
-  protected readonly form = this.formBuilder.nonNullable.group({ note: [''] });
+  protected readonly reasons = EXCUSE_REASONS;
+
+  protected readonly form = this.formBuilder.nonNullable.group({
+    reason: ['Medical' as ExcuseReason, Validators.required],
+    note: [''],
+  });
+
+  protected readonly reasonOf = excuseLabel;
 
   protected readonly visible = computed(() =>
     this.onlyPending()
@@ -83,7 +97,7 @@ export class HomeroomComponent implements OnInit {
 
   protected open(absence: Absence): void {
     this.activeId.set(this.activeId() === absence.id ? null : absence.id);
-    this.form.reset({ note: absence.note ?? '' });
+    this.form.reset({ reason: absence.excusedFor ?? 'Medical', note: absence.note ?? '' });
     this.notice.set(null);
     this.error.set(null);
   }
@@ -98,8 +112,8 @@ export class HomeroomComponent implements OnInit {
     this.notice.set(null);
 
     try {
-      const note = this.form.getRawValue().note.trim();
-      const updated = await this.gradebook.excuseAbsence(absence.id, note || null);
+      const { reason, note } = this.form.getRawValue();
+      const updated = await this.gradebook.excuseAbsence(absence.id, reason, note.trim() || null);
 
       this.absences.set(
         this.absences().map((item) => (item.id === updated.id ? updated : item)),

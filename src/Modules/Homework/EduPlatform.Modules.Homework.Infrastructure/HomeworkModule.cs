@@ -1,5 +1,6 @@
 using EduPlatform.BuildingBlocks.Application;
 using EduPlatform.BuildingBlocks.Infrastructure.Persistence;
+using EduPlatform.Modules.Homework.Application;
 using EduPlatform.Modules.Homework.Application.Abstractions;
 using EduPlatform.Modules.Homework.Application.UseCases;
 using EduPlatform.Modules.Homework.Contracts;
@@ -32,6 +33,7 @@ public static class HomeworkModule
         services.AddScoped<IHomeworkReadStore, HomeworkReadStore>();
         services.AddScoped<IHomeworkDirectory>(provider =>
             (HomeworkReadStore)provider.GetRequiredService<IHomeworkReadStore>());
+        services.AddScoped<IHomeworkWriter, HomeworkWriter>();
 
         return services;
     }

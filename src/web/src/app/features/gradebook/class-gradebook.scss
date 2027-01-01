@@ -86,6 +86,28 @@ h3 {
   border-radius: 10px;
 }
 
+.remark-list {
+  list-style: none;
+  margin: 0 0 18px;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.remark-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 14px;
+  border: 1px solid var(--ep-line);
+  border-radius: 10px;
+}
+
+.remark-list li button {
+  margin-left: auto;
+}
+
 .grade-reason {
   font-size: 0.9375rem;
   font-weight: 500;
@@ -93,4 +115,50 @@ h3 {
 
 .grade-list li button {
   margin-left: auto;
+}
+
+.terms-table .term-head {
+  text-align: center;
+  border-left: 1px solid var(--ep-line);
+}
+
+.terms-table .term-start {
+  border-left: 1px solid var(--ep-line);
+}
+
+.terms-table thead tr:last-child th {
+  font-weight: 500;
+  font-size: 0.75rem;
+}
+
+.terms-table thead th[rowspan] {
+  vertical-align: bottom;
+}
+
+.terms-table .marks {
+  border-left: 1px solid var(--ep-line);
+  min-width: 128px;
+}
+
+.terms-table .marks app-grade-mark {
+  margin: 3px 6px 3px 0;
+}
+
+.terms-table .summary {
+  text-align: center;
+  white-space: nowrap;
+}
+
+.terms-table .split {
+  border-left: 1px solid var(--ep-line);
+}
+
+.note-row td {
+  padding: 0 0 10px;
+  border-top: 0;
+}
+
+.no-lesson {
+  margin: -8px 0 18px;
+  font-size: 0.875rem;
 }

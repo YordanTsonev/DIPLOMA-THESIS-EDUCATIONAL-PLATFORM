@@ -39,6 +39,8 @@ export interface Exam {
   readonly opensAt: string | null;
   readonly closesAt: string | null;
   readonly isPublished: boolean;
+  readonly shuffleQuestions: boolean;
+  readonly shuffleOptions: boolean;
   readonly maxScore: number;
   readonly questionCount: number;
   readonly attemptCount: number;
@@ -73,7 +75,9 @@ export interface Attempt {
   readonly suggestedMark: number;
   readonly isFullyScored: boolean;
   readonly isReleased: boolean;
+  readonly isMissing: boolean;
   readonly gradeId: string | null;
+  readonly feedback: string | null;
   readonly answers: readonly AttemptAnswer[];
 }
 
@@ -129,6 +133,12 @@ export interface AttemptReview {
   readonly answers: readonly ReviewedAnswer[];
 }
 
+export interface ExamRosterRow {
+  readonly studentUserId: string;
+  readonly studentName: string;
+  readonly attempt: Attempt | null;
+}
+
 export interface StudentExam {
   readonly examId: string;
   readonly title: string;
@@ -144,6 +154,7 @@ export interface StudentExam {
   readonly score: number | null;
   readonly mark: number | null;
   readonly isReleased: boolean;
+  readonly feedback: string | null;
 }
 
 export const QUESTION_KINDS = [
@@ -211,8 +222,16 @@ export class AssessmentService {
     title: string;
     description: string | null;
     durationMinutes: number;
+    shuffleQuestions: boolean;
+    shuffleOptions: boolean;
   }): Promise<Exam> {
     return firstValueFrom(this.http.post<Exam>('/api/v1/exams', payload));
+  }
+
+  setVariants(examId: string, shuffleQuestions: boolean, shuffleOptions: boolean): Promise<Exam> {
+    return firstValueFrom(
+      this.http.put<Exam>(`/api/v1/exams/${examId}/variants`, { shuffleQuestions, shuffleOptions }),
+    );
   }
 
   addQuestion(
@@ -256,8 +275,14 @@ export class AssessmentService {
     return firstValueFrom(this.http.delete<void>(`/api/v1/exams/${examId}`));
   }
 
-  attempts(examId: string): Promise<Attempt[]> {
-    return firstValueFrom(this.http.get<Attempt[]>(`/api/v1/exams/${examId}/attempts`));
+  comment(attemptId: string, feedback: string | null): Promise<Attempt> {
+    return firstValueFrom(
+      this.http.put<Attempt>(`/api/v1/attempts/${attemptId}/comment`, { feedback }),
+    );
+  }
+
+  attempts(examId: string): Promise<ExamRosterRow[]> {
+    return firstValueFrom(this.http.get<ExamRosterRow[]>(`/api/v1/exams/${examId}/attempts`));
   }
 
   review(
@@ -278,6 +303,15 @@ export class AssessmentService {
   release(attemptId: string, mark: number | null): Promise<Attempt> {
     return firstValueFrom(
       this.http.put<Attempt>(`/api/v1/attempts/${attemptId}/release`, { mark }),
+    );
+  }
+
+  gradeAbsentee(examId: string, studentUserId: string, mark: number): Promise<Attempt> {
+    return firstValueFrom(
+      this.http.put<Attempt>(
+        `/api/v1/attempts/exams/${examId}/students/${studentUserId}/grade`,
+        { mark },
+      ),
     );
   }
 

@@ -12,6 +12,8 @@ public sealed class GradebookDbContext(DbContextOptions<GradebookDbContext> opti
 
     public DbSet<Absence> Absences => Set<Absence>();
 
+    public DbSet<Remark> Remarks => Set<Remark>();
+
     protected override string Schema => SchemaName;
 
     protected override bool HasOutbox => true;

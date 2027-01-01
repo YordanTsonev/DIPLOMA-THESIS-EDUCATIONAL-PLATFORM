@@ -47,6 +47,15 @@ internal static class UserEndpoints
             .WithSummary("Paged and filterable list of accounts.")
             .Produces<PagedResult<UserDto>>();
 
+        group.MapGet("/{id:guid}", async (
+                Guid id,
+                IDispatcher dispatcher,
+                CancellationToken cancellationToken) =>
+                Results.Ok(await dispatcher.QueryAsync(new GetUserQuery(id), cancellationToken)))
+            .WithName("GetUser")
+            .WithSummary("A single account by its id.")
+            .Produces<UserDto>();
+
         group.MapPost("/", async (
                 CreateUserRequest request,
                 IDispatcher dispatcher,

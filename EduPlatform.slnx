@@ -21,6 +21,12 @@
     <Project Path="src/Modules/Content/EduPlatform.Modules.Content.Domain/EduPlatform.Modules.Content.Domain.csproj" />
     <Project Path="src/Modules/Content/EduPlatform.Modules.Content.Infrastructure/EduPlatform.Modules.Content.Infrastructure.csproj" />
   </Folder>
+  <Folder Name="/src/Modules/Communication/">
+    <Project Path="src/Modules/Communication/EduPlatform.Modules.Communication.Application/EduPlatform.Modules.Communication.Application.csproj" />
+    <Project Path="src/Modules/Communication/EduPlatform.Modules.Communication.Contracts/EduPlatform.Modules.Communication.Contracts.csproj" />
+    <Project Path="src/Modules/Communication/EduPlatform.Modules.Communication.Domain/EduPlatform.Modules.Communication.Domain.csproj" />
+    <Project Path="src/Modules/Communication/EduPlatform.Modules.Communication.Infrastructure/EduPlatform.Modules.Communication.Infrastructure.csproj" />
+  </Folder>
   <Folder Name="/src/Modules/Homework/">
     <Project Path="src/Modules/Homework/EduPlatform.Modules.Homework.Application/EduPlatform.Modules.Homework.Application.csproj" />
     <Project Path="src/Modules/Homework/EduPlatform.Modules.Homework.Contracts/EduPlatform.Modules.Homework.Contracts.csproj" />
@@ -61,9 +67,11 @@
     <Project Path="tests/EduPlatform.Api.IntegrationTests/EduPlatform.Api.IntegrationTests.csproj" />
     <Project Path="tests/EduPlatform.ArchitectureTests/EduPlatform.ArchitectureTests.csproj" />
     <Project Path="tests/EduPlatform.Modules.Gradebook.UnitTests/EduPlatform.Modules.Gradebook.UnitTests.csproj" />
+    <Project Path="tests/EduPlatform.Modules.Communication.UnitTests/EduPlatform.Modules.Communication.UnitTests.csproj" />
     <Project Path="tests/EduPlatform.Modules.Homework.UnitTests/EduPlatform.Modules.Homework.UnitTests.csproj" />
     <Project Path="tests/EduPlatform.Modules.Assessment.UnitTests/EduPlatform.Modules.Assessment.UnitTests.csproj" />
     <Project Path="tests/EduPlatform.Modules.Identity.UnitTests/EduPlatform.Modules.Identity.UnitTests.csproj" />
     <Project Path="tests/EduPlatform.Modules.SchoolStructure.UnitTests/EduPlatform.Modules.SchoolStructure.UnitTests.csproj" />
+    <Project Path="tests/EduPlatform.Modules.Intelligence.UnitTests/EduPlatform.Modules.Intelligence.UnitTests.csproj" />
   </Folder>
 </Solution>

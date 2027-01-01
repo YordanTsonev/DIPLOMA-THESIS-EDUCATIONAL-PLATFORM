@@ -14,4 +14,6 @@ public sealed class SmtpOptions
     public string? Username { get; set; }
 
     public string? Password { get; set; }
+
+    public int TimeoutSeconds { get; set; } = 15;
 }

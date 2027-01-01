@@ -10,5 +10,7 @@ public sealed class AnthropicOptions
 
     public int MaxTokens { get; set; } = 4000;
 
+    public int DailyCallLimit { get; set; } = 20;
+
     public bool IsConfigured => !string.IsNullOrWhiteSpace(ApiKey);
 }

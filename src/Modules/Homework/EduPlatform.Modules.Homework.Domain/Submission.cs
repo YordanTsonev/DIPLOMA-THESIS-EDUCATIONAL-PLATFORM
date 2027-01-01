@@ -2,6 +2,13 @@ using EduPlatform.BuildingBlocks.Domain;
 
 namespace EduPlatform.Modules.Homework.Domain;
 
+public enum SubmissionOrigin
+{
+    Student = 1,
+    Exam = 2,
+    Teacher = 3,
+}
+
 public sealed class Submission : AggregateRoot
 {
     public const int MaxTextLength = 8000;
@@ -14,13 +21,15 @@ public sealed class Submission : AggregateRoot
         Guid assignmentId,
         Guid studentUserId,
         string text,
-        bool isLate)
+        bool isLate,
+        SubmissionOrigin origin)
         : base(id)
     {
         AssignmentId = assignmentId;
         StudentUserId = studentUserId;
         Text = text;
         IsLate = isLate;
+        Origin = origin;
         SubmittedAt = DateTimeOffset.UtcNow;
     }
 
@@ -35,6 +44,10 @@ public sealed class Submission : AggregateRoot
     public DateTimeOffset SubmittedAt { get; private set; }
 
     public bool IsLate { get; private set; }
+
+    public SubmissionOrigin Origin { get; private set; } = SubmissionOrigin.Student;
+
+    public bool IsHandedIn => Origin != SubmissionOrigin.Teacher;
 
     public decimal? Mark { get; private set; }
 
@@ -107,8 +120,19 @@ public sealed class Submission : AggregateRoot
         }
 
         return new Submission(
-            Guid.CreateVersion7(), assignmentId, studentUserId, Validate(text, hasAttachment), today > dueOn);
+            Guid.CreateVersion7(),
+            assignmentId,
+            studentUserId,
+            Validate(text, hasAttachment),
+            today > dueOn,
+            SubmissionOrigin.Student);
     }
+
+    public static Submission ForExam(Guid assignmentId, Guid studentUserId, DateOnly dueOn, DateOnly today) =>
+        new(Guid.CreateVersion7(), assignmentId, studentUserId, string.Empty, today > dueOn, SubmissionOrigin.Exam);
+
+    public static Submission Missing(Guid assignmentId, Guid studentUserId) =>
+        new(Guid.CreateVersion7(), assignmentId, studentUserId, string.Empty, true, SubmissionOrigin.Teacher);
 
     public void Replace(string? text, bool hasAttachment, DateOnly dueOn, DateOnly today)
     {
