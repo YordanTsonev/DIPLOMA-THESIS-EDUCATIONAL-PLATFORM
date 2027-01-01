@@ -1,5 +1,5 @@
 import { DeleteButtonComponent } from '../../shared/delete-button';
-import { DatePipe, DecimalPipe } from '@angular/common';
+import { DatePipe, DecimalPipe, NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -24,7 +24,7 @@ import { TeachingAssignment } from '../../core/school/school.models';
 @Component({
   selector: 'app-teacher-homework',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, DatePipe, DecimalPipe, DeleteButtonComponent],
+  imports: [ReactiveFormsModule, DatePipe, DecimalPipe, NgTemplateOutlet, DeleteButtonComponent],
   styleUrl: './teacher-homework.scss',
   templateUrl: './teacher-homework.html',
 })

@@ -99,13 +99,27 @@ textarea {
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 12px;
+  gap: 18px;
 }
 
 .submission-list li {
-  padding: 12px;
+  overflow: hidden;
   border: 1px solid var(--ep-line);
-  border-radius: 8px;
+  border-left: 4px solid var(--ep-line);
+  border-radius: var(--ep-radius);
+  background: var(--ep-surface);
+}
+
+.submission-list li.is-in {
+  border-left-color: var(--ep-pass);
+}
+
+.submission-list li.is-out {
+  border-left-color: var(--ep-brass);
+}
+
+.submission-body {
+  padding: 14px 16px;
 }
 
 .submission-head {
@@ -113,7 +127,14 @@ textarea {
   align-items: center;
   gap: 10px;
   flex-wrap: wrap;
-  margin-bottom: 8px;
+  padding: 11px 16px;
+  border-bottom: 1px solid var(--ep-line);
+  background: var(--ep-surface-alt);
+}
+
+.submission-head strong {
+  font-family: var(--ep-serif);
+  font-size: 1.0625rem;
 }
 
 .submission-text {
