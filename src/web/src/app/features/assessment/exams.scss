@@ -294,3 +294,38 @@ textarea {
   margin: 0;
   font-size: 0.875rem;
 }
+
+.grading {
+  white-space: nowrap;
+  text-align: right;
+
+  .ep-button {
+    padding: 8px 14px;
+    font-size: 0.875rem;
+  }
+}
+
+.absentee {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+
+  input {
+    font: inherit;
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+    width: 58px;
+    padding: 8px 10px;
+    text-align: center;
+    border: 1px solid var(--ep-line-input);
+    border-radius: var(--ep-radius-control);
+    background: var(--ep-surface-alt);
+    color: var(--ep-text);
+
+    &:focus-visible {
+      outline: 2px solid var(--ep-brass);
+      outline-offset: 1px;
+      border-color: var(--ep-brass);
+    }
+  }
+}
